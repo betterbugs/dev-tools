@@ -103,4 +103,9 @@
   background: rgba(17, 24, 39, 0.88);
   border-color: rgba(17, 24, 39, 0.88);
   color: rgba(255, 255, 255, 0.9);
+
+  &:not(:global(.scroll-gradient)) {
+    background: rgba(17, 24, 39, 0.88) !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+  }
 }

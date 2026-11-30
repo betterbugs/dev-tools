@@ -1,242 +1,420 @@
 "use client";
-import React, { useMemo, useState, useRef } from "react";
-import DevelopmentToolsStyles from "../../developmentToolsStyles.module.scss";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import styles from "../../developmentToolsStyles.module.scss";
 
-type OutputFormat = "iso" | "locale" | "unix";
+type Format = "iso" | "locale" | "unix" | "unixms" | "rfc" | "custom";
+type Order = "none" | "asc" | "desc";
+type Separator = "newline" | "comma";
+
+const DAY = 86_400_000;
+const MAX_COUNT = 5000;
+const COUNT_PRESETS = [1, 5, 10, 50, 100];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+const FORMATS: Array<{ value: Format; label: string; example: string }> = [
+  { value: "iso", label: "ISO 8601", example: "2026-03-14T09:26:53Z" },
+  { value: "locale", label: "Locale", example: "your region's style" },
+  { value: "unix", label: "Unix (s)", example: "1773480413" },
+  { value: "unixms", label: "Unix (ms)", example: "1773480413000" },
+  { value: "rfc", label: "RFC 2822", example: "Sat, 14 Mar 2026 09:26:53 GMT" },
+  { value: "custom", label: "Custom", example: "pattern" },
+];
+
+const pad = (n: number, w = 2) => String(n).padStart(w, "0");
+const day = (d: Date) => d.toISOString().slice(0, 10);
+
+// YYYY MM DD HH mm ss, month and weekday names, 12-hour clock: all in UTC
+const formatPattern = (d: Date, pattern: string) =>
+  pattern.replace(/YYYY|YY|MMMM|MMM|MM|DD|dddd|ddd|HH|hh|mm|ss|A/g, token => {
+    switch (token) {
+      case "YYYY":
+        return String(d.getUTCFullYear());
+      case "YY":
+        return String(d.getUTCFullYear()).slice(2);
+      case "MMMM":
+        return MONTHS[d.getUTCMonth()];
+      case "MMM":
+        return MONTHS[d.getUTCMonth()].slice(0, 3);
+      case "MM":
+        return pad(d.getUTCMonth() + 1);
+      case "DD":
+        return pad(d.getUTCDate());
+      case "dddd":
+        return DAYS[d.getUTCDay()];
+      case "ddd":
+        return DAYS[d.getUTCDay()].slice(0, 3);
+      case "HH":
+        return pad(d.getUTCHours());
+      case "hh":
+        return pad(d.getUTCHours() % 12 || 12);
+      case "mm":
+        return pad(d.getUTCMinutes());
+      case "ss":
+        return pad(d.getUTCSeconds());
+      default:
+        return d.getUTCHours() < 12 ? "AM" : "PM";
+    }
+  });
+
+const render = (ms: number, format: Format, withTime: boolean, pattern: string): string => {
+  const d = new Date(ms);
+  switch (format) {
+    case "iso":
+      return withTime ? d.toISOString() : day(d);
+    case "locale":
+      return withTime ? d.toLocaleString() : d.toLocaleDateString(undefined, { timeZone: "UTC" });
+    case "unix":
+      return String(Math.floor(ms / 1000));
+    case "unixms":
+      return String(ms);
+    case "rfc":
+      return d.toUTCString();
+    default:
+      return formatPattern(d, pattern || "YYYY-MM-DD");
+  }
+};
+
+const Switch = ({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) => (
+  <button type="button" role="switch" aria-checked={checked} className={styles.cxSwitch} onClick={() => onChange(!checked)}>
+    <i />
+    {label}
+  </button>
+);
+
+function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: Array<{ value: T; label: string }>; onChange: (v: T) => void; label: string }) {
+  return (
+    <div className={styles.rgSeg} role="group" aria-label={label}>
+      {options.map(o => (
+        <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const Block = ({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) => (
+  <div className={styles.ccBlock}>
+    <div className={styles.ccBlockHead}>
+      <span className={styles.lrLabel}>{title}</span>
+      {hint && <em>{hint}</em>}
+    </div>
+    {children}
+  </div>
+);
 
 const RandomDateGenerator = () => {
-  const today = new Date();
-  const lastYear = new Date();
-  lastYear.setFullYear(today.getFullYear() - 1);
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [count, setCount] = useState(5);
+  const [format, setFormat] = useState<Format>("iso");
+  const [pattern, setPattern] = useState("ddd, DD MMM YYYY");
+  const [withTime, setWithTime] = useState(false);
+  const [weekdays, setWeekdays] = useState(false);
+  const [unique, setUnique] = useState(false);
+  const [order, setOrder] = useState<Order>("none");
+  const [separator, setSeparator] = useState<Separator>("newline");
+  const [nonce, setNonce] = useState(0);
+  const [stamps, setStamps] = useState<number[]>([]);
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number>(0);
 
-  const [startDate, setStartDate] = useState<string>(
-    lastYear.toISOString().slice(0, 10)
-  );
-  const [endDate, setEndDate] = useState<string>(
-    today.toISOString().slice(0, 10)
-  );
-  const [count, setCount] = useState<number>(1);
-  const [includeTime, setIncludeTime] = useState<boolean>(false);
-  const [format, setFormat] = useState<OutputFormat>("iso");
-  const [output, setOutput] = useState<string>("");
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const startInputRef = useRef<HTMLInputElement | null>(null);
-  const endInputRef = useRef<HTMLInputElement | null>(null);
-  const openPicker = (ref: React.RefObject<HTMLInputElement | null>) => {
-    const el = ref.current;
-    if (!el) return;
-    // @ts-ignore - showPicker is supported in modern Chromium
-    if (typeof el.showPicker === "function") {
-      // @ts-ignore
-      el.showPicker();
-    } else {
-      el.focus();
-      el.click();
-    }
+  // Default range: the last year (set after mount so the server render stays identical)
+  useEffect(() => {
+    const now = new Date();
+    setEndDate(day(now));
+    setStartDate(day(new Date(now.getTime() - 365 * DAY)));
+  }, []);
+
+  const setRange = (days: number | "year") => {
+    const now = new Date();
+    setEndDate(day(now));
+    setStartDate(days === "year" ? `${now.getUTCFullYear()}-01-01` : day(new Date(now.getTime() - days * DAY)));
   };
 
-  const isRangeValid = useMemo(
-    () => new Date(startDate) <= new Date(endDate),
-    [startDate, endDate]
-  );
-
-  const generate = () => {
-    if (!isRangeValid || count <= 0) {
-      setOutput("");
+  // The stamps are random, so they are only rebuilt when something that changes them changes.
+  useEffect(() => {
+    if (!startDate || !endDate) return;
+    const startMs = Date.parse(`${startDate}T00:00:00Z`);
+    const endDay = Date.parse(`${endDate}T00:00:00Z`);
+    if (Number.isNaN(startMs) || Number.isNaN(endDay)) {
+      setError("Pick a start and an end date.");
+      setStamps([]);
       return;
     }
-    const start = new Date(startDate);
-    const end = new Date(endDate);
-    const startMs = start.getTime();
-    const endMs = includeTime
-      ? end.getTime() + (24 * 60 * 60 * 1000 - 1)
-      : end.getTime();
-
-    const results: string[] = [];
-    for (let i = 0; i < count; i++) {
-      const rnd = Math.floor(Math.random() * (endMs - startMs + 1)) + startMs;
-      const d = new Date(rnd);
-      if (!includeTime) {
-        d.setHours(0, 0, 0, 0);
-      }
-      let s = "";
-      if (format === "iso") {
-        s = includeTime ? d.toISOString() : d.toISOString().slice(0, 10);
-      } else if (format === "locale") {
-        s = includeTime ? d.toLocaleString() : d.toLocaleDateString();
-      } else {
-        s = Math.floor(d.getTime() / 1000).toString();
-      }
-      results.push(s);
+    if (startMs > endDay) {
+      setError("The start date must be on or before the end date.");
+      setStamps([]);
+      return;
     }
-    setOutput(results.join("\n"));
-  };
+    const endMs = endDay + DAY - 1;
+    const spanDays = Math.round((endDay - startMs) / DAY) + 1;
+    const draw = () => {
+      for (let tries = 0; tries < 60; tries++) {
+        let ms = startMs + Math.floor(Math.random() * (endMs - startMs + 1));
+        if (!withTime) ms = Math.floor(ms / DAY) * DAY;
+        const dow = new Date(ms).getUTCDay();
+        if (!weekdays || (dow !== 0 && dow !== 6)) return ms;
+      }
+      return null;
+    };
+    const out: number[] = [];
+    const seen = new Set<number>();
+    let tries = 0;
+    while (out.length < count && tries < count * 40 + 200) {
+      tries++;
+      const ms = draw();
+      if (ms === null) break;
+      const key = Math.floor(ms / DAY);
+      if (unique && seen.has(key)) continue;
+      seen.add(key);
+      out.push(ms);
+    }
+    if (out.length < count) {
+      setError(
+        unique
+          ? `Only ${out.length} different days fit${weekdays ? " (weekdays only)" : ""} in this ${spanDays}-day range. Widen the range or allow repeated days.`
+          : "No weekday falls inside this range. Widen it or allow weekends."
+      );
+    } else setError("");
+    setStamps(out);
+  }, [startDate, endDate, count, withTime, weekdays, unique, nonce]);
 
-  const clearAll = () => {
-    setOutput("");
-  };
+  const ordered = useMemo(() => (order === "none" ? stamps : [...stamps].sort((a, b) => (order === "asc" ? a - b : b - a))), [stamps, order]);
+  const output = useMemo(() => ordered.map(ms => render(ms, format, withTime, pattern)).join(separator === "newline" ? "\n" : ", "), [ordered, format, withTime, pattern, separator]);
 
-  const copyAll = async () => {
-    if (!output) return;
+  const range = useMemo(() => {
+    if (!stamps.length || !startDate || !endDate) return null;
+    const lo = Math.min(...stamps);
+    const hi = Math.max(...stamps);
+    const total = Date.parse(`${endDate}T00:00:00Z`) + DAY - Date.parse(`${startDate}T00:00:00Z`);
+    return {
+      earliest: new Date(lo).toISOString().slice(0, 10),
+      latest: new Date(hi).toISOString().slice(0, 10),
+      span: Math.round((hi - lo) / DAY),
+      days: Math.round(total / DAY),
+      dots: stamps.slice(0, 250).map(ms => ((ms - Date.parse(`${startDate}T00:00:00Z`)) / total) * 100),
+    };
+  }, [stamps, startDate, endDate]);
+
+  const copy = async () => {
     try {
       await navigator.clipboard.writeText(output);
-    } catch (_) {}
+      setCopied(true);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable */
+    }
   };
 
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([output], { type: "text/plain;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "random-dates.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const reset = () => {
+    setRange("year");
+    setStartDate(day(new Date(Date.now() - 365 * DAY)));
+    setCount(5);
+    setFormat("iso");
+    setWithTime(false);
+    setWeekdays(false);
+    setUnique(false);
+    setOrder("none");
+    setSeparator("newline");
+    setNonce(n => n + 1);
+  };
+
+  const preview = formatPattern(new Date(Date.UTC(2026, 2, 14, 15, 4, 9)), pattern || "YYYY-MM-DD");
+  const setAmount = (n: number) => !Number.isNaN(n) && setCount(Math.min(MAX_COUNT, Math.max(1, Math.round(n))));
+
   return (
-    <section>
-      <div className="md:mt-8 mt-4">
-        <div className="flex-1 flex items-center justify-center">
-          <div className="w-full bg-[#FFFFFF1A] rounded-2xl shadow-lg p-8">
-            <div className="md:w-[900px] mx-auto">
-              <div className="flex flex-col gap-6 md:my-5 mt-2">
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-                  <div>
-                    <label className="block text-sm mb-2">Start date</label>
-                    <div className="relative">
-                      <input
-                        ref={startInputRef}
-                        type="date"
-                        value={startDate}
-                        onChange={(e) => setStartDate(e.target.value)}
-                        className={`${DevelopmentToolsStyles.scrollbar} w-full bg-black !border !border-[#222222] p-4 pr-12 rounded-xl`}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => openPicker(startInputRef)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-md bg-white/10 hover:bg-white/20 border border-white/10 transition"
-                        title="Open calendar"
-                        aria-label="Open calendar"
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5 text-white">
-                          <path d="M7 2a1 1 0 011 1v1h8V3a1 1 0 112 0v1h1a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2h1V3a1 1 0 011-1zm12 7H5v9h14V9z" />
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-sm mb-2">End date</label>
-                    <div className="relative">
-                      <input
-                        ref={endInputRef}
-                        type="date"
-                        value={endDate}
-                        onChange={(e) => setEndDate(e.target.value)}
-                        className={`${DevelopmentToolsStyles.scrollbar} w-full bg-black !border !border-[#222222] p-4 pr-12 rounded-xl`}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => openPicker(endInputRef)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-md bg-white/10 hover:bg-white/20 border border-white/10 transition"
-                        title="Open calendar"
-                        aria-label="Open calendar"
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5 text-white">
-                          <path d="M7 2a1 1 0 011 1v1h8V3a1 1 0 112 0v1h1a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2h1V3a1 1 0 011-1zm12 7H5v9h14V9z" />
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-sm mb-2">Count</label>
-                    <input
-                      type="number"
-                      min={1}
-                      value={count}
-                      onChange={(e) =>
-                        setCount(Math.max(1, Number(e.target.value)))
-                      }
-                      className={`${DevelopmentToolsStyles.scrollbar} w-full bg-black !border !border-[#222222] p-4 rounded-xl`}
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm mb-2">Format</label>
-                    <select
-                      value={format}
-                      onChange={(e) =>
-                        setFormat(e.target.value as OutputFormat)
-                      }
-                      className={`${DevelopmentToolsStyles.scrollbar} w-full bg-black !border !border-[#222222] p-4 rounded-xl`}
-                    >
-                      <option value="iso">ISO 8601</option>
-                      <option value="locale">Locale</option>
-                      <option value="unix">Unix (seconds)</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-sm mb-2">Include time</label>
-                    <div className="flex items-center h-[54px]">
-                      <label className="inline-flex items-center text-white/80">
-                        <input
-                          type="checkbox"
-                          checked={includeTime}
-                          onChange={(e) => setIncludeTime(e.target.checked)}
-                          className="peer hidden"
-                        />
-                        <div className="h-5 w-5 rounded border-2 border-gray-300 peer-checked:bg-primary peer-checked:border-white relative">
-                          <span className="absolute inset-0 flex items-center justify-center text-white text-xs font-bold">
-                            ✔
-                          </span>
-                        </div>
-                        <span className="ml-2">Enable</span>
-                      </label>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={generate}
-                    className={`${DevelopmentToolsStyles.converterButton} text-black font-bold py-2 px-4 rounded-lg text-sm`}
-                  >
-                    Generate
-                  </button>
-                  <button
-                    type="button"
-                    onClick={clearAll}
-                    className={`${DevelopmentToolsStyles.clearButton} text-black font-bold py-2 px-4 rounded-lg text-sm`}
-                  >
-                    Clear
-                  </button>
-                </div>
-
-                <div className="w-full">
-                  <h3 className="text-lg font-medium mb-2">Output</h3>
-                  <div className="relative">
-                    <textarea
-                      readOnly
-                      value={output}
-                      placeholder="Generated dates will appear here..."
-                      className={`${DevelopmentToolsStyles.scrollbar} w-full min-h-[180px] bg-black !border !border-[#222222] p-5 pr-14 rounded-xl`}
-                    ></textarea>
-                    {output && (
-                      <button
-                        type="button"
-                        onClick={copyAll}
-                        title="Copy"
-                        className="absolute right-3 top-3 h-8 w-8 flex items-center justify-center rounded-md bg-white/10 hover:bg-white/20 border border-white/10 transition"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 24 24"
-                          fill="currentColor"
-                          className="h-5 w-5 text-white"
-                        >
-                          <path d="M16 1a3 3 0 013 3v9a3 3 0 01-3 3H8a3 3 0 01-3-3V4a3 3 0 013-3h8zm-8 2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1V4a1 1 0 00-1-1H8z" />
-                          <path d="M6 18a2 2 0 002 2h8a2 2 0 002-2v-1a1 1 0 112 0v1a4 4 0 01-4 4H8a4 4 0 01-4-4v-1a1 1 0 112 0v1z" />
-                        </svg>
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
+    <div className={`${styles.lrTool} ${styles.rgTool}`} data-bleed="true">
+      <aside className={`${styles.lrControls} ${styles.ccSide} ${styles.rgSide}`}>
+        <Block title="Date range" hint={range ? `${range.days.toLocaleString()} days` : undefined}>
+          <div className={styles.rgTwo}>
+            <label className={styles.rgLabeled}>
+              <span>From</span>
+              <input className={styles.ocField} type="date" value={startDate} max={endDate || undefined} onChange={e => setStartDate(e.target.value)} />
+            </label>
+            <label className={styles.rgLabeled}>
+              <span>To</span>
+              <input className={styles.ocField} type="date" value={endDate} min={startDate || undefined} onChange={e => setEndDate(e.target.value)} />
+            </label>
           </div>
+          <div className={styles.lrPresets}>
+            <button type="button" onClick={() => setRange(7)}>
+              7 days
+            </button>
+            <button type="button" onClick={() => setRange(30)}>
+              30 days
+            </button>
+            <button type="button" onClick={() => setRange(365)}>
+              1 year
+            </button>
+            <button type="button" onClick={() => setRange(365 * 5)}>
+              5 years
+            </button>
+            <button type="button" onClick={() => setRange("year")}>
+              This year
+            </button>
+          </div>
+        </Block>
+
+        <Block title="How many" hint={`max ${MAX_COUNT.toLocaleString()}`}>
+          <div className={styles.lrAmount}>
+            <button type="button" onClick={() => setAmount(count - 1)} disabled={count <= 1} aria-label="Fewer">
+              −
+            </button>
+            <input
+              type="text"
+              inputMode="numeric"
+              aria-label="How many dates"
+              value={count}
+              onChange={e => {
+                const d = e.target.value.replace(/\D/g, "");
+                if (d) setAmount(Number(d));
+              }}
+            />
+            <button type="button" onClick={() => setAmount(count + 1)} disabled={count >= MAX_COUNT} aria-label="More">
+              +
+            </button>
+          </div>
+          <div className={styles.lrPresets}>
+            {COUNT_PRESETS.map(n => (
+              <button key={n} type="button" aria-pressed={count === n} onClick={() => setAmount(n)}>
+                {n}
+              </button>
+            ))}
+          </div>
+        </Block>
+
+        <Block title="Format" hint={FORMATS.find(f => f.value === format)?.example}>
+          <div className={styles.rgChips}>
+            {FORMATS.map(f => (
+              <button key={f.value} type="button" aria-pressed={format === f.value} onClick={() => setFormat(f.value)}>
+                {f.label}
+              </button>
+            ))}
+          </div>
+          {format === "custom" && (
+            <label className={styles.rgLabeled}>
+              <span>
+                Pattern <small>YYYY MM DD HH mm ss MMM ddd</small>
+              </span>
+              <input className={styles.ocField} value={pattern} spellCheck={false} onChange={e => setPattern(e.target.value)} />
+              <small className={styles.rgPreview}>{preview}</small>
+            </label>
+          )}
+        </Block>
+
+        <Block title="Rules">
+          <div className={styles.ccTwo}>
+            <Switch label="Include time" checked={withTime} onChange={setWithTime} />
+            <Switch label="Weekdays" checked={weekdays} onChange={setWeekdays} />
+          </div>
+          <Switch label="Different days only" checked={unique} onChange={setUnique} />
+        </Block>
+
+        <Block title="Order & layout">
+          <Seg
+            label="Order"
+            value={order}
+            onChange={setOrder}
+            options={[
+              { value: "none", label: "Random" },
+              { value: "asc", label: "Oldest first" },
+              { value: "desc", label: "Newest first" },
+            ]}
+          />
+          <Seg
+            label="Separator"
+            value={separator}
+            onChange={setSeparator}
+            options={[
+              { value: "newline", label: "One per line" },
+              { value: "comma", label: "Comma list" },
+            ]}
+          />
+        </Block>
+
+        <div className={styles.ccFoot}>
+          <button type="button" className={styles.lrShuffle} onClick={() => setNonce(n => n + 1)}>
+            Generate again
+          </button>
+          <button type="button" className={styles.lrReset} onClick={reset}>
+            Reset
+          </button>
         </div>
-      </div>
-    </section>
+      </aside>
+
+      <section className={styles.tcPane} data-out="true">
+        <header className={styles.tcHead}>
+          <label>Random dates</label>
+          <div className={styles.tcActions}>
+            <button type="button" onClick={download} disabled={!output}>
+              Download
+            </button>
+            <button type="button" className={styles.tcPrimary} onClick={copy} disabled={!output}>
+              {copied ? "Copied ✓" : "Copy"}
+            </button>
+          </div>
+        </header>
+        <div className={`${styles.lrText} ${styles.lrCode} ${styles.rgOut} ${styles.scrollbar}`}>
+          <pre>{output}</pre>
+        </div>
+
+        {range && (
+          <div className={styles.rgStats}>
+            <div className={styles.rgTimeline} aria-hidden="true">
+              <span />
+              {range.dots.map((left, i) => (
+                <i key={i} style={{ left: `${left}%` }} />
+              ))}
+            </div>
+            <div className={styles.rgTimelineLabels}>
+              <span>{startDate}</span>
+              <span>{endDate}</span>
+            </div>
+            <dl>
+              <div>
+                <dt>Earliest</dt>
+                <dd>{range.earliest}</dd>
+              </div>
+              <div>
+                <dt>Latest</dt>
+                <dd>{range.latest}</dd>
+              </div>
+              <div>
+                <dt>Spread</dt>
+                <dd>{range.span.toLocaleString()} days</dd>
+              </div>
+            </dl>
+          </div>
+        )}
+
+        <div className={styles.tcStatus}>
+          <span>
+            <b>{stamps.length.toLocaleString()}</b> {stamps.length === 1 ? "date" : "dates"}
+          </span>
+          <span>{withTime ? "with time (UTC)" : "dates only"}</span>
+          {error && (
+            <span className={styles.cxError} title={error}>
+              ⚠ {error}
+            </span>
+          )}
+        </div>
+      </section>
+    </div>
   );
 };
 

@@ -1,216 +1,162 @@
 "use client";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import styles from "../../developmentToolsStyles.module.scss";
 
-import React, { useEffect, useRef, useState } from "react";
+type Join = "space" | "comma" | "semicolon" | "pipe" | "none";
 
-const toOneLine = (
-  text: string,
-  opts: {
-    collapseWhitespace: boolean;
-    keepSingleSpaces: boolean;
-    trim: boolean;
-    delimiter: string;
-  }
-): string => {
-  let result = text.replace(/\r?\n/g, opts.delimiter);
-  if (opts.trim) result = result.trim();
-  if (opts.collapseWhitespace) {
-    result = result.replace(/\s+/g, " ");
-  }
-  if (opts.keepSingleSpaces) {
-    // Ensure multiple spaces are reduced to one
-    result = result.replace(/ {2,}/g, " ");
-  }
-  return result;
+const SAMPLE = "Buy milk\nCall the dentist\n   Finish the report   \n\nBook flights for Friday";
+
+const JOINERS: Array<{ value: Join; label: string; glue: string }> = [
+  { value: "space", label: "Space", glue: " " },
+  { value: "comma", label: "Comma", glue: ", " },
+  { value: "semicolon", label: "Semicolon", glue: "; " },
+  { value: "pipe", label: "Pipe", glue: " | " },
+  { value: "none", label: "Nothing", glue: "" },
+];
+
+const toOneLine = (text: string, glue: string, collapse: boolean, trim: boolean, dropEmpty: boolean): string => {
+  let lines = text.split(/\r?\n/);
+  if (trim) lines = lines.map(l => l.trim());
+  if (dropEmpty) lines = lines.filter(l => l.length > 0);
+  let out = lines.join(glue);
+  if (collapse) out = out.replace(/[ \t]{2,}/g, " ");
+  return trim ? out.trim() : out;
 };
 
-const TextToOneLine: React.FC = () => {
+const Switch = ({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) => (
+  <button type="button" role="switch" aria-checked={checked} className={styles.cxSwitch} onClick={() => onChange(!checked)}>
+    <i />
+    {label}
+  </button>
+);
+
+const TextToOneLine = () => {
   const [input, setInput] = useState("");
-  const [output, setOutput] = useState("");
-  const [autoUpdate, setAutoUpdate] = useState(false);
-  const [collapseWhitespace, setCollapseWhitespace] = useState(true);
-  const [keepSingleSpaces, setKeepSingleSpaces] = useState(true);
+  const [join, setJoin] = useState<Join>("space");
+  const [collapse, setCollapse] = useState(true);
   const [trim, setTrim] = useState(true);
-  const [delimiter, setDelimiter] = useState(" ");
+  const [dropEmpty, setDropEmpty] = useState(true);
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number>(0);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const convert = () => {
-    setOutput(
-      toOneLine(input, {
-        collapseWhitespace,
-        keepSingleSpaces,
-        trim,
-        delimiter,
-      })
-    );
-  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  useEffect(() => {
-    if (autoUpdate) convert();
-  }, [
-    input,
-    autoUpdate,
-    collapseWhitespace,
-    keepSingleSpaces,
-    trim,
-    delimiter,
-  ]);
+  const glue = JOINERS.find(j => j.value === join)!.glue;
+  const output = useMemo(() => toOneLine(input, glue, collapse, trim, dropEmpty), [input, glue, collapse, trim, dropEmpty]);
+  const lineCount = input ? input.split(/\r?\n/).length : 0;
 
-  const onCopy = async () => {
+  const copy = async () => {
     try {
       await navigator.clipboard.writeText(output);
-    } catch {}
+      setCopied(true);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable */
+    }
   };
-  const onDownload = () => {
-    const blob = new Blob([output], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
+
+  const paste = async () => {
+    try {
+      setInput(await navigator.clipboard.readText());
+    } catch {
+      /* permission denied */
+    }
+  };
+
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([output], { type: "text/plain;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
     a.download = "text-to-one-line.txt";
-    document.body.appendChild(a);
     a.click();
-    document.body.removeChild(a);
     URL.revokeObjectURL(url);
   };
-  const onClear = () => {
-    setInput("");
-    setOutput("");
-  };
-  const onUploadClick = () => fileRef.current?.click();
-  const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+
+  const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
     const reader = new FileReader();
-    reader.onload = (ev) => setInput(String(ev.target?.result ?? ""));
+    reader.onload = ev => setInput(String(ev.target?.result ?? ""));
     reader.readAsText(f);
+    e.target.value = "";
   };
 
   return (
-    <div className="md:mt-8 mt-4 text-white">
-      <div className="flex-1 flex items-center justify-center">
-        <div className="w-full bg-[#FFFFFF1A] rounded-2xl shadow-lg p-8">
-          <div className="md:w-[950px] mx-auto space-y-6">
-            {/* Options */}
-            <div className="flex flex-wrap items-center gap-4 text-sm">
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  className="accent-primary"
-                  checked={autoUpdate}
-                  onChange={(e) => setAutoUpdate(e.target.checked)}
-                />
-                Auto Update
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  className="accent-primary"
-                  checked={collapseWhitespace}
-                  onChange={(e) => setCollapseWhitespace(e.target.checked)}
-                />
-                Collapse Whitespace
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  className="accent-primary"
-                  checked={keepSingleSpaces}
-                  onChange={(e) => setKeepSingleSpaces(e.target.checked)}
-                />
-                Keep Single Spaces
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  className="accent-primary"
-                  checked={trim}
-                  onChange={(e) => setTrim(e.target.checked)}
-                />
-                Trim Ends
-              </label>
-              <div className="flex items-center gap-2">
-                <span>Join with:</span>
-                <select
-                  value={delimiter}
-                  onChange={(e) => setDelimiter(e.target.value)}
-                  className="bg-black/40 border border-white/20 rounded px-2 py-1"
-                >
-                  <option value=" ">Space</option>
-                  <option value=", ">Comma</option>
-                  <option value="; ">Semicolon</option>
-                  <option value="">Nothing</option>
-                </select>
-              </div>
-              <div className="ml-auto flex items-center gap-2">
-                <input
-                  type="file"
-                  accept=".txt,text/plain"
-                  ref={fileRef}
-                  onChange={onFileChange}
-                  className="hidden"
-                />
-              </div>
-            </div>
-
-            {/* Two-column layout */}
-            <div className="grid md:grid-cols-2 gap-6">
-              {/* Left: Input */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="font-medium">Input</label>
-                  <button
-                    onClick={convert}
-                    className="px-3 py-1 bg-primary hover:bg-primary/80 rounded text-sm transition-colors text-black font-bold"
-                  >
-                    Convert
-                  </button>
-                </div>
-                <textarea
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder="Paste or type multi-line text here..."
-                  className="w-full h-64 p-4 bg-black/20 border border-white/20 rounded-lg text-white placeholder-gray-400 font-mono text-sm resize-none focus:outline-none focus:border-blue-500"
-                />
-              </div>
-
-              {/* Right: Output */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="font-medium">Output</label>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={onCopy}
-                      className="px-3 py-1 bg-primary hover:bg-primary/80 rounded text-sm transition-colors text-black font-bold"
-                    >
-                      Copy
-                    </button>
-                    <button
-                      onClick={onUploadClick}
-                      className="px-3 py-1 bg-primary hover:bg-primary/70 text-black font-bold rounded text-sm transition-colors"
-                    >
-                      Upload
-                    </button>
-
-                    <button
-                      onClick={onDownload}
-                      className="px-3 py-1 bg-primary hover:bg-primary/80 rounded text-sm transition-colors text-black font-bold"
-                    >
-                      Download
-                    </button>
-                    <button
-                      onClick={onClear}
-                      className="px-3 py-1 bg-red hover:bg-red/80 rounded text-sm transition-colors text-black font-bold"
-                    >
-                      Clear
-                    </button>
-                  </div>
-                </div>
-                <pre className="bg-black/20 p-4 rounded-lg overflow-auto text-sm font-mono border border-white/20 h-64">
-                  {output}
-                </pre>
-              </div>
-            </div>
-          </div>
+    <div data-bleed="true">
+      <div className={styles.stBar}>
+        <span>Join lines with</span>
+        <div className={styles.rgChips} role="group" aria-label="Join with">
+          {JOINERS.map(j => (
+            <button key={j.value} type="button" aria-pressed={join === j.value} onClick={() => setJoin(j.value)}>
+              {j.label}
+            </button>
+          ))}
         </div>
+        <Switch label="Collapse extra spaces" checked={collapse} onChange={setCollapse} />
+        <Switch label="Trim each line" checked={trim} onChange={setTrim} />
+        <Switch label="Skip empty lines" checked={dropEmpty} onChange={setDropEmpty} />
+      </div>
+
+      <div className={`${styles.tcTool} ${styles.stSplit}`}>
+        <section className={styles.tcPane}>
+          <header className={styles.tcHead}>
+            <label htmlFor="ol-input">Multi-line text</label>
+            <div className={styles.tcActions}>
+              <input type="file" accept=".txt,text/plain" ref={fileRef} onChange={onFile} hidden />
+              <button type="button" onClick={() => fileRef.current?.click()}>
+                Upload
+              </button>
+              <button type="button" onClick={paste}>
+                Paste
+              </button>
+              <button type="button" onClick={() => setInput(SAMPLE)}>
+                Sample
+              </button>
+              <button type="button" onClick={() => setInput("")} disabled={!input}>
+                Clear
+              </button>
+            </div>
+          </header>
+          <textarea id="ol-input" value={input} onChange={e => setInput(e.target.value)} placeholder="Paste text on several lines…" spellCheck={false} />
+          <div className={styles.tcStatus}>
+            <span>
+              <b>{lineCount}</b> {lineCount === 1 ? "line" : "lines"}
+            </span>
+            <span>
+              <b>{input.length}</b> chars
+            </span>
+          </div>
+        </section>
+
+        <div className={styles.tcDivider} aria-hidden="true">
+          <span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
+        </div>
+
+        <section className={styles.tcPane} data-out="true">
+          <header className={styles.tcHead}>
+            <label htmlFor="ol-output">One line</label>
+            <div className={styles.tcActions}>
+              <button type="button" onClick={download} disabled={!output}>
+                Download
+              </button>
+              <button type="button" className={styles.tcPrimary} onClick={copy} disabled={!output}>
+                {copied ? "Copied ✓" : "Copy"}
+              </button>
+            </div>
+          </header>
+          <textarea id="ol-output" value={output} readOnly placeholder="Your single line appears here as you type" spellCheck={false} />
+          <div className={styles.tcStatus}>
+            <span>
+              <b>{output.length}</b> chars
+            </span>
+          </div>
+        </section>
       </div>
     </div>
   );

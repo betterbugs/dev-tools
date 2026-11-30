@@ -1,498 +1,277 @@
 "use client";
-import React, { useMemo, useState, useRef } from "react";
-import DevelopmentToolsStyles from "../../developmentToolsStyles.module.scss";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import styles from "../../developmentToolsStyles.module.scss";
 
-const CsvToTextConverter = () => {
-  const [csvText, setCsvText] = useState<string>("");
-  const [delimiter, setDelimiter] = useState<string>(",");
-  const [outputFormat, setOutputFormat] = useState<string>("formatted");
-  const [fileName, setFileName] = useState<string>("converted");
-  const [error, setError] = useState<string>("");
-  const [hasHeaders, setHasHeaders] = useState<boolean>(true);
-  const [urlInput, setUrlInput] = useState<string>("");
-  const [isLoadingUrl, setIsLoadingUrl] = useState<boolean>(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+type Format = "table" | "simple" | "json" | "xml" | "yaml";
 
-  const parsed = useMemo(() => {
-    try {
-      if (!csvText.trim()) return { headers: [], rows: [] };
-
-      const lines = csvText
-        .trim()
-        .split(/\r?\n/)
-        .filter((line) => line.trim());
-      if (lines.length === 0) return { headers: [], rows: [] };
-
-      let headers: string[] = [];
-      let rows: string[][] = [];
-
-      if (hasHeaders && lines.length > 0) {
-        headers = lines[0]
-          .split(delimiter)
-          .map((h) => h.trim().replace(/^["']|["']$/g, ""));
-        rows = lines
-          .slice(1)
-          .map((line) =>
-            line
-              .split(delimiter)
-              .map((cell) => cell.trim().replace(/^["']|["']$/g, ""))
-          );
-      } else {
-        // Auto-generate headers if none provided
-        const firstRow = lines[0].split(delimiter);
-        headers = firstRow.map((_, index) => `Column ${index + 1}`);
-        rows = lines.map((line) =>
-          line
-            .split(delimiter)
-            .map((cell) => cell.trim().replace(/^["']|["']$/g, ""))
-        );
-      }
-
-      return { headers, rows };
-    } catch (e) {
-      setError("Error parsing CSV. Please check your input format.");
-      return { headers: [], rows: [] };
-    }
-  }, [csvText, delimiter, hasHeaders]);
-
-  const convertedText = useMemo(() => {
-    if (parsed.headers.length === 0) return "";
-
-    switch (outputFormat) {
-      case "formatted":
-        // Formatted table-like text
-        const maxWidths = parsed.headers.map((_, colIndex) => {
-          return Math.max(
-            parsed.headers[colIndex].length,
-            ...parsed.rows.map((row) => (row[colIndex] || "").length)
-          );
-        });
-
-        const headerRow = parsed.headers
-          .map((h, i) => h.padEnd(maxWidths[i]))
-          .join(" | ");
-        const separator = parsed.headers
-          .map((_, i) => "-".repeat(maxWidths[i]))
-          .join("-+-");
-
-        const dataRows = parsed.rows
-          .map((row) =>
-            row
-              .map((cell, i) => (cell || "").padEnd(maxWidths[i]))
-              .join(" | ")
-          )
-          .join("\n");
-
-        return `${headerRow}\n${separator}\n${dataRows}`;
-
-      case "simple":
-        // Simple space-separated
-        return [
-          parsed.headers.join(" "),
-          ...parsed.rows.map((row) => row.join(" ")),
-        ].join("\n");
-
-      case "json":
-        // JSON format
-        const jsonData = parsed.rows.map((row) => {
-          const obj: Record<string, string> = {};
-          parsed.headers.forEach((header, index) => {
-            obj[header] = row[index] || "";
-          });
-          return obj;
-        });
-        return JSON.stringify(jsonData, null, 2);
-
-      case "xml":
-        // XML format
-        let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<data>\n';
-        parsed.rows.forEach((row, rowIndex) => {
-          xml += `  <row id="${rowIndex + 1}">\n`;
-          parsed.headers.forEach((header, colIndex) => {
-            const value = row[colIndex] || "";
-            xml += `    <${header.replace(/[^a-zA-Z0-9]/g, "_")}>${value}</${header.replace(/[^a-zA-Z0-9]/g, "_")}>\n`;
-          });
-          xml += "  </row>\n";
-        });
-        xml += "</data>";
-        return xml;
-
-      case "yaml":
-        // YAML format
-        let yaml = "";
-        parsed.rows.forEach((row, rowIndex) => {
-          yaml += `row_${rowIndex + 1}:\n`;
-          parsed.headers.forEach((header, colIndex) => {
-            const value = row[colIndex] || "";
-            yaml += `  ${header.replace(/[^a-zA-Z0-9]/g, "_")}: "${value}"\n`;
-          });
-        });
-        return yaml;
-
-      default:
-        return "";
-    }
-  }, [parsed, outputFormat]);
-
-  const download = () => {
-    if (!convertedText) return;
-    
-    let mimeType = "text/plain";
-    let extension = "txt";
-    
-    switch (outputFormat) {
-      case "json":
-        mimeType = "application/json";
-        extension = "json";
-        break;
-      case "xml":
-        mimeType = "application/xml";
-        extension = "xml";
-        break;
-      case "yaml":
-        mimeType = "text/yaml";
-        extension = "yaml";
-        break;
-      default:
-        mimeType = "text/plain";
-        extension = "txt";
-    }
-
-    const blob = new Blob([convertedText], { type: `${mimeType};charset=utf-8` });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${fileName || "converted"}.${extension}`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const copy = async () => {
-    if (!convertedText) return;
-    try {
-      await navigator.clipboard.writeText(convertedText);
-      setError("Text copied to clipboard successfully!");
-      setTimeout(() => setError(""), 3000);
-    } catch (err) {
-      setError("Failed to copy to clipboard");
-    }
-  };
-
-  const clearAll = () => {
-    setCsvText("");
-    setError("");
-    setFileName("converted");
-    setUrlInput("");
-  };
-
-  const uploadFile = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    if (
-      file.type === "text/plain" ||
-      file.type === "text/csv" ||
-      file.name.endsWith(".txt") ||
-      file.name.endsWith(".csv")
-    ) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const content = e.target?.result as string;
-        setCsvText(content);
-        setFileName(file.name.replace(/\.[^/.]+$/, ""));
-        setError("");
-      };
-      reader.readAsText(file);
-    } else {
-      setError("Please select a valid text or CSV file");
-    }
-  };
-
-  const loadFromUrl = async () => {
-    if (!urlInput.trim()) {
-      setError("Please enter a URL");
-      return;
-    }
-
-    setIsLoadingUrl(true);
-    setError("");
-
-    try {
-      const response = await fetch(urlInput);
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      const content = await response.text();
-      setCsvText(content);
-      setError("CSV loaded from URL successfully!");
-      setTimeout(() => setError(""), 3000);
-    } catch (err) {
-      setError(
-        "Failed to load CSV from URL. Please check the URL and try again."
-      );
-    } finally {
-      setIsLoadingUrl(false);
-    }
-  };
-
-  const sampleCsv = `Name,Age,City,Occupation
+const SAMPLE = `Name,Age,City,Occupation
 John Doe,30,New York,Engineer
 Jane Smith,25,Los Angeles,Designer
 Bob Johnson,35,Chicago,Manager
-Alice Brown,28,Boston,Developer
-Mike Wilson,32,Seattle,Analyst`;
+Alice Brown,28,Boston,Developer`;
 
-  const loadSample = () => {
-    setCsvText(sampleCsv);
+const DELIMITERS: Array<{ value: string; label: string }> = [
+  { value: ",", label: "Comma" },
+  { value: ";", label: "Semicolon" },
+  { value: "\t", label: "Tab" },
+  { value: "|", label: "Pipe" },
+  { value: " ", label: "Space" },
+];
+
+const FORMATS: Array<{ value: Format; label: string; ext: string; mime: string }> = [
+  { value: "table", label: "Table", ext: "txt", mime: "text/plain" },
+  { value: "simple", label: "Plain", ext: "txt", mime: "text/plain" },
+  { value: "json", label: "JSON", ext: "json", mime: "application/json" },
+  { value: "xml", label: "XML", ext: "xml", mime: "application/xml" },
+  { value: "yaml", label: "YAML", ext: "yaml", mime: "text/yaml" },
+];
+
+// split one line on the delimiter, keeping quoted cells (with delimiters inside) together
+const splitLine = (line: string, delimiter: string): string[] => {
+  const cells: string[] = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (quoted && line[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else quoted = !quoted;
+    } else if (ch === delimiter && !quoted) {
+      cells.push(cell.trim());
+      cell = "";
+    } else cell += ch;
+  }
+  cells.push(cell.trim());
+  return cells;
+};
+
+const tag = (h: string) => h.replace(/[^a-zA-Z0-9]/g, "_").replace(/^(\d)/, "_$1") || "column";
+const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+const convert = (headers: string[], rows: string[][], format: Format): string => {
+  if (!headers.length) return "";
+  if (format === "table") {
+    const widths = headers.map((h, c) => Math.max(h.length, ...rows.map(r => (r[c] ?? "").length)));
+    const line = (cells: string[]) => cells.map((v, i) => (v ?? "").padEnd(widths[i])).join(" | ");
+    return [line(headers), widths.map(w => "-".repeat(w)).join("-+-"), ...rows.map(r => line(headers.map((_, i) => r[i] ?? "")))].join("\n");
+  }
+  if (format === "simple") return [headers.join(" "), ...rows.map(r => r.join(" "))].join("\n");
+  if (format === "json") return JSON.stringify(rows.map(r => Object.fromEntries(headers.map((h, i) => [h, r[i] ?? ""]))), null, 2);
+  if (format === "xml") {
+    const body = rows.map((r, n) => `  <row id="${n + 1}">\n${headers.map((h, i) => `    <${tag(h)}>${esc(r[i] ?? "")}</${tag(h)}>`).join("\n")}\n  </row>`).join("\n");
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<data>\n${body}\n</data>`;
+  }
+  return rows.map((r, n) => `row_${n + 1}:\n${headers.map((h, i) => `  ${tag(h)}: "${(r[i] ?? "").replace(/"/g, '\\"')}"`).join("\n")}`).join("\n");
+};
+
+const Switch = ({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) => (
+  <button type="button" role="switch" aria-checked={checked} className={styles.cxSwitch} onClick={() => onChange(!checked)}>
+    <i />
+    {label}
+  </button>
+);
+
+const Block = ({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) => (
+  <div className={styles.ccBlock}>
+    <div className={styles.ccBlockHead}>
+      <span className={styles.lrLabel}>{title}</span>
+      {hint && <em>{hint}</em>}
+    </div>
+    {children}
+  </div>
+);
+
+const CsvToTextConverter = () => {
+  const [csv, setCsv] = useState("");
+  const [delimiter, setDelimiter] = useState(",");
+  const [format, setFormat] = useState<Format>("table");
+  const [hasHeaders, setHasHeaders] = useState(true);
+  const [fileName, setFileName] = useState("converted");
+  const [url, setUrl] = useState("");
+  const [loadingUrl, setLoadingUrl] = useState(false);
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number>(0);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const parsed = useMemo(() => {
+    const lines = csv.split(/\r?\n/).filter(l => l.trim());
+    if (!lines.length) return { headers: [] as string[], rows: [] as string[][] };
+    const cells = lines.map(l => splitLine(l, delimiter));
+    if (hasHeaders) return { headers: cells[0], rows: cells.slice(1) };
+    const width = Math.max(...cells.map(r => r.length));
+    return { headers: Array.from({ length: width }, (_, i) => `Column ${i + 1}`), rows: cells };
+  }, [csv, delimiter, hasHeaders]);
+
+  const output = useMemo(() => convert(parsed.headers, parsed.rows, format), [parsed, format]);
+  const current = FORMATS.find(f => f.value === format)!;
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(output);
+      setCopied(true);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
+
+  const paste = async () => {
+    try {
+      setCsv(await navigator.clipboard.readText());
+    } catch {
+      /* permission denied */
+    }
+  };
+
+  const download = () => {
+    const blob = new Blob([output], { type: `${current.mime};charset=utf-8` });
+    const href = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = `${fileName || "converted"}.${current.ext}`;
+    a.click();
+    URL.revokeObjectURL(href);
+  };
+
+  const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    if (!/\.(csv|txt|tsv)$/i.test(f.name) && !f.type.startsWith("text/")) {
+      setError("Choose a .csv or .txt file.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = ev => {
+      setCsv(String(ev.target?.result ?? ""));
+      setFileName(f.name.replace(/\.[^/.]+$/, ""));
+      setError("");
+    };
+    reader.readAsText(f);
+  };
+
+  const loadUrl = async () => {
+    if (!url.trim()) return;
+    setLoadingUrl(true);
+    setError("");
+    try {
+      const res = await fetch(url.trim());
+      if (!res.ok) throw new Error(String(res.status));
+      setCsv(await res.text());
+    } catch {
+      setError("Couldn't load that address. Check the link, or that the site allows downloads from other sites.");
+    } finally {
+      setLoadingUrl(false);
+    }
+  };
+
+  const reset = () => {
+    setCsv("");
     setDelimiter(",");
+    setFormat("table");
     setHasHeaders(true);
+    setFileName("converted");
+    setUrl("");
     setError("");
   };
 
-  const triggerFileUpload = () => {
-    fileInputRef.current?.click();
-  };
-
   return (
-    <section>
-      <div className="md:mt-8 mt-4">
-        <div className="flex-1 flex items-center justify-center">
-          <div className="w-full bg-[#FFFFFF1A] rounded-2xl shadow-lg p-8">
-            <div className="md:w-[950px] mx-auto">
-              <div className="flex flex-col gap-6 md:my-5 mt-2">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  <div className="md:col-span-3">
-                    <label className="block text-sm font-medium mb-2 text-white/80">
-                      Paste your CSV data here
-                    </label>
-                    <textarea
-                      value={csvText}
-                      onChange={(e) => setCsvText(e.target.value)}
-                      rows={12}
-                      className="w-full bg-black border border-[#222222] rounded-lg p-4 text-white text-sm"
-                      placeholder="Enter your CSV data here, with each row on a new line and columns separated by your chosen delimiter..."
-                    />
-                  </div>
-                  <div className="space-y-4">
-                    <div>
-                      <label className="block text-sm font-medium mb-2 text-white/80">
-                        Delimiter
-                      </label>
-                      <select
-                        value={delimiter}
-                        onChange={(e) => setDelimiter(e.target.value)}
-                        className="w-full bg-black border border-[#222222] rounded-lg px-4 py-3 text-white"
-                      >
-                        <option value=",">Comma (,)</option>
-                        <option value=";">Semicolon (;)</option>
-                        <option value="\t">Tab (\t)</option>
-                        <option value="|">Pipe (|)</option>
-                        <option value=" ">Space ( )</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium mb-2 text-white/80">
-                        Output Format
-                      </label>
-                      <select
-                        value={outputFormat}
-                        onChange={(e) => setOutputFormat(e.target.value)}
-                        className="w-full bg-black border border-[#222222] rounded-lg px-4 py-3 text-white"
-                      >
-                        <option value="formatted">Formatted Table</option>
-                        <option value="simple">Simple Text</option>
-                        <option value="json">JSON</option>
-                        <option value="xml">XML</option>
-                        <option value="yaml">YAML</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium mb-2 text-white/80">
-                        Filename
-                      </label>
-                      <input
-                        type="text"
-                        value={fileName}
-                        onChange={(e) => setFileName(e.target.value)}
-                        className="w-full bg-black border border-[#222222] rounded-lg px-4 py-3 text-white"
-                        placeholder="converted"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="flex items-center space-x-2 text-sm font-medium text-white/80">
-                        <input
-                          type="checkbox"
-                          checked={hasHeaders}
-                          onChange={(e) => setHasHeaders(e.target.checked)}
-                          className="rounded border-[#222222] bg-black text-primary focus:ring-primary"
-                        />
-                        <span>First row contains headers</span>
-                      </label>
-                    </div>
-
-                    <div className="space-y-3">
-                      <button
-                        onClick={triggerFileUpload}
-                        className="w-full px-4 py-2 bg-primary hover:bg-primary text-black rounded-lg transition-colors font-semibold text-sm flex items-center justify-center gap-2"
-                      >
-                        Upload File
-                      </button>
-
-                      <button
-                        onClick={loadSample}
-                        className="w-full px-4 py-2 bg-primary hover:bg-primary text-black rounded-lg transition-colors font-semibold text-sm flex items-center justify-center gap-2"
-                      >
-                        Load Sample
-                      </button>
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium mb-2 text-white/80">
-                        Load from URL
-                      </label>
-                      <div className="flex gap-2">
-                        <input
-                          type="url"
-                          value={urlInput}
-                          onChange={(e) => setUrlInput(e.target.value)}
-                          className="flex-1 bg-black border border-[#222222] rounded-lg px-3 py-2 text-white text-sm"
-                          placeholder="https://example.com/data.csv"
-                        />
-                        <button
-                          onClick={loadFromUrl}
-                          disabled={isLoadingUrl || !urlInput.trim()}
-                          className="px-3 py-2 bg-primary hover:bg-primary text-black rounded-lg transition-colors text-sm whitespace-nowrap font-bold text-sm"
-                        >
-                          {isLoadingUrl ? "Loading..." : "Load"}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-4 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={download}
-                    disabled={!convertedText}
-                    className={`${DevelopmentToolsStyles.converterButton} text-black font-bold py-3 px-6 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed text-sm flex items-center gap-2`}
-                  >
-                    Download {outputFormat.toUpperCase()}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={copy}
-                    disabled={!convertedText}
-                    className="px-4 py-3 bg-primary text-black rounded-lg disabled:opacity-50 disabled:cursor-not-allowed font-bold text-sm flex items-center gap-2"
-                  >
-                    Copy Text
-                  </button>
-                  <button
-                    type="button"
-                    onClick={clearAll}
-                    className={`${DevelopmentToolsStyles.clearButton} text-black font-bold py-3 px-6 rounded-lg text-sm flex items-center gap-2`}
-                  >
-                    Clear All
-                  </button>
-                </div>
-
-                {/* Hidden file input for upload */}
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".txt,.csv,text/plain,text/csv"
-                  onChange={uploadFile}
-                  className="hidden"
-                />
-
-                {parsed.headers.length > 0 && (
-                  <div>
-                    <h3 className="text-lg font-medium mb-3 text-white/90">
-                      CSV Preview
-                    </h3>
-                    <div className="overflow-auto rounded-lg border border-[#222222]">
-                      <table className="w-full text-left text-sm">
-                        <thead>
-                          <tr className="bg-black/40">
-                            {parsed.headers.map((h, index) => (
-                              <th
-                                key={index}
-                                className="px-3 py-2 border-r border-[#222222] text-white/90 whitespace-pre"
-                              >
-                                {h}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {parsed.rows.slice(0, 20).map((r, i) => (
-                            <tr key={i} className="odd:bg-black/30">
-                              {r.map((c, j) => (
-                                <td
-                                  key={j}
-                                  className="px-3 py-2 border-r border-[#222222] text-white/90 whitespace-pre"
-                                >
-                                  {c}
-                                </td>
-                              ))}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                      {parsed.rows.length > 20 && (
-                        <div className="text-center py-2 text-white/70 text-sm">
-                          Showing first 20 rows of {parsed.rows.length} total
-                          rows
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {convertedText && (
-                  <div>
-                    <h3 className="text-lg font-medium mb-3 text-white/90">
-                      Converted Output ({outputFormat})
-                    </h3>
-                    <div className="bg-black border border-[#222222] rounded-lg p-4">
-                      <pre className="text-white text-sm whitespace-pre-wrap overflow-auto max-h-96">
-                        {convertedText}
-                      </pre>
-                    </div>
-                  </div>
-                )}
-
-                {error && (
-                  <div className="text-center">
-                    <div
-                      className={`text-sm ${
-                        error.includes("successfully")
-                          ? "text-green-400"
-                          : "text-red-400"
-                      }`}
-                    >
-                      {error}
-                    </div>
-                  </div>
-                )}
-
-                {parsed.headers.length > 0 && (
-                  <div className="text-center text-white/70 text-sm">
-                    <p>
-                      Total Rows: {parsed.rows.length} | Total Columns:{" "}
-                      {parsed.headers.length}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
+    <div className={`${styles.lrTool} ${styles.rgTool}`} data-bleed="true">
+      <aside className={`${styles.lrControls} ${styles.ccSide} ${styles.rgSide}`}>
+        <Block title="Columns are split by">
+          <div className={styles.rgChips}>
+            {DELIMITERS.map(d => (
+              <button key={d.label} type="button" aria-pressed={delimiter === d.value} onClick={() => setDelimiter(d.value)}>
+                {d.label}
+              </button>
+            ))}
           </div>
+        </Block>
+
+        <Block title="Turn it into">
+          <div className={styles.rgChips}>
+            {FORMATS.map(f => (
+              <button key={f.value} type="button" aria-pressed={format === f.value} onClick={() => setFormat(f.value)}>
+                {f.label}
+              </button>
+            ))}
+          </div>
+          <Switch label="First row is the header" checked={hasHeaders} onChange={setHasHeaders} />
+        </Block>
+
+        <Block title="Download name" hint={`.${current.ext}`}>
+          <input className={styles.ocField} value={fileName} placeholder="converted" spellCheck={false} onChange={e => setFileName(e.target.value)} />
+        </Block>
+
+        <Block title="Load from a link" hint="a public .csv address">
+          <div className={styles.rgTwo} style={{ gridTemplateColumns: "1fr auto" }}>
+            <input className={styles.ocField} value={url} placeholder="https://example.com/data.csv" spellCheck={false} onChange={e => setUrl(e.target.value)} onKeyDown={e => e.key === "Enter" && loadUrl()} />
+            <button type="button" className={styles.lrReset} onClick={loadUrl} disabled={loadingUrl || !url.trim()}>
+              {loadingUrl ? "Loading…" : "Load"}
+            </button>
+          </div>
+          {error && <p className={styles.cxError}>{error}</p>}
+        </Block>
+
+        <div className={styles.ccFoot}>
+          <button type="button" className={styles.lrShuffle} onClick={() => setCsv(SAMPLE)}>
+            Try a sample
+          </button>
+          <button type="button" className={styles.lrReset} onClick={reset}>
+            Reset
+          </button>
         </div>
-      </div>
-    </section>
+      </aside>
+
+      <section className={styles.tcPane}>
+        <header className={styles.tcHead}>
+          <label htmlFor="ct-input">CSV data</label>
+          <div className={styles.tcActions}>
+            <input type="file" accept=".csv,.tsv,.txt,text/plain,text/csv" ref={fileRef} onChange={onFile} hidden />
+            <button type="button" onClick={() => fileRef.current?.click()}>
+              Upload
+            </button>
+            <button type="button" onClick={paste}>
+              Paste
+            </button>
+            <button type="button" onClick={() => setCsv("")} disabled={!csv}>
+              Clear
+            </button>
+          </div>
+        </header>
+        <textarea id="ct-input" className={styles.stIn} value={csv} onChange={e => setCsv(e.target.value)} placeholder="Paste CSV here — one row per line" spellCheck={false} wrap="off" />
+
+        <header className={`${styles.tcHead} ${styles.stHead}`} data-out="true">
+          <label>{current.label}</label>
+          <div className={styles.tcActions}>
+            <button type="button" onClick={download} disabled={!output}>
+              Download
+            </button>
+            <button type="button" className={styles.tcPrimary} onClick={copy} disabled={!output}>
+              {copied ? "Copied ✓" : "Copy"}
+            </button>
+          </div>
+        </header>
+        <div className={`${styles.lrText} ${styles.lrCode} ${styles.rgOut} ${styles.scrollbar}`} style={{ height: 214, minHeight: 0, maxHeight: 214 }}>
+          {output ? <pre>{output}</pre> : <p className={styles.jgNote}>The converted text appears here as you type.</p>}
+        </div>
+
+        <div className={styles.tcStatus}>
+          <span>
+            <b>{parsed.rows.length}</b> {parsed.rows.length === 1 ? "row" : "rows"}
+          </span>
+          <span>
+            <b>{parsed.headers.length}</b> {parsed.headers.length === 1 ? "column" : "columns"}
+          </span>
+        </div>
+      </section>
+    </div>
   );
 };
 

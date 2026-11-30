@@ -1,112 +1,143 @@
-"use client";
-import React, { useState } from "react";
-import DevelopmentToolsStyles from "../../developmentToolsStyles.module.scss";
+'use client';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import styles from "../../developmentToolsStyles.module.scss";
+
+const SAMPLE = 'The quick brown fox jumps over the lazy dog.\nPack my box with five dozen liquor jugs.';
+
+const ArrowRight = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+);
+
+const stats = (text: string) => ({
+  chars: text.length,
+  words: text.trim() ? text.trim().split(/\s+/).length : 0,
+  lines: text ? text.split('\n').length : 0,
+});
+
+const Status = ({ text }: { text: string }) => {
+  const s = stats(text);
+  return (
+    <div className={styles.tcStatus}>
+      <span>
+        <b>{s.words}</b> {s.words === 1 ? 'word' : 'words'}
+      </span>
+      <span>
+        <b>{s.chars}</b> {s.chars === 1 ? 'char' : 'chars'}
+      </span>
+      <span>
+        <b>{s.lines}</b> {s.lines === 1 ? 'line' : 'lines'}
+      </span>
+    </div>
+  );
+};
+
+/**
+ * One split-view surface: type or paste on the left, the converted text appears on the
+ * right as you type. Each side has a status bar; the result can be copied or downloaded.
+ */
+const transform = (text: string) => text.toUpperCase();
+const inputLabel = 'Your text';
+const outputLabel = 'UPPERCASE';
+const fileName = 'uppercase.txt';
 
 const UpperCaseConverterComponent = () => {
-  const [inputText, setInputText] = useState<any>("");
-  const [transformedText, setTransformedText] = useState("");
-  const [buttonText, setButtonText] = useState("Copy");
+  const [input, setInput] = useState('');
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number>(0);
 
-  const handleTextChange = (event: any) => {
-    setInputText(event.target.value);
+  const output = useMemo(() => transform(input), [transform, input]);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(output);
+      setCopied(true);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable (e.g. insecure context): nothing to do */
+    }
   };
 
-  const transformToUpperCase = () => {
-    setTransformedText(inputText.toUpperCase());
+  const paste = async () => {
+    try {
+      setInput(await navigator.clipboard.readText());
+    } catch {
+      /* permission denied: the user can still paste with the keyboard */
+    }
   };
 
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(transformedText);
-    setButtonText("Copied");
-
-    // Revert button text back to "Copy" after 1 second
-    setTimeout(() => {
-      setButtonText("Copy");
-    }, 2000);
-  };
-
-  const clearText = () => {
-    setInputText("");
-    setTransformedText("");
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([output], { type: 'text/plain;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
-    <div>
-      <section>
-        <div className="md:mt-8 mt-4">
-          <div className="flex-1 flex items-center justify-center">
-            <div className="w-full bg-[#FFFFFF1A] rounded-2xl shadow-lg p-8">
-              <div className="md:w-[770px] mx-auto">
-                <h2 className="text-xl font-semibold my-4 items-start md:ml-[-55px]">
-                  Input Text here:
-                </h2>
-
-                {/* Input Section */}
-                <div className="md:flex justify-center items-center gap-4 md:my-5 mt-2">
-                  <textarea
-                    value={inputText}
-                    onChange={handleTextChange}
-                    placeholder="Type or paste your text here..."
-                    className={`${DevelopmentToolsStyles.scrollbar} w-full md:min-w-[770px] min-h-[180px] bg-black !border !border-[#222222] p-5 rounded-xl`}
-                  ></textarea>
-                  {/* Action Buttons */}
-                  <div className="flex md:flex-col md:justify-start justify-center gap-4 my-6">
-                    <button
-                      onClick={transformToUpperCase}
-                      disabled={!inputText}
-                      className={`${
-                        DevelopmentToolsStyles.converterButton
-                      } text-black py-3 px-8 rounded-lg items-center transition-transform transform hover:translate-y-1 hover:shadow-[2px_2px_1px_0px_rgba(0,0,0,0.5)] shadow-[3px_3px_2px_0px_rgba(0,0,0,0.5)] font-bold ${
-                        !inputText ? "opacity-70 cursor-not-allowed" : ""
-                      }`}
-                    >
-                      Convert
-                    </button>
-
-                    <button
-                      onClick={clearText}
-                      disabled={!inputText}
-                      className={`${
-                        DevelopmentToolsStyles.clearButton
-                      } text-black font-bold py-3 px-8 rounded-lg items-center transition-transform transform hover:translate-y-1 hover:shadow-[2px_2px_1px_0px_rgba(0,0,0,0.5)] shadow-[3px_3px_2px_0px_rgba(0,0,0,0.5)] ${
-                        !inputText ? "opacity-70 cursor-not-allowed" : ""
-                      }`}
-                    >
-                      Clear
-                    </button>
-                  </div>
-                </div>
-
-                {/* Transformed Text Section */}
-                <h3 className="text-xl font-semibold my-6 items-start md:ml-[-55px]">
-                  Converted Text:
-                </h3>
-                <div className="md:flex justify-center items-center gap-4 md:mt-2">
-                  <textarea
-                    value={transformedText}
-                    readOnly
-                    className={`${DevelopmentToolsStyles.scrollbar} w-full md:min-w-[770px] min-h-[180px] bg-black !border !border-[#222222] p-5 rounded-xl`}
-                  ></textarea>
-
-                  {/* Copy Button */}
-                  <div className="flex justify-center mt-4">
-                    <button
-                      onClick={copyToClipboard}
-                      disabled={!transformedText}
-                      className={`${
-                        DevelopmentToolsStyles.copyButton
-                      } w-[130px] text-white font-bold py-3 px-10 rounded-lg items-center transition-transform transform hover:translate-y-1 hover:shadow-[2px_2px_1px_0px_rgba(0,0,0,0.5)] shadow-[3px_3px_2px_0px_rgba(0,0,0,0.5)] ${
-                        !transformedText ? "opacity-70 cursor-not-allowed" : ""
-                      }`}
-                    >
-                      {buttonText}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
+    <div className={styles.tcTool} data-bleed="true">
+      <section className={styles.tcPane}>
+        <header className={styles.tcHead}>
+          <label htmlFor="tct-input">{inputLabel}</label>
+          <div className={styles.tcActions}>
+            <button type="button" onClick={paste}>
+              Paste
+            </button>
+            <button type="button" onClick={() => setInput(SAMPLE)}>
+              Sample
+            </button>
+            <button type="button" onClick={() => setInput('')} disabled={!input}>
+              Clear
+            </button>
           </div>
-        </div>
+        </header>
+        <textarea
+          id="tct-input"
+          value={input}
+          onChange={e => setInput(e.target.value)}
+          placeholder="Type or paste your text here…"
+          spellCheck={false}
+        />
+        <Status text={input} />
+      </section>
+
+      <div className={styles.tcDivider} aria-hidden="true">
+        <span>
+          <ArrowRight />
+        </span>
+      </div>
+
+      <section className={styles.tcPane} data-out="true">
+        <header className={styles.tcHead}>
+          <label htmlFor="tct-output">{outputLabel}</label>
+          <div className={styles.tcActions}>
+            <button type="button" onClick={download} disabled={!output}>
+              Download
+            </button>
+            <button
+              type="button"
+              className={styles.tcPrimary}
+              onClick={copy}
+              disabled={!output}
+              data-done={copied}
+            >
+              {copied ? 'Copied ✓' : 'Copy'}
+            </button>
+          </div>
+        </header>
+        <textarea
+          id="tct-output"
+          value={output}
+          readOnly
+          placeholder="Your result appears here as you type"
+          spellCheck={false}
+        />
+        <Status text={output} />
       </section>
     </div>
   );

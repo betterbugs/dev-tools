@@ -1,329 +1,295 @@
 "use client";
-import React, { useMemo, useState, useRef, useCallback } from "react";
-import DevelopmentToolsStyles from "../../developmentToolsStyles.module.scss";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import styles from "../../developmentToolsStyles.module.scss";
+import { loadVocabulary, thirdPerson, withArticle, type Vocabulary } from "@/app/libs/helpers";
 
-type Separator = "newline" | "paragraph";
+type Size = "short" | "medium" | "long";
+type Layout = "lines" | "spaced" | "single";
+type Marks = "mix" | "period";
 
-const LETTERS = "abcdefghijklmnopqrstuvwxyz";
-const VOWELS = "aeiou";
-const COMMON_PUNCT: any = [".", "!", "?"];
+const MAX_COUNT = 100;
+
+const rand = (n: number) => Math.floor(Math.random() * n);
+const pick = <T,>(items: T[]): T => items[rand(items.length)];
+
+// a word not already used in this sentence
+const fresh = (list: string[], used: Set<string>) => {
+  for (let i = 0; i < 12; i++) {
+    const w = pick(list);
+    if (!used.has(w)) {
+      used.add(w);
+      return w;
+    }
+  }
+  return pick(list);
+};
+
+// one clause, all lower case, built from live words
+const clause = (v: Vocabulary, used: Set<string>): string => {
+  const adj = () => fresh(v.adjectives, used);
+  const noun = () => fresh(v.nouns, used);
+  const verb = () => thirdPerson(fresh(v.verbs, used));
+  const forms: Array<() => string> = [
+    () => `the ${adj()} ${noun()} ${verb()} the ${adj()} ${noun()}`,
+    () => {
+      const subject = noun();
+      return `${withArticle(subject)} ${verb()} ${withArticle(`${adj()} ${noun()}`)}`;
+    },
+    () => `every ${noun()} ${verb()} the ${adj()} ${noun()}`,
+    () => `sometimes the ${adj()} ${noun()} ${verb()} ${withArticle(noun())}`,
+    () => `the ${noun()} ${verb()} ${withArticle(`${adj()} ${noun()}`)}`,
+  ];
+  return pick(forms)();
+};
+
+const tail = (v: Vocabulary, used: Set<string>) => {
+  const adj = () => fresh(v.adjectives, used);
+  const noun = () => fresh(v.nouns, used);
+  return pick([() => ` in the ${adj()} ${noun()}`, () => ` near ${withArticle(noun())}`, () => ` with ${withArticle(`${adj()} ${noun()}`)}`, () => ` for the ${noun()}`])();
+};
+
+const sentence = (v: Vocabulary, size: Size, capitalize: boolean, marks: Marks) => {
+  const used = new Set<string>();
+  let text = clause(v, used);
+  if (size === "medium") text += tail(v, used);
+  if (size === "long") text += `${pick([", and ", ", but ", ", while "])}${clause(v, used)}${tail(v, used)}`;
+  if (capitalize) text = text.charAt(0).toUpperCase() + text.slice(1);
+  return text + (marks === "mix" && rand(5) === 0 ? "!" : ".");
+};
+
+const Switch = ({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) => (
+  <button type="button" role="switch" aria-checked={checked} className={styles.cxSwitch} onClick={() => onChange(!checked)}>
+    <i />
+    {label}
+  </button>
+);
+
+function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: Array<{ value: T; label: string }>; onChange: (v: T) => void; label: string }) {
+  return (
+    <div className={styles.rgSeg} role="group" aria-label={label}>
+      {options.map(o => (
+        <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const Block = ({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) => (
+  <div className={styles.ccBlock}>
+    <div className={styles.ccBlockHead}>
+      <span className={styles.lrLabel}>{title}</span>
+      {hint && <em>{hint}</em>}
+    </div>
+    {children}
+  </div>
+);
 
 const RandomSentanceGenerator = () => {
-  const [count, setCount] = useState<number>(5);
-  const [minWords, setMinWords] = useState<number>(6);
-  const [maxWords, setMaxWords] = useState<number>(14);
-  const [capitalize, setCapitalize] = useState<boolean>(true);
-  const [separator, setSeparator] = useState<Separator>("newline");
-  const [output, setOutput] = useState<string>("");
-  const [useAI, setUseAI] = useState<boolean>(false);
-  const [aiOutput, setAiOutput] = useState<string>("");
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  
-  // Add ref for abort controller
-  const abortControllerRef = useRef<AbortController | null>(null);
+  const [theme, setTheme] = useState("");
+  const [themeLive, setThemeLive] = useState("");
+  const [count, setCount] = useState(5);
+  const [size, setSize] = useState<Size>("medium");
+  const [capitalize, setCapitalize] = useState(true);
+  const [marks, setMarks] = useState<Marks>("mix");
+  const [layout, setLayout] = useState<Layout>("lines");
+  const [nonce, setNonce] = useState(0);
+  const [wordsNonce, setWordsNonce] = useState(0);
+  const [vocab, setVocab] = useState<Vocabulary | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [sentences, setSentences] = useState<string[]>([]);
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number>(0);
 
-  const consonants = useMemo(
-    () =>
-      LETTERS.split("")
-        .filter((c) => !VOWELS.includes(c))
-        .join(""),
-    []
-  );
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const pick = (s: string) => s[Math.floor(Math.random() * s.length)];
+  // the theme is applied a moment after typing stops
+  useEffect(() => {
+    const t = window.setTimeout(() => setThemeLive(theme), 500);
+    return () => window.clearTimeout(t);
+  }, [theme]);
 
-  const randomWord = (len: number) => {
-    let word = "";
-    let useConsonant = Math.random() > 0.5;
-    for (let i = 0; i < len; i++) {
-      word += useConsonant ? pick(consonants) : pick(VOWELS);
-      useConsonant = !useConsonant;
-    }
-    return word;
-  };
+  // fresh words: on load, when the theme changes, and on "Generate again"
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    loadVocabulary(themeLive).then(v => {
+      if (alive) {
+        setVocab(v);
+        setLoading(false);
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, [themeLive, wordsNonce]);
 
-  const randomSentence = (minW: number, maxW: number) => {
-    const numWords = Math.floor(Math.random() * (maxW - minW + 1)) + minW;
-    const words: string[] = [];
-    for (let i = 0; i < numWords; i++) {
-      const len = Math.floor(Math.random() * 7) + 2; // word length 2-8
-      words.push(randomWord(len));
-    }
-    if (capitalize && words.length) {
-      words[0] = words[0].charAt(0).toUpperCase() + words[0].slice(1);
-    }
-    return words.join(" ") + pick(COMMON_PUNCT);
-  };
+  // Random, so made after mount and whenever a setting changes.
+  useEffect(() => {
+    if (!vocab) return;
+    setSentences(Array.from({ length: count }, () => sentence(vocab, size, capitalize, marks)));
+  }, [vocab, count, size, capitalize, marks, nonce]);
 
-  const generate = () => {
-    const minW = Math.max(1, Math.min(minWords, maxWords));
-    const maxW = Math.max(minW, maxWords);
-    const n = Math.min(200, Math.max(1, count));
-    const sentences: string[] = [];
-    for (let i = 0; i < n; i++) sentences.push(randomSentence(minW, maxW));
-    setOutput(sentences.join("\n"));
-  };
+  const text = useMemo(() => sentences.join(layout === "lines" ? "\n" : layout === "spaced" ? "\n\n" : " "), [sentences, layout]);
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
 
-  const clearAll = () => {
-    setOutput("");
-    setAiOutput("");
-    setErrorMessage(null);
-  };
-
-  const copyAll = async () => {
-    const textToCopy = useAI ? aiOutput : output;
-    if (!textToCopy) return;
-    const items = textToCopy.split(/\r?\n/).filter(Boolean);
-    const sep = separator === "paragraph" ? "\n\n" : "\n";
-    const text = items.join(sep);
+  const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
-    } catch (_) {}
+      setCopied(true);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable */
+    }
   };
 
-  const handleGenerateAI = useCallback(async () => {
-    // Cancel any ongoing request
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "sentences.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
-    setIsLoading(true);
-    setErrorMessage(null);
-    
-    // Create new abort controller
-    abortControllerRef.current = new AbortController();
-    
-    try {
-      // Apply the same validation logic as random generation
-      const validatedCount = Math.min(100, Math.max(1, count));
-      const validatedMinWords = Math.max(2, Math.min(30, minWords));
-      const validatedMaxWords = Math.max(validatedMinWords, Math.min(30, maxWords));
-      
-      // Add client-side randomization for maximum variety
-      const clientRandomSeed = Math.random().toString(36).substring(7);
-      const timestamp = Date.now();
-      
-      const res = await fetch("/api/generate-paragraphs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type: "sentences",
-          count: validatedCount,
-          minWords: validatedMinWords,
-          maxWords: validatedMaxWords,
-          clientSeed: clientRandomSeed,
-          timestamp: timestamp,
-        }),
-        signal: abortControllerRef.current.signal,
-      });
-      
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({} as any));
-        throw new Error(err?.error || `Request failed with ${res.status}`);
-      }
-      
-      const data = (await res.json()) as { text?: string };
-      let aiText = data.text || "";
-      
-      // Apply capitalization if enabled
-      if (capitalize && aiText) {
-        const sentences = aiText.split('\n').map(sentence => {
-          const trimmed = sentence.trim();
-          if (trimmed.length > 0) {
-            return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
-          }
-          return trimmed;
-        });
-        aiText = sentences.join('\n');
-      }
-      
-      setAiOutput(aiText);
-    } catch (err: any) {
-      if (err.name === 'AbortError') {
-        setErrorMessage("Request cancelled");
-      } else {
-        setErrorMessage(err?.message || "Failed to generate text");
-      }
-    } finally {
-      setIsLoading(false);
-      abortControllerRef.current = null;
-    }
-  }, [count, minWords, maxWords, capitalize]);
+  const regenerate = () => {
+    setNonce(n => n + 1);
+    setWordsNonce(n => n + 1);
+  };
 
-  // Cleanup on unmount
-  React.useEffect(() => {
-    return () => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
-    };
-  }, []);
+  const reset = () => {
+    setTheme("");
+    setThemeLive("");
+    setCount(5);
+    setSize("medium");
+    setCapitalize(true);
+    setMarks("mix");
+    setLayout("lines");
+    regenerate();
+  };
+
+  const setCountSafe = (n: number) => !Number.isNaN(n) && setCount(Math.min(MAX_COUNT, Math.max(1, Math.round(n))));
 
   return (
-    <section>
-      <div className="md:mt-8 mt-4">
-        <div className="flex-1 flex items-center justify-center">
-          <div className="w-full bg-[#FFFFFF1A] rounded-2xl shadow-lg p-8">
-            <div className="md:w-[850px] mx-auto">
-              <div className="flex flex-col gap-6 md:my-5 mt-2">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  <div>
-                    <label className="block text-sm mb-2">Count</label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={200}
-                      value={count}
-                      onChange={(e) =>
-                        setCount(
-                          Math.min(200, Math.max(1, Number(e.target.value)))
-                        )
-                      }
-                      className={`${DevelopmentToolsStyles.scrollbar} w-full bg-black !border !border-[#222222] p-4 rounded-xl`}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm mb-2">Min words</label>
-                    <input
-                      type="number"
-                      min={1}
-                      value={minWords}
-                      onChange={(e) =>
-                        setMinWords(Math.max(1, Number(e.target.value)))
-                      }
-                      className={`${DevelopmentToolsStyles.scrollbar} w-full bg-black !border !border-[#222222] p-4 rounded-xl`}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm mb-2">Max words</label>
-                    <input
-                      type="number"
-                      min={1}
-                      value={maxWords}
-                      onChange={(e) =>
-                        setMaxWords(Math.max(1, Number(e.target.value)))
-                      }
-                      className={`${DevelopmentToolsStyles.scrollbar} w-full bg-black !border !border-[#222222] p-4 rounded-xl`}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm mb-2">Copy separator</label>
-                    <select
-                      value={separator}
-                      onChange={(e) =>
-                        setSeparator(e.target.value as Separator)
-                      }
-                      className={`${DevelopmentToolsStyles.scrollbar} w-full bg-black !border !border-[#222222] p-4 rounded-xl`}
-                    >
-                      <option value="newline">New line</option>
-                      <option value="paragraph">Blank line</option>
-                    </select>
-                  </div>
-                </div>
+    <div className={`${styles.lrTool} ${styles.rgTool}`} data-bleed="true">
+      <aside className={`${styles.lrControls} ${styles.ccSide} ${styles.rgSide}`}>
+        <Block title="Theme" hint={theme ? "words related to it" : "optional"}>
+          <input className={styles.ocField} value={theme} placeholder="e.g. ocean, space, coffee" spellCheck={false} onChange={e => setTheme(e.target.value)} />
+        </Block>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <label className="inline-flex items-center text-white/80">
-                    <input
-                      type="checkbox"
-                      checked={capitalize}
-                      onChange={(e) => setCapitalize(e.target.checked)}
-                      className="peer hidden"
-                    />
-                    <div className="h-5 w-5 rounded border-2 border-gray-300 peer-checked:bg-primary peer-checked:border-white relative">
-                      <span className="absolute inset-0 flex items-center justify-center text-white text-xs font-bold">
-                        ✔
-                      </span>
-                    </div>
-                    <span className="ml-2">Capitalize first word</span>
-                  </label>
-
-                  <label className="inline-flex items-center text-white/80">
-                    <input
-                      type="checkbox"
-                      checked={useAI}
-                      onChange={(e) => setUseAI(e.target.checked)}
-                      className="peer hidden"
-                    />
-                    <div className="h-5 w-5 rounded border-2 border-gray-300 peer-checked:bg-primary peer-checked:border-white relative">
-                      <span className="absolute inset-0 flex items-center justify-center text-white text-xs font-bold">
-                        ✔
-                      </span>
-                    </div>
-                    <span className="ml-2">Use AI (Meaningful English)</span>
-                  </label>
-                </div>
-
-                <div className="flex items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (useAI) {
-                        handleGenerateAI();
-                      } else {
-                        generate();
-                      }
-                    }}
-                    className={`${DevelopmentToolsStyles.converterButton} text-black font-bold py-2 px-4 rounded-lg text-sm`}
-                    disabled={isLoading}
-                  >
-                    {useAI ? (isLoading ? "Generating..." : "Generate") : "Generate"}
-                  </button>
-                  {isLoading && (
-                    <button
-                      onClick={() => abortControllerRef.current?.abort()}
-                      className={`${DevelopmentToolsStyles.clearButton} text-black font-bold py-2 px-4 rounded-lg text-sm`}
-                    >
-                      Cancel
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={clearAll}
-                    className={`${DevelopmentToolsStyles.clearButton} text-black font-bold py-2 px-4 rounded-lg text-sm`}
-                  >
-                    Clear
-                  </button>
-                </div>
-
-                <div className="w-full">
-                  <h3 className="text-lg font-medium mb-2">Sentences</h3>
-                  <div className="relative">
-                    <textarea
-                      readOnly
-                      value={useAI ? (isLoading ? "Generating..." : aiOutput) : output}
-                      placeholder="Generated sentences will appear here..."
-                      className={`${DevelopmentToolsStyles.scrollbar} w-full min-h-[180px] bg-black !border !border-[#222222] p-5 pr-14 rounded-xl`}
-                    ></textarea>
-                    {errorMessage && (
-                      <div className="mt-2 text-red-400 text-sm">{errorMessage}</div>
-                    )}
-                    {(output || aiOutput) && (
-                      <button
-                        type="button"
-                        onClick={copyAll}
-                        title="Copy"
-                        className="absolute right-3 top-3 h-8 w-8 flex items-center justify-center rounded-md bg-white/10 hover:bg-white/20 border border-white/10 transition"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 24 24"
-                          fill="currentColor"
-                          className="h-5 w-5 text-white"
-                        >
-                          <path d="M16 1a3 3 0 013 3v9a3 3 0 01-3 3H8a3 3 0 01-3-3V4a3 3 0 013-3h8zm-8 2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1V4a1 1 0 00-1-1H8z" />
-                          <path d="M6 18a2 2 0 002 2h8a2 2 0 002-2v-1a1 1 0 112 0v1a4 4 0 01-4 4H8a4 4 0 01-4-4v-1a1 1 0 112 0v1z" />
-                        </svg>
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
+        <Block title="How many" hint={`max ${MAX_COUNT}`}>
+          <div className={styles.lrAmount}>
+            <button type="button" onClick={() => setCountSafe(count - 1)} disabled={count <= 1} aria-label="Fewer">
+              −
+            </button>
+            <input
+              type="text"
+              inputMode="numeric"
+              aria-label="How many sentences"
+              value={count}
+              onChange={e => {
+                const d = e.target.value.replace(/\D/g, "");
+                if (d) setCountSafe(Number(d));
+              }}
+            />
+            <button type="button" onClick={() => setCountSafe(count + 1)} disabled={count >= MAX_COUNT} aria-label="More">
+              +
+            </button>
           </div>
+          <div className={styles.lrPresets}>
+            {[1, 5, 10, 25, 50].map(n => (
+              <button key={n} type="button" aria-pressed={count === n} onClick={() => setCountSafe(n)}>
+                {n}
+              </button>
+            ))}
+          </div>
+        </Block>
+
+        <Block title="Sentence length">
+          <Seg
+            label="Sentence length"
+            value={size}
+            onChange={setSize}
+            options={[
+              { value: "short", label: "Short" },
+              { value: "medium", label: "Medium" },
+              { value: "long", label: "Long" },
+            ]}
+          />
+        </Block>
+
+        <Block title="Style">
+          <Switch label="Capital first letter" checked={capitalize} onChange={setCapitalize} />
+          <Seg
+            label="End marks"
+            value={marks}
+            onChange={setMarks}
+            options={[
+              { value: "mix", label: ". or !" },
+              { value: "period", label: "Periods only" },
+            ]}
+          />
+        </Block>
+
+        <Block title="Layout">
+          <Seg
+            label="Layout"
+            value={layout}
+            onChange={setLayout}
+            options={[
+              { value: "lines", label: "Lines" },
+              { value: "spaced", label: "Spaced" },
+              { value: "single", label: "One block" },
+            ]}
+          />
+        </Block>
+
+        <div className={styles.ccFoot}>
+          <button type="button" className={styles.lrShuffle} onClick={regenerate} disabled={loading}>
+            {loading ? "Fetching words…" : "Generate again"}
+          </button>
+          <button type="button" className={styles.lrReset} onClick={reset}>
+            Reset
+          </button>
         </div>
-      </div>
-    </section>
+      </aside>
+
+      <section className={styles.tcPane} data-out="true">
+        <header className={styles.tcHead}>
+          <label>Sentences</label>
+          <div className={styles.tcActions}>
+            <button type="button" onClick={download} disabled={!text}>
+              Download
+            </button>
+            <button type="button" className={styles.tcPrimary} onClick={copy} disabled={!text}>
+              {copied ? "Copied ✓" : "Copy"}
+            </button>
+          </div>
+        </header>
+        <div className={`${styles.lrText} ${styles.rgOut} ${styles.scrollbar}`} style={{ maxHeight: 400 }}>
+          {sentences.length ? (
+            layout === "spaced" ? (
+              sentences.map((s, i) => <p key={i}>{s}</p>)
+            ) : (
+              <p style={{ whiteSpace: "pre-line" }}>{text}</p>
+            )
+          ) : (
+            <p className={styles.jgNote}>Fetching words…</p>
+          )}
+        </div>
+        <div className={styles.tcStatus}>
+          <span>
+            <b>{sentences.length}</b> {sentences.length === 1 ? "sentence" : "sentences"}
+          </span>
+          <span>
+            <b>{words}</b> {words === 1 ? "word" : "words"}
+          </span>
+          {vocab && <span className={vocab.live ? styles.cxSaved : undefined}>{vocab.live ? "Fresh words, fetched live" : "Offline: using built-in words"}</span>}
+        </div>
+      </section>
+    </div>
   );
 };
 

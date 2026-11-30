@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import styles from "../../developmentToolsStyles.module.scss";
 
 // Basic English words-to-number conversion supporting negatives and decimals.
 // Converts number words found anywhere in the text to their numeric forms.
@@ -269,178 +270,128 @@ function convertWordsToNumbersInText(
   return lines.map(convertLine).join("\n");
 }
 
-const WordsToNumbers: React.FC = () => {
+const SAMPLE = "I paid two hundred and fifty dollars for forty-two items.\nThe total was one thousand two hundred and thirty-four point five six.\nIt was minus seven degrees at five in the morning.";
+
+const extractNumbersFromText = (text: string): string[] => text.match(/-?\d{1,3}(?:,\d{3})*(?:\.\d+)?|-?\d+(?:\.\d+)?/g) || [];
+
+const Switch = ({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) => (
+  <button type="button" role="switch" aria-checked={checked} className={styles.cxSwitch} onClick={() => onChange(!checked)}>
+    <i />
+    {label}
+  </button>
+);
+
+const WordsToNumbers = () => {
   const [input, setInput] = useState("");
-  const [output, setOutput] = useState("");
-  const [autoConvert, setAutoConvert] = useState(false);
   const [thousandsSep, setThousandsSep] = useState(false);
-  const [removeDuplicates, setRemoveDuplicates] = useState(false);
+  const [numbersOnly, setNumbersOnly] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number>(0);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (!autoConvert) return;
-    const converted = convertWordsToNumbersInText(input, {
-      thousandsSeparator: thousandsSep,
-    });
-    if (removeDuplicates) {
-      const nums = extractNumbersFromText(converted);
-      const unique = Array.from(new Set(nums));
-      setOutput(unique.join("\n"));
-    } else {
-      setOutput(converted);
-    }
-  }, [input, autoConvert, thousandsSep, removeDuplicates]);
-  const extractNumbersFromText = (text: string): string[] => {
-    const matches =
-      text.match(/-?\d{1,3}(?:,\d{3})*(?:\.\d+)?|-?\d+(?:\.\d+)?/g) || [];
-    return matches;
-  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const onConvert = () => {
-    const converted = convertWordsToNumbersInText(input, {
-      thousandsSeparator: thousandsSep,
-    });
-    if (removeDuplicates) {
-      const nums = extractNumbersFromText(converted);
-      const unique = Array.from(new Set(nums));
-      setOutput(unique.join("\n"));
-    } else {
-      setOutput(converted);
-    }
-  };
-  const onCopy = async () => {
+  const converted = useMemo(() => convertWordsToNumbersInText(input, { thousandsSeparator: thousandsSep }), [input, thousandsSep]);
+  const output = useMemo(() => (numbersOnly ? Array.from(new Set(extractNumbersFromText(converted))).join("\n") : converted), [converted, numbersOnly]);
+  const found = useMemo(() => extractNumbersFromText(converted).length, [converted]);
+
+  const copy = async () => {
     try {
       await navigator.clipboard.writeText(output);
-    } catch {}
+      setCopied(true);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable */
+    }
   };
-  const onDownload = () => {
-    const blob = new Blob([output], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
+
+  const paste = async () => {
+    try {
+      setInput(await navigator.clipboard.readText());
+    } catch {
+      /* permission denied */
+    }
+  };
+
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([output], { type: "text/plain;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
     a.download = "words-to-numbers.txt";
-    document.body.appendChild(a);
     a.click();
-    document.body.removeChild(a);
     URL.revokeObjectURL(url);
   };
-  const onClear = () => {
-    setInput("");
-    setOutput("");
-  };
-  const onUploadClick = () => fileRef.current?.click();
-  const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+
+  const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
     const reader = new FileReader();
-    reader.onload = (ev) => setInput(String(ev.target?.result ?? ""));
+    reader.onload = ev => setInput(String(ev.target?.result ?? ""));
     reader.readAsText(f);
+    e.target.value = "";
   };
 
   return (
-    <div className="md:mt-8 mt-4 text-white">
-      <div className="flex-1 flex items-center justify-center">
-        <div className="w-full bg-[#FFFFFF1A] rounded-2xl shadow-lg p-8">
-          <div className="md:w-[950px] mx-auto space-y-6">
-            {/* Top Options */}
-            <div className="flex flex-wrap items-center gap-4 text-sm">
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  className="accent-primary"
-                  checked={autoConvert}
-                  onChange={(e) => setAutoConvert(e.target.checked)}
-                />
-                Auto Update
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  className="accent-primary"
-                  checked={thousandsSep}
-                  onChange={(e) => setThousandsSep(e.target.checked)}
-                />
-                Add Thousands Separator
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  className="accent-primary"
-                  checked={removeDuplicates}
-                  onChange={(e) => setRemoveDuplicates(e.target.checked)}
-                />
-                Remove Duplicates (numbers only output)
-              </label>
-              <div className="ml-auto flex items-center gap-2">
-                <input
-                  type="file"
-                  accept=".txt,text/plain"
-                  ref={fileRef}
-                  onChange={onFileChange}
-                  className="hidden"
-                />
-              </div>
-            </div>
+    <div data-bleed="true">
+      <div className={styles.stBar}>
+        <Switch label="Thousands separator (1,234)" checked={thousandsSep} onChange={setThousandsSep} />
+        <Switch label="List numbers only, no duplicates" checked={numbersOnly} onChange={setNumbersOnly} />
+      </div>
 
-            {/* Two-column layout */}
-            <div className="grid md:grid-cols-2 gap-6">
-              {/* Left: Input */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="font-medium">Input</label>
-                  <button
-                    onClick={onConvert}
-                    className="px-3 py-1 bg-primary hover:bg-primary/80 rounded text-sm transition-colors text-black font-bold"
-                  >
-                    Convert
-                  </button>
-                </div>
-                <textarea
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder="Type or paste number words here (e.g., 'One thousand two hundred and thirty-four point five six')."
-                  className="w-full h-64 p-4 bg-black/20 border border-white/20 rounded-lg text-white placeholder-gray-400 font-mono text-sm resize-none focus:outline-none focus:border-blue-500"
-                />
-              </div>
-
-              {/* Right: Output */}
-              <div className="space-y-2">
-                <div className="flex items-start justify-between md:gap-0 gap-4">
-                  <label className="font-medium">Output</label>
-                  <div className="flex flex-wrap items-center gap-2 md:justify-end justify-start">
-                    <button
-                      onClick={onCopy}
-                      className="px-3 py-1 bg-primary hover:bg-primary/80 rounded text-sm transition-colors text-black font-bold"
-                    >
-                      Copy
-                    </button>
-                    <button
-                      onClick={onUploadClick}
-                      className="px-3 py-1 bg-primary hover:bg-primary/70 text-black font-bold rounded text-sm transition-colors"
-                    >
-                      Upload
-                    </button>
-                    <button
-                      onClick={onDownload}
-                      className="px-3 py-1 bg-primary hover:bg-primary/80 rounded text-sm transition-colors text-black font-bold"
-                    >
-                      Download
-                    </button>
-                    <button
-                      onClick={onClear}
-                      className="px-3 py-1 bg-red hover:bg-red/80 rounded text-sm transition-colors text-black font-bold"
-                    >
-                      Clear
-                    </button>
-                  </div>
-                </div>
-                <pre className="bg-black/20 p-4 rounded-lg overflow-auto text-sm font-mono border border-white/20 h-64">
-                  {output}
-                </pre>
-              </div>
+      <div className={`${styles.tcTool} ${styles.stSplit}`}>
+        <section className={styles.tcPane}>
+          <header className={styles.tcHead}>
+            <label htmlFor="wn-input">Numbers in words</label>
+            <div className={styles.tcActions}>
+              <input type="file" accept=".txt,text/plain" ref={fileRef} onChange={onFile} hidden />
+              <button type="button" onClick={() => fileRef.current?.click()}>
+                Upload
+              </button>
+              <button type="button" onClick={paste}>
+                Paste
+              </button>
+              <button type="button" onClick={() => setInput(SAMPLE)}>
+                Sample
+              </button>
+              <button type="button" onClick={() => setInput("")} disabled={!input}>
+                Clear
+              </button>
             </div>
+          </header>
+          <textarea id="wn-input" value={input} onChange={e => setInput(e.target.value)} placeholder="e.g. One thousand two hundred and thirty-four point five six" spellCheck={false} />
+          <div className={styles.tcStatus}>
+            <span>Understands negatives, decimals (“point”), hyphens and “and”</span>
           </div>
+        </section>
+
+        <div className={styles.tcDivider} aria-hidden="true">
+          <span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
         </div>
+
+        <section className={styles.tcPane} data-out="true">
+          <header className={styles.tcHead}>
+            <label htmlFor="wn-output">With digits</label>
+            <div className={styles.tcActions}>
+              <button type="button" onClick={download} disabled={!output}>
+                Download
+              </button>
+              <button type="button" className={styles.tcPrimary} onClick={copy} disabled={!output}>
+                {copied ? "Copied ✓" : "Copy"}
+              </button>
+            </div>
+          </header>
+          <textarea id="wn-output" value={output} readOnly placeholder="Numbers written as digits appear here as you type" spellCheck={false} />
+          <div className={styles.tcStatus}>
+            <span>
+              <b>{found}</b> {found === 1 ? "number" : "numbers"}
+            </span>
+          </div>
+        </section>
       </div>
     </div>
   );

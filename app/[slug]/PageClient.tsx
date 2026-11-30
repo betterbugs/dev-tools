@@ -1,34 +1,43 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { DEVELOPMENTTOOLS } from '@/app/libs/developmentToolsConstant';
 import Link from 'next/link';
-import { Button } from 'antd';
 import Image from 'next/image';
-import StarGardientIcon from '@/app/components/theme/Icon/starGradientIcon';
 import {
   developmentToolsRoutes,
   Extension_URL,
   integrationTools,
 } from '@/app/libs/constants';
-import PlayIcon from '@/app/components/theme/Icon/playIcon';
-import LogsGradientIcon from '@/app/components/theme/Icon/logsGradientIcon';
-import ShareGradientIcon from '@/app/components/theme/Icon/shareGradientIcon';
-import PowerCircleIcon from '@/app/components/theme/Icon/powerCircleIcon';
-import ComparisonsStyles from '../components/comparisonsComponent/comparisonsStyles.module.scss';
 import DevelopmentToolsStyles from '../developmentToolsStyles.module.scss';
+import styles from './detailStyles.module.scss';
 import { usePathname } from 'next/navigation';
-import RecorderGradientIcon from '@/app/components/theme/Icon/recorderGradientIcon';
 import SEOComponent from '@/app/components/theme/SEOComponent/SEOComponent';
 import { detectBrowser } from '@/app/libs/helpers';
 import EdgeIcon from '@/app/components/theme/Icon/edgeIcon';
-import { useTheme } from '@/app/contexts/themeContext';
+import { dmSans } from '@/app/libs/dmSans';
+import { PAINT, paintCanvas, type PaintOptions } from '@/app/libs/paintCanvas';
+
+// Same painted skies as the listing page, without the ridge lines
+const HERO_PAINT: PaintOptions = { ...PAINT.tall, tallK: 1, ridges: [], peak: undefined };
+const CTA_PAINT: PaintOptions = { ...PAINT.cta, ridges: [] };
+
+const toolInitials = (title: string = '') => {
+  const words = title.replace(/[^a-zA-Z0-9 ]/g, '').split(' ').filter(Boolean);
+  if (words.length === 0) return '·';
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return (words[0][0] + words[1][0]).toUpperCase();
+};
+
+const ArrowIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M7 17 17 7M8 7h9v9" />
+  </svg>
+);
 
 const PageClient = ({ slug }: { slug: string }) => {
   const [browser, setBrowser] = useState('chrome');
-  const { isLightTheme } = useTheme();
-  const logoSrc = isLightTheme
-    ? '/images/bb-logo-light.svg'
-    : '/images/bb-logo.svg';
+  const heroPaintRef = useRef<HTMLCanvasElement>(null);
+  const ctaPaintRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     setBrowser(detectBrowser());
@@ -52,6 +61,36 @@ const PageClient = ({ slug }: { slug: string }) => {
     (tool: any) => tool.path === pathname
   );
 
+  // Hero title: last word gets the green highlight
+  const heroTitle: string =
+    hero_section?.title || meta_data?.og_title || meta_data?.meta_title || slug;
+  const titleWords = heroTitle.trim().split(/\s+/);
+  const titleLast = titleWords.pop() ?? '';
+  const titleLead = titleWords.join(' ');
+
+  // Paint the hero and CTA skies after mount; repaint when they resize
+  useEffect(() => {
+    const hero = heroPaintRef.current;
+    const cta = ctaPaintRef.current;
+    if (!hero && !cta) return;
+    const paint = () => {
+      if (hero) paintCanvas(hero, HERO_PAINT);
+      if (cta) paintCanvas(cta, CTA_PAINT);
+    };
+    paint();
+    let timer = 0;
+    const ro = new ResizeObserver(() => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(paint, 150);
+    });
+    if (hero) ro.observe(hero);
+    if (cta) ro.observe(cta);
+    return () => {
+      window.clearTimeout(timer);
+      ro.disconnect();
+    };
+  }, []);
+
   return (
     <>
       <SEOComponent
@@ -61,188 +100,104 @@ const PageClient = ({ slug }: { slug: string }) => {
         ogDescription={meta_data?.og_description}
         ogImage={meta_data?.og_image}
       />
-      <div
-        className={`md:max-w-[1170px] mx-auto ${DevelopmentToolsStyles.pageContainer}`}
-      >
-        <div className="px-3 md:px-auto mx-auto">
-          {/*Hero cta section */}
-          <section className="md:pt-0 pt-9">
-            <div
-              className={`bg-[#090B0B] text-white flex flex-col items-center justify-center pl-6 pr-4 mt-10 rounded-lg ${DevelopmentToolsStyles.promoPanel}`}
-            >
-              <div className="w-full flex md:flex-row flex-col md:items-center items-start md:justify-between justify-start gap-8 md:py-4 py-8 md:px-7">
-                {/* Left Section */}
-                <div className="text-left flex-1">
-                  <Image
-                    src={logoSrc}
-                    alt="BetterBugs Logo"
-                    className="mb-8"
-                    width={200}
-                    height={200}
-                  />
-                  <div className="relative">
-                    <h4 className="text-2xl font-extrabold mb-4">
-                      The essential <span className="text-primary">AI</span>{' '}
-                      companion every QA needs
-                    </h4>
-                    <span className="absolute top-[-17px] left-[38%]">
-                      <StarGardientIcon />
-                    </span>
-                  </div>
-
-                  <p className="text-white/90 text-[13px] my-6">
-                    Swiftly document and share bugs like never before
-                  </p>
-                  <div className="flex items-center gap-3 mt-6 mb-4">
-                    <Link target="_blank" href={Extension_URL}>
-                      <Button
-                        className={`btn-primary flex items-center z-20 justify-center gap-3 rounded-full px-4 ${DevelopmentToolsStyles.addToChromeButton}`}
-                      >
-                        {browser === 'edge' ? (
-                          <EdgeIcon className="w-7 h-7" />
-                        ) : (
-                          <Image
-                            src="/images/chrome.svg"
-                            width={30}
-                            height={20}
-                            alt="chrome-img"
-                            title="chrome"
-                          />
+      <div className={`${styles.page} ${dmSans.variable}`}>
+        {/* ───────── Hero ───────── */}
+        <section className={styles.hero}>
+          <canvas ref={heroPaintRef} className={styles.paint} aria-hidden="true" />
+          <div className={styles.veil} aria-hidden="true" />
+          <div className={styles.cols} aria-hidden="true">
+            {[0, 1, 2, 3, 4, 5].map(i => (
+              <span key={i} />
+            ))}
+          </div>
+          <div className={styles.container}>
+            <div className={styles.heroInner}>
+              <nav className={styles.crumbs} aria-label="Breadcrumb">
+                <Link href="/">All tools</Link>
+                <span>/</span>
+                <b>{heroTitle}</b>
+              </nav>
+              <h1 className={styles.title}>
+                {titleLead}
+                {titleLead ? ' ' : ''}
+                <mark>{titleLast}</mark>
+              </h1>
+              {hero_section?.description && (
+                <p className={styles.desc}>
+                  {hero_section.description
+                    .split('BetterBugs.io')
+                    .map((part: any, index: any, arr: any) => (
+                      <React.Fragment key={index}>
+                        {part}
+                        {index !== arr.length - 1 && (
+                          <a
+                            href="https://BetterBugs.io"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            BetterBugs.io
+                          </a>
                         )}
-                        {browser === 'edge' ? 'Add to Edge' : 'Add to Chrome'}
-                        <span className="bg-black font-body text-sm font-normal py-2 px-3.5 text-white rounded-[30px]">
-                          FREE
-                        </span>
-                      </Button>
-                    </Link>
-                  </div>
-                  <p className="text-sm mt-2 text-white">
-                    Free Forever. No Credit Card Required.
-                  </p>
-                </div>
-
-                {/* Right Section */}
-                <div className="flex-1 flex flex-col gap-6 md:py-12 py-4 md:px-8 relative">
-                  {/* Features Section */}
-                  <div className="grid grid-cols-2 gap-6 relative">
-                    <div
-                      className={`flex flex-col p-4 rounded-lg items-start gap-3 md:min-h-[110px] ${ComparisonsStyles.ctaCardGridBg}`}
-                    >
-                      <StarGardientIcon />
-                      <p className="text-sm">
-                        Use <span className="font-bold text-white">AI</span> to
-                        reproduce and fix bugs
-                      </p>
-                    </div>
-                    <div
-                      className={`flex flex-col p-4 rounded-lg items-start gap-3 md:min-h-[110px] ${ComparisonsStyles.ctaCardGridBg}`}
-                    >
-                      <RecorderGradientIcon />
-                      <p className="text-sm">
-                        <span className="font-bold text-white">
-                          Screen Recording
-                        </span>{' '}
-                        with{' '}
-                        <span className="font-bold text-white">
-                          Rewind (Upto 2-min)
-                        </span>
-                      </p>
-                    </div>
-                    <div
-                      className={`flex flex-col p-4 rounded-lg items-start gap-3 md:min-h-[110px] ${ComparisonsStyles.ctaCardGridBg}`}
-                    >
-                      <LogsGradientIcon />
-                      <p className="text-sm">
-                        Capture{' '}
-                        <span className="font-bold text-white">
-                          {' '}
-                          backend logs
-                        </span>
-                        with every bug report
-                      </p>
-                    </div>
-                    <div
-                      className={`flex flex-col p-4 rounded-lg items-start gap-3 md:min-h-[110px] ${ComparisonsStyles.ctaCardGridBg}`}
-                    >
-                      <ShareGradientIcon />
-                      <p className="text-sm">
-                        Assign bugs and{' '}
-                        <span className="font-bold text-white">share</span> at
-                        single click
-                      </p>
-                    </div>
-                    <div className="absolute top-[40%] left-[43%]">
-                      <PowerCircleIcon />
-                    </div>
-                  </div>
-                </div>
+                      </React.Fragment>
+                    ))}
+                </p>
+              )}
+              <div className={styles.badges}>
+                <span>Free forever</span>
+                <span>No sign-up</span>
+                <span>Runs in your browser</span>
               </div>
             </div>
-          </section>
+          </div>
+        </section>
 
-          <div
-            className={`md:pb-[70px] md:pt-[30px] py-[50px] ${DevelopmentToolsStyles.contentWrapper}`}
-          >
-            {/* Heading section */}
-            {hero_section && (
-              <section>
-                <div className="flex flex-col justify-center items-center">
-                  <h1 className="md:text-[62px] text-[32px] font-black text-white text-center pb-4 md:leading-[70px] leading-[50px] md:pt-5">
-                    {hero_section?.title}
-                  </h1>
-                  <p className="text-lg font-normal text-white/70 md:mt-1 mt-[26px] md:w-[50%] text-center">
-                    {hero_section?.description
-                      ?.split('BetterBugs.io')
-                      .map((part: any, index: any, arr: any) => (
-                        <React.Fragment key={index}>
-                          {part}
-                          {index !== arr.length - 1 && (
-                            <a
-                              href="https://BetterBugs.io"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-primary hover:underline"
-                            >
-                              BetterBugs.io
-                            </a>
-                          )}
-                        </React.Fragment>
-                      ))}
-                  </p>
-                </div>
-              </section>
-            )}
+        {/* ───────── The tool, in its own window ───────── */}
+        <section className={styles.workspaceSection}>
+          <div className={styles.container}>
+            <div className={styles.workspace}>
+              <div className={styles.workspaceBar}>
+                <i />
+                <i />
+                <i />
+                <code>dev-tools / {slug}</code>
+                <em>Runs locally</em>
+              </div>
+              <div className={styles.workspaceBody}>
+                {currentTool ? currentTool?.component : null}
+              </div>
+            </div>
+          </div>
+        </section>
 
-            {/* Integrated Tool section */}
-            {currentTool ? currentTool?.component : null}
-
+        <div className={styles.container}>
+          {/* ───────── Write-up ───────── */}
             {/* Tool description section */}
-            <section className="mt-8">
-              <div className="md:flex justify-center">
-                {/* Tools Panel - 20% width, fixed */}
+            <section className={styles.docSection}>
+              <div className={styles.docLayout}>
                 {development_tools_list?.length > 0 && (
-                  <div className="md:w-1/4 md:sticky left-0 md:top-8 top-2 h-full overflow-y-auto flex flex-col">
-                    <div className="bg-white/5 rounded-xl p-4">
-                      <div className="flex items-center mb-6">
-                        <h2 className="text-xl font-semibold text-white">
-                          Other Tools
-                        </h2>
-                      </div>
+                  <aside className={styles.rail} aria-label="Other tools">
+                    <div className={styles.railHead}>
+                      <span>Keep going</span>
+                      <b>Other tools</b>
+                    </div>
+                    <nav className={styles.railList}>
                       {development_tools_list?.map((tool: any, index: any) => (
-                        <Link key={index} href={tool?.url}>
-                          <div
-                            className={`p-3 mb-2 cursor-pointer rounded-xl border-[1px] border-transparent hover:border-1 hover:border-primary bg-black text-white hover:text-primary ${DevelopmentToolsStyles.sidePanelItem}`}
-                          >
-                            {tool?.tool}
-                          </div>
+                        <Link key={index} href={tool?.url} className={styles.railItem}>
+                          <i aria-hidden="true">{toolInitials(tool?.tool)}</i>
+                          <span>{tool?.tool}</span>
+                          <ArrowIcon />
                         </Link>
                       ))}
-                    </div>
-                  </div>
+                    </nav>
+                    <Link href="/" className={styles.railAll}>
+                      Browse all tools
+                      <ArrowIcon />
+                    </Link>
+                  </aside>
                 )}
 
                 {/* Q&A Panel - 80% width, scrollable */}
-                <div className="md:w-4/5 md:ml-5 md:px-8 px-4 overflow-y-auto md:mt-0 mt-6">
+                <div className={styles.article}>
                   {/* about section */}
                   <div>
                     {development_tools_about_details?.about_title && (
@@ -1047,171 +1002,78 @@ const PageClient = ({ slug }: { slug: string }) => {
               </div>
             </section>
 
-            {/* cta section */}
-            <section>
-              <div
-                className={`bg-[#090B0B] text-white flex flex-col items-center justify-center pl-6 pr-4 mt-10 ${DevelopmentToolsStyles.promoPanel}`}
-              >
-                <div className="w-full flex md:flex-row flex-col md:items-center items-start md:justify-between justify-start gap-8 md:py-4 py-8 md:px-7">
-                  {/* Left Section */}
-                  <div className="text-left flex-1">
-                    <Image
-                      src={logoSrc}
-                      alt="BetterBugs Logo"
-                      className="mb-8"
-                      width={200}
-                      height={200}
-                    />
-                    <div className="relative">
-                      <h4 className="text-2xl font-extrabold mb-4">
-                        The essential <span className="text-primary">AI</span>{' '}
-                        companion every QA needs
-                      </h4>
-                      <span className="absolute top-[-17px] left-[50%]">
-                        <StarGardientIcon />
-                      </span>
-                    </div>
+        </div>
 
-                    <p className="text-white/90 text-[13px] my-6">
-                      Swiftly document and share bugs like never before
-                    </p>
-                    <div className="flex items-center gap-3 mt-6 mb-4">
-                      <Link target="_blank" href={Extension_URL}>
-                        <Button
-                          className={`btn-primary flex items-center z-20 justify-center gap-3 rounded-full px-4 ${DevelopmentToolsStyles.addToChromeButton}`}
-                        >
-                          {browser === 'edge' ? (
-                            <EdgeIcon className="w-7 h-7" />
-                          ) : (
-                            <Image
-                              src="/images/chrome.svg"
-                              width={30}
-                              height={20}
-                              alt="chrome-img"
-                              title="chrome"
-                            />
-                          )}
-                          {browser === 'edge' ? 'Add to Edge' : 'Add to Chrome'}
-                          <span className="bg-black font-body text-sm font-normal py-2 px-3.5 text-white rounded-[30px]">
-                            FREE
-                          </span>
-                        </Button>
-                      </Link>
-                      <Link
-                        href={
-                          'https://www.loom.com/share/beb5310bed634e4783d10becd4a291f2?sid=7bcb9a6f-0290-4d5b-9eb0-12ed04e9167e'
-                        }
-                      >
-                        <PlayIcon
-                          className={
-                            isLightTheme
-                              ? 'text-[#111827] hover:text-primary'
-                              : 'hover:text-primary'
-                          }
-                          arrowFill={isLightTheme ? '#ffffff' : '#000000'}
-                        />
-                      </Link>
-                    </div>
-                    <p className="text-sm mt-2 text-white">
-                      Free Forever. No Credit Card Required.
-                    </p>
-                  </div>
+        {/* ───────── Closing CTA ───────── */}
+        <section className={styles.cta}>
+          <canvas ref={ctaPaintRef} className={styles.paint} aria-hidden="true" />
+          <div className={styles.ctaVeil} aria-hidden="true" />
+          <div className={styles.container}>
+            <div className={styles.ctaGrid}>
+              <div>
+                <span className={styles.ctaTag}>
+                  <b>02</b> / BetterBugs
+                </span>
+                <h2 className={styles.ctaTitle}>
+                  The AI companion
+                  <span>
+                    every QA <mark>needs</mark>
+                  </span>
+                </h2>
+                <p className={styles.ctaCopy}>
+                  Swiftly document and share bugs like never before: screen,
+                  console and network logs captured in one click.
+                </p>
+                <div className={styles.ctaActions}>
+                  <Link target="_blank" href={Extension_URL} className={styles.btnGreen}>
+                    {browser === 'edge' ? (
+                      <EdgeIcon className="w-6 h-6" />
+                    ) : (
+                      <Image src="/images/chrome.svg" width={24} height={24} alt="" />
+                    )}
+                    {browser === 'edge' ? 'Add to Edge' : 'Add to Chrome'}
+                    <span aria-hidden="true">
+                      <ArrowIcon />
+                    </span>
+                  </Link>
+                  <Link href="/" className={styles.btnGlass}>
+                    More free tools
+                  </Link>
+                </div>
+                <p className={styles.ctaNote}>Free forever. No credit card required.</p>
+              </div>
 
-                  {/* Right Section */}
-                  <div className="flex-1 flex flex-col gap-6 md:py-12 py-4 md:px-8 relative">
-                    <div className="md:block hidden absolute top-[50px] bottom-[50px] right-0 w-[2px] border-r-[2px] border-[#FFFFFF33] border-dashed"></div>
-
-                    {/* Features Section */}
-                    <div className="grid grid-cols-2 gap-6 relative">
-                      <div
-                        className={`flex flex-col p-4 rounded-lg items-start gap-3 ${ComparisonsStyles.ctaCardGridBg}`}
-                      >
-                        <StarGardientIcon />
-                        <p className="text-sm">
-                          Use <span className="font-bold text-white">AI</span>{' '}
-                          to reproduce and fix bugs
-                        </p>
-                      </div>
-                      <div
-                        className={`flex flex-col p-4 rounded-lg items-start gap-3 ${ComparisonsStyles.ctaCardGridBg}`}
-                      >
-                        <RecorderGradientIcon />
-                        <p className="text-sm">
-                          <span className="font-bold text-white">
-                            Screen Recording
-                          </span>{' '}
-                          with{' '}
-                          <span className="font-bold text-white">
-                            Rewind (Upto 2-min)
-                          </span>
-                        </p>
-                      </div>
-                      <div
-                        className={`flex flex-col p-4 rounded-lg items-start gap-3 ${ComparisonsStyles.ctaCardGridBg}`}
-                      >
-                        <LogsGradientIcon />
-                        <p className="text-sm">
-                          Capture{' '}
-                          <span className="font-bold text-white">
-                            {' '}
-                            backend logs
-                          </span>
-                          with every bug report
-                        </p>
-                      </div>
-                      <div
-                        className={`flex flex-col p-4 rounded-lg items-start gap-3 ${ComparisonsStyles.ctaCardGridBg}`}
-                      >
-                        <ShareGradientIcon />
-                        <p className="text-sm">
-                          Assign bugs and{' '}
-                          <span className="font-bold text-white">share</span> at
-                          single click
-                        </p>
-                      </div>
-                      <div className="absolute top-[43%] left-[40%]">
-                        <PowerCircleIcon />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Integrations Section */}
+              <div className={styles.ctaSide}>
+                <div className={styles.perks}>
                   <div>
-                    <h3 className="font-semibold text-base text-white mb-4">
-                      Integrations
-                    </h3>
-                    <p className="text-white/70 mb-2 text-sm font-normal my-4">
-                      Two-way sync with
-                      <br /> popular tools
-                    </p>
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm mt-4">
-                      {integrationTools?.map((tool, index) => (
-                        <Link key={index} href={tool?.url}>
-                          <div className="flex items-center justify-start gap-5">
-                            <span
-                              className={`!w-2 !h-2 ml-[-2px] ${
-                                tool?.name === 'Azure Boards' && 'md:ml-[-7px]'
-                              }`}
-                            >
-                              {tool?.icon}
-                            </span>
-                            <p
-                              className={`text-sm mt-2 ${
-                                tool?.name === 'Azure Boards' && 'md:ml-1'
-                              }`}
-                            >
-                              {tool?.name}
-                            </p>
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
+                    <b>AI</b>
+                    Reproduce and fix bugs faster
+                  </div>
+                  <div>
+                    <b>2 min</b>
+                    Screen recording with Rewind
+                  </div>
+                  <div>
+                    <b>Logs</b>
+                    Backend logs with every report
+                  </div>
+                  <div>
+                    <b>1 click</b>
+                    Assign and share with your team
                   </div>
                 </div>
+                <div className={styles.integrations}>
+                  <span>Syncs with</span>
+                  {integrationTools?.map((tool, index) => (
+                    <Link key={index} href={tool?.url}>
+                      {tool?.name}
+                    </Link>
+                  ))}
+                </div>
               </div>
-            </section>
+            </div>
           </div>
-        </div>
+        </section>
       </div>
     </>
   );

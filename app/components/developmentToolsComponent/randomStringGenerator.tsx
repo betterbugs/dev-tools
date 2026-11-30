@@ -1,177 +1,426 @@
 "use client";
-import React, { useMemo, useState } from "react";
-import DevelopmentToolsStyles from "../../developmentToolsStyles.module.scss";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import styles from "../../developmentToolsStyles.module.scss";
+import { capitalizeWord, loadVocabulary, type Vocabulary } from "@/app/libs/helpers";
 
+type Kind = "slug" | "username" | "name" | "domain" | "branch" | "words" | "token";
+type Joiner = "-" | "_" | "." | "";
+type CaseStyle = "lower" | "title" | "upper";
+type TokenSet = "hex" | "alnum" | "numeric";
 type Separator = "newline" | "comma" | "space";
 
-const LOWER = "abcdefghijklmnopqrstuvwxyz";
-const UPPER = LOWER.toUpperCase();
-const NUMS = "0123456789";
-const SYMBOLS = "!@#$%^&*()-_=+[]{};:,.?/";
-const AMBIGUOUS = new Set(["0", "O", "o", "1", "l", "I"]); // for readability option
+const MAX_COUNT = 200;
+const TLDS = ["com", "io", "dev", "app", "net"];
+const BRANCH_TYPES = ["feature", "fix", "chore", "docs"];
+
+const KINDS: Array<{ value: Kind; label: string }> = [
+  { value: "slug", label: "Slug" },
+  { value: "username", label: "Username" },
+  { value: "name", label: "Project name" },
+  { value: "domain", label: "Domain" },
+  { value: "branch", label: "Git branch" },
+  { value: "words", label: "Words" },
+  { value: "token", label: "Token" },
+];
+
+const TOKEN_SETS: Record<TokenSet, string> = {
+  hex: "0123456789abcdef",
+  alnum: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
+  numeric: "0123456789",
+};
+
+// secure randomness
+const rand = (n: number) => {
+  const limit = Math.floor(0x100000000 / n) * n;
+  const buf = new Uint32Array(1);
+  do crypto.getRandomValues(buf);
+  while (buf[0] >= limit);
+  return buf[0] % n;
+};
+const pick = <T,>(items: T[]): T => items[rand(items.length)];
+
+// a word not already used in this string
+const fresh = (list: string[], used: Set<string>) => {
+  for (let i = 0; i < 12; i++) {
+    const w = pick(list);
+    if (!used.has(w)) {
+      used.add(w);
+      return w;
+    }
+  }
+  return pick(list);
+};
+
+const Switch = ({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) => (
+  <button type="button" role="switch" aria-checked={checked} className={styles.cxSwitch} onClick={() => onChange(!checked)}>
+    <i />
+    {label}
+  </button>
+);
+
+function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: Array<{ value: T; label: string }>; onChange: (v: T) => void; label: string }) {
+  return (
+    <div className={styles.rgSeg} role="group" aria-label={label}>
+      {options.map(o => (
+        <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const Block = ({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) => (
+  <div className={styles.ccBlock}>
+    <div className={styles.ccBlockHead}>
+      <span className={styles.lrLabel}>{title}</span>
+      {hint && <em>{hint}</em>}
+    </div>
+    {children}
+  </div>
+);
 
 const RandomStringGenerator = () => {
-  const [length, setLength] = useState<number>(12);
-  const [count, setCount] = useState<number>(10);
-  const [useLower, setUseLower] = useState<boolean>(true);
-  const [useUpper, setUseUpper] = useState<boolean>(true);
-  const [useNumbers, setUseNumbers] = useState<boolean>(true);
-  const [useSymbols, setUseSymbols] = useState<boolean>(false);
-  const [avoidAmbiguous, setAvoidAmbiguous] = useState<boolean>(true);
+  const [kind, setKind] = useState<Kind>("slug");
+  const [theme, setTheme] = useState("");
+  const [themeLive, setThemeLive] = useState("");
+  const [wordCount, setWordCount] = useState(3);
+  const [joiner, setJoiner] = useState<Joiner>("-");
+  const [caseStyle, setCaseStyle] = useState<CaseStyle>("lower");
+  const [addNumber, setAddNumber] = useState(false);
+  const [count, setCount] = useState(10);
+  const [prefix, setPrefix] = useState("");
+  const [suffix, setSuffix] = useState("");
+  const [tokenLength, setTokenLength] = useState(24);
+  const [tokenSet, setTokenSet] = useState<TokenSet>("hex");
   const [separator, setSeparator] = useState<Separator>("newline");
-  const [output, setOutput] = useState<string>("");
+  const [nonce, setNonce] = useState(0);
+  const [wordsNonce, setWordsNonce] = useState(0);
+  const [vocab, setVocab] = useState<Vocabulary | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [items, setItems] = useState<string[]>([]);
+  const [copied, setCopied] = useState<string | null>(null);
+  const timer = useRef<number>(0);
 
-  const alphabet = useMemo(() => {
-    let s = "";
-    if (useLower) s += LOWER;
-    if (useUpper) s += UPPER;
-    if (useNumbers) s += NUMS;
-    if (useSymbols) s += SYMBOLS;
-    if (avoidAmbiguous) {
-      s = s
-        .split("")
-        .filter((c) => !AMBIGUOUS.has(c))
-        .join("");
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  // the theme is applied a moment after typing stops
+  useEffect(() => {
+    const t = window.setTimeout(() => setThemeLive(theme), 500);
+    return () => window.clearTimeout(t);
+  }, [theme]);
+
+  // fresh words: on load, when the theme changes, and on "Generate again"
+  useEffect(() => {
+    if (kind === "token") return;
+    let alive = true;
+    setLoading(true);
+    loadVocabulary(themeLive).then(v => {
+      if (alive) {
+        setVocab(v);
+        setLoading(false);
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, [themeLive, wordsNonce, kind === "token"]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const meaningful = useMemo(() => {
+    if (kind === "token" || !vocab) return null;
+    const styleWord = (w: string) => (caseStyle === "title" ? capitalizeWord(w) : caseStyle === "upper" ? w.toUpperCase() : w);
+    const number = () => String(10 + rand(90));
+
+    const one = (): string => {
+      const used = new Set<string>();
+      const adj = () => fresh(vocab.adjectives, used);
+      const noun = () => fresh(vocab.nouns, used);
+      const verb = () => fresh(vocab.verbs, used);
+
+      switch (kind) {
+        case "slug": {
+          const parts: string[] = [];
+          const adjs = wordCount >= 4 ? 2 : wordCount >= 2 ? 1 : 0;
+          for (let i = 0; i < adjs; i++) parts.push(adj());
+          while (parts.length < wordCount) parts.push(noun());
+          const j = joiner === "" ? "" : joiner;
+          const text = parts.map(styleWord).join(j) + (addNumber ? `${j}${number()}` : "");
+          return text;
+        }
+        case "username": {
+          const j = joiner;
+          return `${adj()}${j}${noun()}${addNumber ? number() : ""}`.toLowerCase();
+        }
+        case "name": {
+          const parts: string[] = [];
+          if (wordCount >= 2) parts.push(adj());
+          while (parts.length < wordCount) parts.push(noun());
+          return parts.map(capitalizeWord).join(" ");
+        }
+        case "domain":
+          return `${adj()}-${noun()}.${pick(TLDS)}`;
+        case "branch":
+          return `${pick(BRANCH_TYPES)}/${verb()}-${noun()}`;
+        default: {
+          const pool = [...vocab.nouns, ...vocab.adjectives, ...vocab.verbs];
+          return styleWord(pick(pool));
+        }
+      }
+    };
+
+    return one;
+  }, [kind, vocab, wordCount, joiner, caseStyle, addNumber]);
+
+  // Random, so made after mount and whenever a setting changes.
+  useEffect(() => {
+    if (kind === "token") {
+      const alphabet = TOKEN_SETS[tokenSet];
+      setItems(
+        Array.from({ length: count }, () => {
+          let s = "";
+          for (let i = 0; i < tokenLength; i++) s += alphabet[rand(alphabet.length)];
+          return prefix + s + suffix;
+        })
+      );
+      return;
     }
-    return s || LOWER; // ensure non-empty
-  }, [useLower, useUpper, useNumbers, useSymbols, avoidAmbiguous]);
+    if (!meaningful) return;
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (let tries = 0; out.length < count && tries < count * 10 + 50; tries++) {
+      const value = prefix + meaningful() + suffix;
+      if (seen.has(value)) continue;
+      seen.add(value);
+      out.push(value);
+    }
+    setItems(out);
+  }, [kind, meaningful, count, prefix, suffix, tokenLength, tokenSet, nonce]);
 
-  const pick = (s: string) => s[Math.floor(Math.random() * s.length)];
+  const joined = items.join({ newline: "\n", comma: ", ", space: " " }[separator]);
 
-  const buildOne = () => {
-    let str = "";
-    for (let i = 0; i < length; i++) str += pick(alphabet);
-    return str;
-  };
-
-  const generate = () => {
-    const n = Math.min(1000, Math.max(1, count));
-    const items: string[] = [];
-    for (let i = 0; i < n; i++) items.push(buildOne());
-    setOutput(items.join("\n"));
-  };
-
-  const clearAll = () => setOutput("");
-
-  const copyAll = async () => {
-    if (!output) return;
-    const items = output.split(/\r?\n/).filter(Boolean);
-    const sep = separator === "comma" ? ", " : separator === "space" ? " " : "\n";
-    const text = items.join(sep);
+  const copy = async (text: string, key: string) => {
     try {
       await navigator.clipboard.writeText(text);
-    } catch (_) {}
+      setCopied(key);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(null), 1500);
+    } catch {
+      /* clipboard unavailable */
+    }
   };
 
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([joined], { type: "text/plain;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "random-strings.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const regenerate = () => {
+    setNonce(n => n + 1);
+    setWordsNonce(n => n + 1);
+  };
+
+  const reset = () => {
+    setKind("slug");
+    setTheme("");
+    setThemeLive("");
+    setWordCount(3);
+    setJoiner("-");
+    setCaseStyle("lower");
+    setAddNumber(false);
+    setCount(10);
+    setPrefix("");
+    setSuffix("");
+    setTokenLength(24);
+    setTokenSet("hex");
+    setSeparator("newline");
+    regenerate();
+  };
+
+  const setCountSafe = (n: number) => !Number.isNaN(n) && setCount(Math.min(MAX_COUNT, Math.max(1, Math.round(n))));
+  const usesWordCount = kind === "slug" || kind === "name";
+  const usesJoiner = kind === "slug" || kind === "username";
+  const usesCase = kind === "slug" || kind === "words";
+  const usesNumber = kind === "slug" || kind === "username";
+
   return (
-    <section>
-      <div className="md:mt-8 mt-4">
-        <div className="flex-1 flex items-center justify-center">
-          <div className="w-full bg-[#FFFFFF1A] rounded-2xl shadow-lg p-8">
-            <div className="md:w-[850px] mx-auto">
-              <div className="flex flex-col gap-6 md:my-5 mt-2">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div>
-                    <label className="block text-sm mb-2">Length</label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={256}
-                      value={length}
-                      onChange={(e) => setLength(Math.min(256, Math.max(1, Number(e.target.value))))}
-                      className={`${DevelopmentToolsStyles.scrollbar} w-full bg-black !border !border-[#222222] p-4 rounded-xl`}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm mb-2">Count</label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={1000}
-                      value={count}
-                      onChange={(e) => setCount(Math.min(1000, Math.max(1, Number(e.target.value))))}
-                      className={`${DevelopmentToolsStyles.scrollbar} w-full bg-black !border !border-[#222222] p-4 rounded-xl`}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm mb-2">Copy separator</label>
-                    <select
-                      value={separator}
-                      onChange={(e) => setSeparator(e.target.value as Separator)}
-                      className={`${DevelopmentToolsStyles.scrollbar} w-full bg-black !border !border-[#222222] p-4 rounded-xl`}
-                    >
-                      <option value="newline">New line</option>
-                      <option value="comma">Comma</option>
-                      <option value="space">Space</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  <label className="inline-flex items-center text-white/80">
-                    <input type="checkbox" checked={useLower} onChange={(e) => setUseLower(e.target.checked)} className="peer hidden" />
-                    <div className="h-5 w-5 rounded border-2 border-gray-300 peer-checked:bg-primary peer-checked:border-white relative"><span className="absolute inset-0 flex items-center justify-center text-white text-xs font-bold">✔</span></div>
-                    <span className="ml-2">Lowercase</span>
-                  </label>
-                  <label className="inline-flex items-center text-white/80">
-                    <input type="checkbox" checked={useUpper} onChange={(e) => setUseUpper(e.target.checked)} className="peer hidden" />
-                    <div className="h-5 w-5 rounded border-2 border-gray-300 peer-checked:bg-primary peer-checked:border-white relative"><span className="absolute inset-0 flex items-center justify-center text-white text-xs font-bold">✔</span></div>
-                    <span className="ml-2">Uppercase</span>
-                  </label>
-                  <label className="inline-flex items-center text-white/80">
-                    <input type="checkbox" checked={useNumbers} onChange={(e) => setUseNumbers(e.target.checked)} className="peer hidden" />
-                    <div className="h-5 w-5 rounded border-2 border-gray-300 peer-checked:bg-primary peer-checked:border-white relative"><span className="absolute inset-0 flex items-center justify-center text-white text-xs font-bold">✔</span></div>
-                    <span className="ml-2">Numbers</span>
-                  </label>
-                  <label className="inline-flex items-center text-white/80">
-                    <input type="checkbox" checked={useSymbols} onChange={(e) => setUseSymbols(e.target.checked)} className="peer hidden" />
-                    <div className="h-5 w-5 rounded border-2 border-gray-300 peer-checked:bg-primary peer-checked:border-white relative"><span className="absolute inset-0 flex items-center justify-center text-white text-xs font-bold">✔</span></div>
-                    <span className="ml-2">Symbols</span>
-                  </label>
-                </div>
-
-                <label className="inline-flex items-center text-white/80">
-                  <input type="checkbox" checked={avoidAmbiguous} onChange={(e) => setAvoidAmbiguous(e.target.checked)} className="peer hidden" />
-                  <div className="h-5 w-5 rounded border-2 border-gray-300 peer-checked:bg-primary peer-checked:border-white relative"><span className="absolute inset-0 flex items-center justify-center text-white text-xs font-bold">✔</span></div>
-                  <span className="ml-2">Avoid ambiguous characters (0/O, 1/l/I)</span>
-                </label>
-
-                <div className="flex items-center gap-4">
-                  <button type="button" onClick={generate} className={`${DevelopmentToolsStyles.converterButton} text-black font-bold py-2 px-4 rounded-lg text-sm`}>
-                    Generate
-                  </button>
-                  <button type="button" onClick={clearAll} className={`${DevelopmentToolsStyles.clearButton} text-black font-bold py-2 px-4 rounded-lg text-sm`}>
-                    Clear
-                  </button>
-                </div>
-
-                <div className="w-full">
-                  <h3 className="text-lg font-medium mb-2">Strings</h3>
-                  <div className="relative">
-                    <textarea
-                      readOnly
-                      value={output}
-                      placeholder="Generated strings will appear here..."
-                      className={`${DevelopmentToolsStyles.scrollbar} w-full min-h-[180px] bg-black !border !border-[#222222] p-5 pr-14 rounded-xl`}
-                    ></textarea>
-                    {output && (
-                      <button
-                        type="button"
-                        onClick={copyAll}
-                        title="Copy"
-                        className="absolute right-3 top-3 h-8 w-8 flex items-center justify-center rounded-md bg-white/10 hover:bg-white/20 border border-white/10 transition"
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5 text-white"><path d="M16 1a3 3 0 013 3v9a3 3 0 01-3 3H8a3 3 0 01-3-3V4a3 3 0 013-3h8zm-8 2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1V4a1 1 0 00-1-1H8z"/><path d="M6 18a2 2 0 002 2h8a2 2 0 002-2v-1a1 1 0 112 0v1a4 4 0 01-4 4H8a4 4 0 01-4-4v-1a1 1 0 112 0v1z"/></svg>
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
+    <div className={`${styles.lrTool} ${styles.rgTool}`} data-bleed="true">
+      <aside className={`${styles.lrControls} ${styles.ccSide} ${styles.rgSide}`}>
+        <Block title="What kind of string?">
+          <div className={styles.rgChips}>
+            {KINDS.map(k => (
+              <button
+                key={k.value}
+                type="button"
+                aria-pressed={kind === k.value}
+                onClick={() => {
+                  setKind(k.value);
+                  if (k.value === "username") setJoiner("_");
+                  else if (k.value === "slug") setJoiner("-");
+                  setAddNumber(k.value === "username");
+                }}
+              >
+                {k.label}
+              </button>
+            ))}
           </div>
+        </Block>
+
+        {kind !== "token" ? (
+          <>
+            <Block title="Theme" hint={theme ? "words related to it" : "optional"}>
+              <input className={styles.ocField} value={theme} placeholder="e.g. ocean, space, coffee" spellCheck={false} onChange={e => setTheme(e.target.value)} />
+            </Block>
+
+            {usesWordCount && (
+              <Block title="Words" hint={`${wordCount}`}>
+                <input className={styles.lrRange} type="range" min={1} max={4} value={wordCount} aria-label="Words per string" onChange={e => setWordCount(Number(e.target.value))} />
+              </Block>
+            )}
+
+            {(usesJoiner || usesCase || usesNumber) && (
+              <Block title="Style">
+                {usesJoiner && (
+                  <Seg
+                    label="Joined by"
+                    value={joiner}
+                    onChange={setJoiner}
+                    options={kind === "username" ? [{ value: "_", label: "under _" }, { value: ".", label: "dot ." }, { value: "", label: "none" }] : [{ value: "-", label: "dash -" }, { value: "_", label: "under _" }, { value: ".", label: "dot ." }, { value: "", label: "none" }]}
+                  />
+                )}
+                {usesCase && (
+                  <Seg
+                    label="Letter case"
+                    value={caseStyle}
+                    onChange={setCaseStyle}
+                    options={[
+                      { value: "lower", label: "lower" },
+                      { value: "title", label: "Title" },
+                      { value: "upper", label: "UPPER" },
+                    ]}
+                  />
+                )}
+                {usesNumber && <Switch label="Add a number" checked={addNumber} onChange={setAddNumber} />}
+              </Block>
+            )}
+          </>
+        ) : (
+          <>
+            <Block title="Length" hint={`${tokenLength}`}>
+              <input className={styles.lrRange} type="range" min={4} max={128} value={tokenLength} aria-label="Token length" onChange={e => setTokenLength(Number(e.target.value))} />
+            </Block>
+            <Block title="Characters">
+              <Seg
+                label="Characters"
+                value={tokenSet}
+                onChange={setTokenSet}
+                options={[
+                  { value: "hex", label: "Hex" },
+                  { value: "alnum", label: "A–Z a–z 0–9" },
+                  { value: "numeric", label: "Digits" },
+                ]}
+              />
+            </Block>
+          </>
+        )}
+
+        <Block title="How many" hint={`max ${MAX_COUNT}`}>
+          <div className={styles.lrAmount}>
+            <button type="button" onClick={() => setCountSafe(count - 1)} disabled={count <= 1} aria-label="Fewer">
+              −
+            </button>
+            <input
+              type="text"
+              inputMode="numeric"
+              aria-label="How many strings"
+              value={count}
+              onChange={e => {
+                const d = e.target.value.replace(/\D/g, "");
+                if (d) setCountSafe(Number(d));
+              }}
+            />
+            <button type="button" onClick={() => setCountSafe(count + 1)} disabled={count >= MAX_COUNT} aria-label="More">
+              +
+            </button>
+          </div>
+          <div className={styles.lrPresets}>
+            {[1, 5, 10, 25, 50].map(n => (
+              <button key={n} type="button" aria-pressed={count === n} onClick={() => setCountSafe(n)}>
+                {n}
+              </button>
+            ))}
+          </div>
+        </Block>
+
+        <Block title="Wrap with">
+          <div className={styles.rgTwo}>
+            <label className={styles.rgLabeled}>
+              <span>Before</span>
+              <input className={styles.ocField} value={prefix} placeholder="prefix" spellCheck={false} onChange={e => setPrefix(e.target.value)} />
+            </label>
+            <label className={styles.rgLabeled}>
+              <span>After</span>
+              <input className={styles.ocField} value={suffix} placeholder="suffix" spellCheck={false} onChange={e => setSuffix(e.target.value)} />
+            </label>
+          </div>
+        </Block>
+
+        <div className={styles.ccFoot}>
+          <button type="button" className={styles.lrShuffle} onClick={regenerate} disabled={loading}>
+            {loading ? "Fetching words…" : "Generate again"}
+          </button>
+          <button type="button" className={styles.lrReset} onClick={reset}>
+            Reset
+          </button>
         </div>
-      </div>
-    </section>
+      </aside>
+
+      <section className={styles.tcPane} data-out="true">
+        <header className={styles.tcHead}>
+          <label>{KINDS.find(k => k.value === kind)?.label}s</label>
+          <div className={styles.tcActions}>
+            <div className={styles.cxSegment} role="group" aria-label="Copy all with">
+              {(["newline", "comma", "space"] as Separator[]).map(s => (
+                <button key={s} type="button" aria-pressed={separator === s} onClick={() => setSeparator(s)}>
+                  {s === "newline" ? "Lines" : s === "comma" ? "Commas" : "Spaces"}
+                </button>
+              ))}
+            </div>
+            <button type="button" onClick={download} disabled={!joined}>
+              Download
+            </button>
+            <button type="button" className={styles.tcPrimary} onClick={() => copy(joined, "all")} disabled={!joined}>
+              {copied === "all" ? "Copied ✓" : "Copy all"}
+            </button>
+          </div>
+        </header>
+
+        <div className={`${styles.pwList} ${styles.scrollbar}`} style={{ maxHeight: 340 }}>
+          {items.map((p, i) => (
+            <button key={`${p}-${i}`} type="button" className={styles.pwRow} onClick={() => copy(p, `s${i}`)} title="Click to copy">
+              <code>{p}</code>
+              <small>{copied === `s${i}` ? "Copied ✓" : "Copy"}</small>
+            </button>
+          ))}
+          {kind !== "token" && !items.length && <p className={styles.jgNote}>Fetching words…</p>}
+        </div>
+
+        <div className={styles.tcStatus}>
+          <span>
+            <b>{items.length.toLocaleString()}</b> {items.length === 1 ? "string" : "strings"}
+          </span>
+          {kind !== "token" && vocab && (
+            <span className={vocab.live ? styles.cxSaved : undefined} style={vocab.live ? { marginLeft: 0 } : undefined}>
+              {vocab.live ? "Fresh words, fetched live" : "Offline: using built-in words"}
+            </span>
+          )}
+          {kind === "token" && <span className={styles.cxSaved}>Secure randomness, made in your browser</span>}
+        </div>
+      </section>
+    </div>
   );
 };
 

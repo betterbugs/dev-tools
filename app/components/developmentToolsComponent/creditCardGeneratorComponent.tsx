@@ -1,402 +1,501 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import { faker } from "@faker-js/faker";
-import VisaCardIcon from "../theme/Icon/visaCardIcon";
-import AmericanExpressCardIcon from "../theme/Icon/americanExpressCardIcon";
-import MasterCardIcon from "../theme/Icon/masterCardIcon";
-import ChainaUnionPayCardIcon from "../theme/Icon/chainaUnionPayCardIcon";
-import DinersClubCardIcon from "../theme/Icon/dinersClubCardIcon";
-import DiscoverCardIcon from "../theme/Icon/discoverCardIcon";
-import JCBCardIcon from "../theme/Icon/JCBCardIcon";
-import DevelopmentToolsStyles from "../../developmentToolsStyles.module.scss";
+import styles from "../../developmentToolsStyles.module.scss";
 
-// Map card types to their respective icons
-const cardIcons: any = {
-  Visa: <VisaCardIcon />,
-  MasterCard: <MasterCardIcon />,
-  AmericanExpress: <AmericanExpressCardIcon />,
-  ChinaUnionPay: <ChainaUnionPayCardIcon />,
-  DinersClub: <DinersClubCardIcon />,
-  Discover: <DiscoverCardIcon />,
-  JCB: <JCBCardIcon />,
+type BrandKey = "visa" | "mastercard" | "amex" | "discover" | "jcb" | "diners" | "unionpay";
+type Pick = BrandKey | "mixed";
+type Expiry = "valid" | "expired";
+
+interface Brand {
+  label: string;
+  length: number;
+  cvv: number;
+  groups: number[];
+  prefix: () => string;
+}
+
+const randomInt = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
+const sample = <T,>(items: T[]): T => items[Math.floor(Math.random() * items.length)];
+
+const BRANDS: Record<BrandKey, Brand> = {
+  visa: { label: "Visa", length: 16, cvv: 3, groups: [4, 4, 4, 4], prefix: () => "4" },
+  mastercard: {
+    label: "Mastercard",
+    length: 16,
+    cvv: 3,
+    groups: [4, 4, 4, 4],
+    prefix: () => sample([String(randomInt(51, 55)), String(randomInt(2221, 2720))]),
+  },
+  amex: { label: "American Express", length: 15, cvv: 4, groups: [4, 6, 5], prefix: () => sample(["34", "37"]) },
+  discover: {
+    label: "Discover",
+    length: 16,
+    cvv: 3,
+    groups: [4, 4, 4, 4],
+    prefix: () => sample(["6011", "65", String(randomInt(644, 649))]),
+  },
+  jcb: { label: "JCB", length: 16, cvv: 3, groups: [4, 4, 4, 4], prefix: () => String(randomInt(3528, 3589)) },
+  diners: { label: "Diners Club", length: 14, cvv: 3, groups: [4, 6, 4], prefix: () => sample(["36", "38", "39"]) },
+  unionpay: { label: "UnionPay", length: 16, cvv: 3, groups: [4, 4, 4, 4], prefix: () => "62" },
 };
 
-// Utility functions for generating random numbers and selecting random items
-const random = (min: any, max: any) =>
-  Math.floor(Math.random() * (max - min + 1)) + min;
-const sample = (arr: any) => arr[Math.floor(Math.random() * arr.length)];
+const SHORT: Record<BrandKey, string> = { visa: "VISA", mastercard: "MC", amex: "AMEX", discover: "DISC", jcb: "JCB", diners: "DC", unionpay: "UP" };
+const BRAND_KEYS = Object.keys(BRANDS) as BrandKey[];
+const MAX_CARDS = 50;
+const PRESETS = [1, 5, 10, 25, 50];
+
+// The digit that makes a number pass the Luhn check.
+const checkDigit = (partial: string) => {
+  let sum = 0;
+  let double = true;
+  for (let i = partial.length - 1; i >= 0; i--) {
+    let n = Number(partial[i]);
+    if (double) {
+      n *= 2;
+      if (n > 9) n -= 9;
+    }
+    sum += n;
+    double = !double;
+  }
+  return (10 - (sum % 10)) % 10;
+};
+
+const group = (digits: string, groups: number[], spaced: boolean) => {
+  if (!spaced) return digits;
+  const parts: string[] = [];
+  let at = 0;
+  for (const size of groups) {
+    if (at >= digits.length) break;
+    parts.push(digits.slice(at, at + size));
+    at += size;
+  }
+  return parts.join(" ");
+};
+
+interface Card {
+  id: number;
+  brand: BrandKey;
+  digits: string;
+  expiry: string;
+  cvv: string;
+  holder: string;
+}
+
+const makeCard = (id: number, pick: Pick, expiry: Expiry, binOverride: string): Card => {
+  const brand: BrandKey = pick === "mixed" ? sample(BRAND_KEYS) : pick;
+  const spec = BRANDS[brand];
+  let digits = (binOverride || spec.prefix()).slice(0, spec.length - 1);
+  while (digits.length < spec.length - 1) digits += String(randomInt(0, 9));
+  digits += String(checkDigit(digits));
+
+  const now = new Date();
+  let year: number;
+  const month = randomInt(1, 12);
+  if (expiry === "valid") {
+    year = now.getFullYear() + randomInt(1, 5);
+  } else {
+    year = now.getFullYear() - randomInt(1, 4);
+  }
+  const cvv = String(randomInt(0, 10 ** spec.cvv - 1)).padStart(spec.cvv, "0");
+  return {
+    id,
+    brand,
+    digits,
+    expiry: `${String(month).padStart(2, "0")}/${String(year).slice(2)}`,
+    cvv,
+    holder: `${faker.person.firstName()} ${faker.person.lastName()}`.toUpperCase(),
+  };
+};
+
+const download = (name: string, text: string, type: string) => {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+const Switch = ({ label, checked, onChange }: { label: string; checked: boolean; onChange: (value: boolean) => void }) => (
+  <button type="button" role="switch" aria-checked={checked} className={styles.cxSwitch} onClick={() => onChange(!checked)}>
+    <i />
+    {label}
+  </button>
+);
+
+// Network marks, drawn inline so each card looks like the real thing.
+const Logo = ({ brand }: { brand: BrandKey }) => {
+  const common = { className: styles.ccLogo, viewBox: "0 0 120 44", "aria-label": BRANDS[brand].label, role: "img" } as const;
+  switch (brand) {
+    case "visa":
+      return (
+        <svg {...common}>
+          <text x="60" y="34" textAnchor="middle" fontStyle="italic" fontWeight="900" fontSize="38" fontFamily="Arial, Helvetica, sans-serif" letterSpacing="-1.5" fill="currentColor">
+            VISA
+          </text>
+        </svg>
+      );
+    case "mastercard":
+      return (
+        <svg {...common}>
+          <circle cx="46" cy="20" r="18" fill="#eb001b" />
+          <circle cx="74" cy="20" r="18" fill="#f79e1b" />
+          <path d="M60 6.4a18 18 0 0 1 0 27.2 18 18 0 0 1 0-27.2z" fill="#ff5f00" />
+          <text x="60" y="43" textAnchor="middle" fontWeight="600" fontSize="7.5" fontFamily="Arial, Helvetica, sans-serif" fill="currentColor">
+            mastercard
+          </text>
+        </svg>
+      );
+    case "amex":
+      return (
+        <svg {...common}>
+          <rect x="22" y="4" width="76" height="36" rx="3" fill="#ffffff" />
+          <text x="60" y="20" textAnchor="middle" fontWeight="800" fontSize="12.5" fontFamily="Arial, Helvetica, sans-serif" fill="#016fd0">
+            AMERICAN
+          </text>
+          <text x="60" y="34" textAnchor="middle" fontWeight="800" fontSize="12.5" fontFamily="Arial, Helvetica, sans-serif" fill="#016fd0">
+            EXPRESS
+          </text>
+        </svg>
+      );
+    case "discover":
+      return (
+        <svg {...common}>
+          <text x="4" y="30" fontWeight="800" fontSize="19" fontFamily="Arial, Helvetica, sans-serif" fill="currentColor">
+            DISC
+          </text>
+          <circle cx="64" cy="22" r="9" fill="#f58220" />
+          <text x="76" y="30" fontWeight="800" fontSize="19" fontFamily="Arial, Helvetica, sans-serif" fill="currentColor">
+            VER
+          </text>
+        </svg>
+      );
+    case "jcb":
+      return (
+        <svg {...common}>
+          {[
+            { x: 22, c: "#0e4c96", t: "J" },
+            { x: 49, c: "#d8232a", t: "C" },
+            { x: 76, c: "#007940", t: "B" },
+          ].map(b => (
+            <g key={b.t}>
+              <rect x={b.x} y="3" width="23" height="38" rx="6" fill={b.c} />
+              <text x={b.x + 11.5} y="29" textAnchor="middle" fontWeight="800" fontSize="20" fontFamily="Arial, Helvetica, sans-serif" fill="#ffffff">
+                {b.t}
+              </text>
+            </g>
+          ))}
+        </svg>
+      );
+    case "diners":
+      return (
+        <svg {...common}>
+          <circle cx="60" cy="19" r="17" fill="#0079be" />
+          <circle cx="60" cy="19" r="12" fill="#ffffff" />
+          <path d="M55 8.5v21a11.5 11.5 0 0 1 0-21zM65 8.5a11.5 11.5 0 0 1 0 21z" fill="#0079be" />
+          <text x="60" y="42" textAnchor="middle" fontWeight="700" fontSize="7.5" fontFamily="Arial, Helvetica, sans-serif" fill="currentColor">
+            Diners Club
+          </text>
+        </svg>
+      );
+    default:
+      return (
+        <svg {...common}>
+          <polygon points="30,4 52,4 42,34 20,34" fill="#e21836" />
+          <polygon points="50,4 72,4 62,34 40,34" fill="#00447c" />
+          <polygon points="70,4 92,4 82,34 60,34" fill="#007b84" />
+          <text x="60" y="43" textAnchor="middle" fontWeight="700" fontSize="8" fontFamily="Arial, Helvetica, sans-serif" fill="currentColor">
+            UnionPay
+          </text>
+        </svg>
+      );
+  }
+};
 
 const CreditCardGeneratorComponent = () => {
-  const [cards, setCards] = useState([]);
-  const [copiedField, setCopiedField] = useState(null);
+  const [pick, setPick] = useState<Pick>("mixed");
+  const [count, setCount] = useState(6);
+  const [expiry, setExpiry] = useState<Expiry>("valid");
+  const [bin, setBin] = useState("");
+  const [spaced, setSpaced] = useState(true);
+  const [withHolder, setWithHolder] = useState(true);
+  const [nonce, setNonce] = useState(0);
+  const [cards, setCards] = useState<Card[]>([]);
+  const [copied, setCopied] = useState<string | null>(null);
+  const [flipped, setFlipped] = useState<number[]>([]);
+  const timer = useRef<number>(0);
 
-  const cardConfigs: any = {
-    Visa: { bin: "4", length: 16 },
-    AmericanExpress: { bin: () => sample(["34", "37"]), length: 15 },
-    // ChinaUnionPay: { bin: "62", length: () => random(16, 19) },
-    ChinaUnionPay: { bin: "62", length: 16 },
-    DinersClub: { bin: "36", length: 14 },
-    Discover: {
-      bin: () => sample(["6011", "65", random(644, 649).toString()]),
-      length: 16,
-    },
-    JCB: { bin: () => random(3528, 3589).toString(), length: 16 },
-    MasterCard: {
-      bin: () =>
-        sample([random(51, 55).toString(), random(2221, 2720).toString()]),
-      length: 16,
-    },
-  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  // For Formate of the credit card....
-  const formatCardNumber = (number: any, type: any) => {
-    let formattedNumber = "";
-    let groups = [];
-
-    if (type === "AmericanExpress") {
-      groups = [4, 4, 4, 3]; // 4-6-5 format
-    } else if (type === "DinersClub") {
-      groups = [4, 4, 4, 2]; // 4-4-4 format
-    } else {
-      groups = [4, 4, 4, 4]; // Default 4-4-4-4 format
-    }
-
-    let index = 0;
-    for (let group of groups) {
-      if (index + group <= number.length) {
-        formattedNumber += number.slice(index, index + group) + " ";
-        index += group;
-      }
-    }
-
-    return formattedNumber.trim();
-  };
-
-  const generateRandomName = () => {
-    return `${faker.name.firstName()} ${faker.name.lastName()}`;
-  };
-  const generateValidThrough = () => {
-    const month = String(random(1, 12)).padStart(2, "0");
-    const year = String(new Date().getFullYear() + random(1, 5)).slice(2);
-    return `${month}/${year}`;
-  };
-
-  const generateCVV = () => String(random(100, 999));
-
-  const generateCardNumber = (type: any) => {
-    const config = cardConfigs[type];
-    if (!config) throw new Error("Unsupported card type");
-
-    const bin = typeof config.bin === "function" ? config.bin() : config.bin;
-    const length =
-      typeof config.length === "function" ? config.length() : config.length;
-
-    let card = bin;
-    while (card.length < length - 1) {
-      card += random(0, 9).toString();
-    }
-
-    for (let i = 0; i <= 9; i++) {
-      if (luhnCheck(card + i)) {
-        card += i.toString();
-        break;
-      }
-    }
-
-    if (card.length !== length) {
-      throw new Error(
-        "Generated card number does not match the required length"
-      );
-    }
-
-    return formatCardNumber(card, type); // Apply formatting
-  };
-
-  const luhnCheck = (number: any) => {
-    let sum = 0;
-    let alternate = false;
-
-    for (let i = number.length - 1; i >= 0; i--) {
-      let n = parseInt(number[i], 10);
-
-      if (alternate) {
-        n *= 2;
-        if (n > 9) n -= 9;
-      }
-
-      sum += n;
-      alternate = !alternate;
-    }
-
-    return sum % 10 === 0;
-  };
-
-  const handleGenerate = (type: any, quantity: any) => {
-    if (!cardConfigs[type]) {
-      toast.error("Invalid card type selected.");
-      return;
-    }
-
-    if (quantity > 10) {
-      toast.error("You can generate a maximum of 10 credit cards at a time.");
-      return;
-    }
-
-    const generatedCards: any = [];
-    for (let i = 0; i < quantity; i++) {
-      generatedCards.push({
-        type,
-        number: generateCardNumber(type),
-        name: generateRandomName(),
-        validThrough: generateValidThrough(),
-        cvv: generateCVV(),
-      });
-    }
-
-    setCards(generatedCards); // ✅ Correctly update the state
-  };
-
-  const handleCopy = (fieldId: any, index: any) => {
-    const field = document.getElementById(fieldId);
-    if (field) {
-      (field as HTMLInputElement).select();
-      document.execCommand("copy");
-      setCopiedField(index);
-      setTimeout(() => setCopiedField(null), 2000);
-    }
-  };
-
-  const cardStyle: any = {
-    Visa: { bg: "visaCard", text: "text-white" },
-    MasterCard: { bg: "masterCard", text: "text-black" },
-    AmericanExpress: { bg: "americanExpress", text: "text-black" },
-    RuPay: {
-      bg: "bg-gradient-to-r from-purple-500 to-indigo-400",
-      text: "text-white",
-    },
-    JCB: { bg: "jcb", text: "text-white" },
-    Discover: { bg: "discover", text: "text-white" },
-    DinersClub: { bg: "dinersClubInternational", text: "text-white" },
-    ChinaUnionPay: { bg: "chainaUnionPay", text: "text-black" },
-  };
-
-  const selectRef = useRef<HTMLSelectElement>(null);
-
+  // Random, so generated after mount (never part of the server render)
   useEffect(() => {
-    if (selectRef.current) {
-      // Attempt to trigger the dropdown programmatically
-      selectRef.current.click();
-      selectRef.current.focus();
-    }
-  }, []); // Run once when component mounts
+    const prefix = bin.replace(/\D/g, "");
+    setFlipped([]);
+    setCards(Array.from({ length: count }, (_, i) => makeCard(i, pick, expiry, prefix)));
+  }, [pick, count, expiry, bin, nonce]);
 
-  // Add this function near your other handlers
-  const handleKeyPress = (e: KeyboardEvent) => {
-    if (e.key === "Enter") {
-      e.preventDefault(); // Prevent default behavior
+  const setAmount = (value: number) => {
+    if (Number.isNaN(value)) return;
+    setCount(Math.min(MAX_CARDS, Math.max(1, Math.round(value))));
+  };
 
-      const quantity = parseInt(
-        (document.getElementById("quantity") as HTMLInputElement)?.value || "0",
-        10
-      );
-
-      if (quantity >= 1) {
-        const selectedType = (
-          document.getElementById("cardType") as HTMLSelectElement
-        )?.value;
-        handleGenerate(selectedType, quantity);
-      } else {
-        toast.error("Please enter at least 1 card to generate");
-      }
+  const copy = async (text: string, key: string, label = "Copied") => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(key);
+      toast.success(`${label}!`, { autoClose: 1200 });
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(null), 1500);
+    } catch {
+      toast.error("Clipboard is not available here.");
     }
   };
 
-  // Add useEffect to set up the event listener
-  useEffect(() => {
-    document.addEventListener("keypress", handleKeyPress);
-    return () => {
-      document.removeEventListener("keypress", handleKeyPress);
-    };
-  }, []);
+  const numberOf = (c: Card) => group(c.digits, BRANDS[c.brand].groups, spaced);
 
-  const handleCardTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    // Reset quantity input to 1 when card type changes
-    const quantityInput = document.getElementById("quantity") as HTMLInputElement;
-    if (quantityInput) {
-      quantityInput.value = "1";
-    }
-    // Clear previously generated cards
-    setCards([]);
+  const toCsv = () =>
+    ["brand,number,expiry,cvv,holder", ...cards.map(c => [BRANDS[c.brand].label, c.digits, c.expiry, c.cvv, withHolder ? c.holder : ""].join(","))].join("\n");
+
+  const toJson = () =>
+    JSON.stringify(
+      cards.map(c => ({
+        brand: BRANDS[c.brand].label,
+        number: c.digits,
+        expiry: c.expiry,
+        cvv: c.cvv,
+        ...(withHolder ? { holder: c.holder } : {}),
+      })),
+      null,
+      2
+    );
+
+  const reset = () => {
+    setPick("mixed");
+    setCount(6);
+    setExpiry("valid");
+    setBin("");
+    setSpaced(true);
+    setWithHolder(true);
+    setNonce(n => n + 1);
   };
+
+  const brandsUsed = Array.from(new Set(cards.map(c => BRANDS[c.brand].label)));
 
   return (
-    <section>
-      <div className="md:mt-8 mt-4">
-        <div className="flex-1 flex items-center justify-center mx-auto">
-          <div className="w-full bg-[#FFFFFF1A] rounded-2xl shadow-lg md:p-8 p-4">
-            <div className="md:w-[770px] mx-auto">
-              <h2 className="text-xl font-semibold my-4 items-start md:ml-[-55px]">
-                Generate Credit Card:
-              </h2>
-
-              <div className="flex justify-center md:items-center flex-col">
-                <div className="flex gap-6 mb-6 w-full">
-                  {/* Type Selection */}
-                  <div className="md:w-1/2 w-full mt-6">
-                    <label className="block text-sm font-medium text-white/70 mb-2">
-                      Card Type:
-                    </label>
-                    <select
-                      id="cardType"
-                      className="w-full p-3 border border-white/50 rounded-lg bg-black"
-                      autoFocus
-                      onChange={handleCardTypeChange}
-                    >
-                      {Object.keys(cardConfigs).map((type) => (
-                        <option key={type} value={type}>
-                          {type}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Count Input */}
-                  <div className="md:w-1/2 w-full mt-6">
-                    <label className="block text-sm font-medium text-white/70 mb-2">
-                      Number of Cards:
-                    </label>
-                    <input
-                      id="quantity"
-                      type="number"
-                      max="10"
-                      min="1"
-                      defaultValue="1"
-                      className="w-full p-[13px] border border-white/50 rounded-lg bg-black"
-                    />
-                  </div>
-                </div>
-
-                {/* Generate Button */}
-                <button
-                  onClick={() => {
-                    const selectedType = (
-                      document.getElementById("cardType") as HTMLSelectElement
-                    )?.value;
-                    const quantity = parseInt(
-                      (document.getElementById("quantity") as HTMLInputElement)
-                        ?.value || "0",
-                      10
-                    );
-                    handleGenerate(selectedType, quantity);
-                  }}
-                  className="bg-primary text-black md:w-[600px] py-3 md:px-8 px-4 rounded-lg transition-transform transform hover:translate-y-1 hover:shadow-lg shadow-md font-bold"
-                >
-                  Generate
-                </button>
-              </div>
-            </div>
-
-            {/* Display Generated Cards */}
-            <div className="mt-10">
-              <div
-                className={`max-h-[400px] overflow-y-auto ${DevelopmentToolsStyles.scrollbar}`}
-              >
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {cards?.map((card: any, index: any) => {
-                    const { bg, text } = cardStyle[card.type] || {
-                      bg: "bg-gray-500",
-                      text: "text-white",
-                    };
-
-                    return (
-                      <div
-                        key={index}
-                        className={`w-80 p-6 rounded-lg shadow-lg relative ${bg}`}
-                      >
-                        <p className={`text-xl font-bold mb-3 ${text}`}>
-                          {card?.type}
-                        </p>
-
-                        <div className="relative group mt-3">
-                          <input
-                            type="text"
-                            id={`number-${index}`}
-                            value={card?.number}
-                            readOnly
-                            className={`bg-transparent w-full text-xl font-mono border-none focus:outline-none mb-2 cursor-pointer font-bold ${text}`}
-                            onClick={() => handleCopy(`number-${index}`, index)}
-                          />
-                          <div className="absolute bottom-full right-12 mb-1 px-2 py-1 text-sm bg-black text-white rounded opacity-0 group-hover:opacity-100">
-                            {copiedField === index
-                              ? "Copied!"
-                              : "Click to copy"}
-                          </div>
-                        </div>
-
-                        <div className="flex justify-between items-center text-sm">
-                          <div className="relative group">
-                            <label
-                              htmlFor={`cvv-${index}`}
-                              className={`text-xs font-bold whitespace-nowrap ${text}`}
-                            >
-                              CVV: {""}
-                            </label>
-                            <input
-                              type="text"
-                              id={`cvv-${index}`}
-                              value={card.cvv}
-                              readOnly
-                              className={`bg-transparent border-none focus:outline-none cursor-pointer w-16 ${text}`}
-                              onClick={() => handleCopy(`cvv-${index}`, index)}
-                            />
-                          </div>
-
-                          <div className="relative group">
-                            <label
-                              htmlFor={`validThrough-${index}`}
-                              className={`text-xs font-bold whitespace-nowrap ${text}`}
-                            >
-                              Valid Thru: {""}
-                            </label>
-                            <input
-                              type="text"
-                              id={`validThrough-${index}`}
-                              value={card.validThrough}
-                              readOnly
-                              className={`bg-transparent border-none focus:outline-none cursor-pointer w-20 ${text}`}
-                              onClick={() =>
-                                handleCopy(`validThrough-${index}`, index)
-                              }
-                            />
-                          </div>
-                        </div>
-
-                        <div className="relative group mt-4">
-                          <input
-                            type="text"
-                            id={`name-${index}`}
-                            value={card.name}
-                            readOnly
-                            className={`bg-transparent w-full text-lg font-medium border-none focus:outline-none cursor-pointer flex flex-wrap ${text}`}
-                            onClick={() => handleCopy(`name-${index}`, index)}
-                          />
-                        </div>
-
-                        {/* Icon Displayed at Bottom Right */}
-                        <div className="absolute bottom-1 right-1">
-                          {cardIcons[card.type] || null}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
+    <div className={styles.lrTool} data-bleed="true">
+      <aside className={`${styles.lrControls} ${styles.ccSide}`}>
+        <div className={styles.ccBlock} role="group" aria-label="Card brand">
+          <div className={styles.ccBlockHead}>
+            <span className={styles.lrLabel}>Network</span>
+            <em>{pick === "mixed" ? "Random mix" : BRANDS[pick].label}</em>
+          </div>
+          <div className={styles.ccSwatches}>
+            <button type="button" aria-pressed={pick === "mixed"} data-brand="mixed" onClick={() => setPick("mixed")} title="Mixed">
+              <span>
+                <i />
+                <i />
+                <i />
+                <i />
+              </span>
+              <small>Mix</small>
+            </button>
+            {BRAND_KEYS.map(key => (
+              <button key={key} type="button" aria-pressed={pick === key} data-brand={key} onClick={() => setPick(key)} title={BRANDS[key].label}>
+                <span>{SHORT[key]}</span>
+                <small>{BRANDS[key].label.split(" ")[0]}</small>
+              </button>
+            ))}
           </div>
         </div>
-      </div>
-    </section>
+
+        <div className={styles.ccBlock}>
+          <div className={styles.ccBlockHead}>
+            <label className={styles.lrLabel} htmlFor="cc-amount">
+              How many
+            </label>
+            <em>max {MAX_CARDS}</em>
+          </div>
+          <div className={styles.lrAmount}>
+            <button type="button" onClick={() => setAmount(count - 1)} disabled={count <= 1} aria-label="Fewer">
+              −
+            </button>
+            <input
+              id="cc-amount"
+              type="text"
+              inputMode="numeric"
+              value={count}
+              onChange={e => {
+                const digits = e.target.value.replace(/\D/g, "");
+                if (digits) setAmount(Number(digits));
+              }}
+            />
+            <button type="button" onClick={() => setAmount(count + 1)} disabled={count >= MAX_CARDS} aria-label="More">
+              +
+            </button>
+          </div>
+          <div className={styles.lrPresets}>
+            {PRESETS.map(n => (
+              <button key={n} type="button" aria-pressed={count === n} onClick={() => setAmount(n)}>
+                {n}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className={styles.ccBlock}>
+          <div className={styles.ccBlockHead}>
+            <span className={styles.lrLabel}>Expiry</span>
+            <em>{expiry === "expired" ? "for decline tests" : "1–5 years ahead"}</em>
+          </div>
+          <div className={`${styles.lrSeg} ${styles.ccSeg2}`} role="group" aria-label="Expiry date">
+            <button type="button" aria-pressed={expiry === "valid"} onClick={() => setExpiry("valid")}>
+              Valid
+            </button>
+            <button type="button" aria-pressed={expiry === "expired"} onClick={() => setExpiry("expired")}>
+              Expired
+            </button>
+          </div>
+        </div>
+
+        <div className={styles.ccBlock}>
+          <div className={styles.ccBlockHead}>
+            <label className={styles.lrLabel} htmlFor="cc-bin">
+              Custom BIN
+            </label>
+            <em>optional</em>
+          </div>
+          <input
+            id="cc-bin"
+            className={styles.ocField}
+            type="text"
+            inputMode="numeric"
+            placeholder="First digits, e.g. 424242"
+            value={bin}
+            maxLength={8}
+            spellCheck={false}
+            onChange={e => setBin(e.target.value.replace(/\D/g, ""))}
+          />
+        </div>
+
+        <div className={styles.ccBlock}>
+          <div className={styles.ccTwo}>
+            <Switch label="Group digits" checked={spaced} onChange={setSpaced} />
+            <Switch label="Holder name" checked={withHolder} onChange={setWithHolder} />
+          </div>
+        </div>
+
+        <div className={styles.ccFoot}>
+          <button type="button" className={styles.lrShuffle} onClick={() => setNonce(n => n + 1)}>
+            Generate new cards
+          </button>
+          <button type="button" className={styles.lrReset} onClick={reset}>
+            Reset
+          </button>
+        </div>
+      </aside>
+
+      <section className={styles.tcPane} data-out="true">
+        <header className={styles.tcHead}>
+          <label>Test cards</label>
+          <div className={styles.tcActions}>
+            <button type="button" onClick={() => copy(cards.map(numberOf).join("\n"), "all", "Numbers copied")} disabled={!cards.length}>
+              {copied === "all" ? "Copied ✓" : "Copy numbers"}
+            </button>
+            <button type="button" onClick={() => download("test-cards.csv", toCsv(), "text/csv;charset=utf-8")} disabled={!cards.length}>
+              CSV
+            </button>
+            <button type="button" className={styles.tcPrimary} onClick={() => download("test-cards.json", toJson(), "application/json")} disabled={!cards.length}>
+              JSON
+            </button>
+          </div>
+        </header>
+
+        <div className={`${styles.ccBody} ${styles.scrollbar}`}>
+          {cards.map(card => {
+            const isFlipped = flipped.includes(card.id);
+            const spec = BRANDS[card.brand];
+            return (
+              <div key={card.id} className={styles.ccItem}>
+                <div className={styles.ccFlip} data-flipped={isFlipped}>
+                  <article className={`${styles.ccFace} ${styles.ccFront}`} data-brand={card.brand} aria-hidden={isFlipped}>
+                    <div className={styles.ccTop}>
+                      <span className={styles.ccBank}>Test Bank</span>
+                      <svg className={styles.ccTap} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                        <path d="M8 6.5a8 8 0 0 1 0 11M12 4a12 12 0 0 1 0 16M16 1.5a16 16 0 0 1 0 21" />
+                      </svg>
+                    </div>
+                    <span className={styles.ccChip} aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    <button type="button" tabIndex={isFlipped ? -1 : 0} className={styles.ccNumber} onClick={() => copy(numberOf(card), `n${card.id}`, "Number copied")} title="Click to copy">
+                      {numberOf(card)}
+                    </button>
+                    <div className={styles.ccBottom}>
+                      <div className={styles.ccInfo}>
+                        <span>
+                          <small>{expiry === "expired" ? "Expired" : "Valid thru"}</small>
+                          {card.expiry}
+                        </span>
+                        {withHolder && <span className={styles.ccName}>{card.holder}</span>}
+                      </div>
+                      <Logo brand={card.brand} />
+                    </div>
+                  </article>
+
+                  <article className={`${styles.ccFace} ${styles.ccBack}`} data-brand={card.brand} aria-hidden={!isFlipped}>
+                    <div className={styles.ccStripe} />
+                    <div className={styles.ccSign}>
+                      <span>{withHolder ? card.holder : "Authorized signature"}</span>
+                      <b>{card.cvv}</b>
+                    </div>
+                    <p>
+                      {spec.cvv === 4 ? "CID" : "CVV"} · Test card for development only. Not a real account.
+                    </p>
+                    <Logo brand={card.brand} />
+                  </article>
+                </div>
+
+                <div className={styles.ccTools}>
+                  <button type="button" onClick={() => copy(numberOf(card), `n${card.id}`, "Number copied")}>
+                    {copied === `n${card.id}` ? "Copied ✓" : "Number"}
+                  </button>
+                  <button type="button" onClick={() => copy(card.expiry, `e${card.id}`, "Expiry copied")}>
+                    {copied === `e${card.id}` ? "Copied ✓" : "Expiry"}
+                  </button>
+                  <button type="button" onClick={() => copy(card.cvv, `c${card.id}`, "CVV copied")}>
+                    {copied === `c${card.id}` ? "Copied ✓" : spec.cvv === 4 ? "CID" : "CVV"}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.ccFlipBtn}
+                    onClick={() => setFlipped(f => (f.includes(card.id) ? f.filter(x => x !== card.id) : [...f, card.id]))}
+                  >
+                    {isFlipped ? "Front" : "Flip"}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className={styles.tcStatus}>
+          <span>
+            <b>{cards.length}</b> {cards.length === 1 ? "card" : "cards"}
+          </span>
+          <span>
+            <b>100%</b> pass Luhn
+          </span>
+          {brandsUsed.length > 0 && <span>{brandsUsed.join(", ")}</span>}
+          <span className={styles.cxSaved}>Test data only — not real accounts</span>
+        </div>
+      </section>
+
+    </div>
   );
 };
 

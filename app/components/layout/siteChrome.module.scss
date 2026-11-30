@@ -1,0 +1,907 @@
+// Header + footer, styled after the betterbugs.io home: a floating white brand pill whose ⋮ button
+// opens a full-screen section menu, a white "Add to Chrome" pill, and a black footer with the
+// hatched bug mark rising at the bottom.
+
+$ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+$ease-menu: cubic-bezier(0.76, 0, 0.24, 1);
+
+.tokens {
+  --green: #00da92;
+  --ink: #000000;
+  --paper: #ffffff;
+  --muted: rgba(255, 255, 255, 0.62);
+  --line: rgba(255, 255, 255, 0.12);
+  --gutter: clamp(16px, 5vw, 72px);
+  --font-body: var(--dm-sans), "DM Sans", sans-serif;
+}
+
+// ───────── Header ─────────
+.header {
+  @extend .tokens;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  // transparent bar: the pills float over the page, content scrolls beneath
+  pointer-events: none;
+  font-family: var(--font-body);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(14px, 2.4vw, 24px) var(--gutter) 0;
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+.pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 44px;
+  padding: 0 8px 0 14px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.06);
+
+  @media (max-width: 700px) {
+    height: 40px;
+  }
+}
+
+.pillCover {
+  position: absolute;
+  inset: 0;
+  z-index: 46;
+  border-radius: 999px;
+  background: var(--paper);
+  pointer-events: none;
+}
+
+.logo {
+  position: relative;
+  z-index: 47;
+  display: block;
+  flex-shrink: 0;
+
+  img {
+    display: block;
+    height: 22px;
+    width: auto;
+    max-width: none;
+  }
+
+  @media (max-width: 420px) {
+    img {
+      height: 18px;
+    }
+  }
+}
+
+.menuBtn {
+  position: relative;
+  z-index: 47;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.08);
+  }
+
+  @media (max-width: 700px) {
+    width: 32px;
+    height: 32px;
+  }
+
+  g {
+    transform-box: view-box;
+    transform-origin: 8px 8px;
+  }
+}
+
+.pillOpen .menuBtn {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.dotsA {
+  transition: rotate 0.35s $ease-out;
+}
+
+.pillOpen .dotsA {
+  rotate: 45deg;
+}
+
+.dotsB {
+  rotate: -45deg;
+}
+
+.dotsB g {
+  scale: 0;
+  opacity: 0;
+  transition: scale 0.3s $ease-out, opacity 0.2s;
+}
+
+.pillOpen .dotsB g {
+  scale: 1;
+  opacity: 1;
+  transition-delay: 0.08s;
+}
+
+.right {
+  position: relative;
+  z-index: 46;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.roundBtn,
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  transition: background 0.25s, box-shadow 0.25s;
+
+  &:hover {
+    background: #f1f1f1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 700px) {
+    height: 40px;
+  }
+}
+
+.roundBtn {
+  width: 44px;
+  padding: 0;
+
+  @media (max-width: 700px) {
+    width: 40px;
+  }
+}
+
+.cta {
+  gap: 8px;
+  padding: 0 6px 0 14px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+
+  @media (max-width: 700px) {
+    padding-left: 12px;
+    font-size: 14px;
+  }
+
+  @media (max-width: 400px) {
+    padding-left: 10px;
+    font-size: 13px;
+  }
+}
+
+.ctaIcon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.ctaArrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--green);
+  transition: transform 0.3s;
+
+  @media (max-width: 700px) {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.cta:hover .ctaArrow {
+  transform: rotate(45deg);
+}
+
+// ───────── Full-screen menu ─────────
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+  visibility: hidden;
+  clip-path: circle(0 at 90px 44px);
+  transition: clip-path 0.6s $ease-menu, visibility 0s linear 0.6s;
+
+  @media (max-width: 900px) {
+    overflow-y: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}
+
+.menuOpen {
+  visibility: visible;
+  clip-path: circle(150% at 90px 44px);
+  transition: clip-path 0.8s $ease-menu, visibility 0s;
+}
+
+.menuBody {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: clamp(28px, 4vw, 72px);
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: clamp(84px, 13vh, 116px) var(--gutter) clamp(14px, 3vh, 28px);
+
+  @media (max-width: 900px) {
+    flex: none;
+    grid-template-columns: 1fr;
+  }
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid var(--line);
+}
+
+.rowWrap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+
+  @media (max-width: 900px) {
+    flex: none;
+  }
+}
+
+.row {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: clamp(10px, 1.6vw, 22px);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--paper);
+  font-family: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  @media (max-width: 900px) {
+    flex: none;
+    padding: 10px 0;
+  }
+}
+
+.rowLabel {
+  white-space: nowrap;
+  font-size: clamp(22px, min(3.6vw, 5.6vh), 56px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.28);
+  transition: color 0.35s;
+
+  @media (max-width: 900px) {
+    color: var(--paper);
+  }
+}
+
+.row[data-on="true"] .rowLabel {
+  color: var(--paper);
+}
+
+.chip {
+  padding: 3px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1;
+  color: rgba(236, 255, 245, 0.7);
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+
+.row[data-on="true"] .chip {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--ink);
+}
+
+.badge {
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--green);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.go {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-left: auto;
+  width: clamp(34px, 5vh, 48px);
+  height: clamp(34px, 5vh, 48px);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  opacity: 0;
+  transform: scale(0.6) rotate(-45deg);
+  transition: opacity 0.3s, transform 0.45s $ease-out;
+
+  @media (max-width: 900px) {
+    display: none;
+  }
+}
+
+.row[data-on="true"] .go {
+  opacity: 1;
+  transform: none;
+}
+
+// phones: a row's links unfold underneath it
+.fold {
+  display: none;
+
+  @media (max-width: 900px) {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.3s;
+  }
+}
+
+.foldOpen {
+  grid-template-rows: 1fr;
+}
+
+.foldInner {
+  overflow: hidden;
+}
+
+.foldLinks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+  padding-bottom: 12px;
+
+  a {
+    padding: 8px 0;
+    font-size: 15px;
+    color: rgba(236, 255, 245, 0.8);
+    text-decoration: none;
+  }
+}
+
+// right card
+.card {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 32px;
+  background:
+    radial-gradient(120% 90% at 85% 10%, rgba(0, 218, 146, 0.38), transparent 60%),
+    radial-gradient(90% 80% at 10% 100%, rgba(47, 184, 217, 0.22), transparent 60%),
+    #0b0f0e;
+
+  @media (max-width: 900px) {
+    display: none;
+  }
+}
+
+.cardMark {
+  position: absolute;
+  right: -6%;
+  bottom: -8%;
+  width: 58%;
+  aspect-ratio: 37 / 38;
+  opacity: 0.55;
+  background-image: linear-gradient(45deg, var(--green) 0 15%, transparent 15% 50%, var(--green) 50% 65%, transparent 65% 100%);
+  background-size: 10px 10px;
+  mask: var(--mark) center / contain no-repeat;
+  -webkit-mask: var(--mark) center / contain no-repeat;
+  animation: hatch 1.8s linear infinite;
+  pointer-events: none;
+}
+
+.cardShade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.12) 45%, rgba(0, 0, 0, 0.62));
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(18px, 2.4vw, 34px);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+.slideOn {
+  visibility: visible;
+  opacity: 1;
+}
+
+.glass {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(6px);
+}
+
+.slideTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.slideTag {
+  padding: 7px 16px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+
+.slideOpen {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  transition: transform 0.3s;
+
+  &:hover {
+    transform: rotate(45deg);
+  }
+}
+
+.tagline {
+  margin: auto 0 0;
+  max-width: 13em;
+  font-size: clamp(26px, min(3.3vw, 5.4vh), 52px);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+}
+
+.slideLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: clamp(14px, 3vh, 28px);
+
+  a {
+    padding: 9px 16px;
+    font-size: 14px;
+    color: var(--paper);
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s, transform 0.25s $ease-out;
+
+    &:hover,
+    &:focus-visible {
+      transform: translateY(-2px);
+      border-color: var(--paper);
+      background: var(--paper);
+      color: var(--ink);
+      outline: none;
+    }
+  }
+}
+
+.menuFoot {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(10px, 2vh, 18px) var(--gutter);
+  border-top: 1px solid var(--line);
+
+  @media (max-width: 700px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.menuNote {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(236, 255, 245, 0.45);
+
+  @media (max-width: 700px) {
+    display: none;
+  }
+}
+
+.menuActions {
+  display: flex;
+  gap: 8px;
+
+  @media (max-width: 700px) {
+    flex-direction: column;
+  }
+}
+
+.menuBtnGhost,
+.menuBtnSolid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  min-width: 140px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.menuBtnGhost {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: var(--paper);
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+}
+
+.menuBtnSolid {
+  min-width: 160px;
+  border: 0;
+  background: var(--green);
+  color: var(--ink);
+}
+
+// Light theme keeps the white pills (the brand logo is black + green, so it can't invert);
+// the 1px ring in their shadow keeps them visible on a white canvas.
+:global([data-theme="light"]) .header {
+  .pill,
+  .roundBtn,
+  .cta {
+    box-shadow: 0 6px 20px rgba(17, 24, 39, 0.14), 0 0 0 1px rgba(17, 24, 39, 0.14);
+  }
+}
+
+// ───────── Footer ─────────
+.footer {
+  @extend .tokens;
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  padding-top: 56px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-body);
+
+  @media (min-width: 900px) {
+    padding-top: 80px;
+  }
+}
+
+.footerInner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+
+  @media (min-width: 900px) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) auto minmax(320px, 1fr);
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    column-gap: 56px;
+  }
+}
+
+.footLogo {
+  display: inline-block;
+  grid-column: 1;
+  grid-row: 1;
+
+  img {
+    display: block;
+    height: clamp(32px, 6vw, 60px);
+    width: auto;
+  }
+}
+
+.signOff {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 8px 0 0;
+  font-size: clamp(15px, 1.3vw, 18px);
+  letter-spacing: -0.02em;
+  color: var(--muted);
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 24px;
+  margin-top: 32px;
+
+  @media (min-width: 900px) {
+    display: contents;
+  }
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  font-size: 15px;
+
+  a {
+    padding: 6px 0;
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.3s;
+
+    &:hover {
+      color: var(--green);
+      text-decoration: underline;
+    }
+  }
+
+  @media (min-width: 900px) {
+    a {
+      padding: 0;
+    }
+  }
+}
+
+.linksCommunity {
+  @media (min-width: 900px) {
+    grid-column: 1;
+    grid-row: 3;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-self: center;
+    gap: 6px 20px;
+    transform: translateY(32px);
+  }
+}
+
+.linksExplore {
+  @media (min-width: 900px) {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    gap: 8px 0;
+  }
+}
+
+.groupLabel {
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--green);
+
+  @media (min-width: 900px) {
+    display: none;
+  }
+}
+
+.clocks {
+  display: grid;
+  gap: 12px;
+  max-width: 760px;
+  margin-top: 32px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.02);
+  font-variant-numeric: tabular-nums;
+
+  @media (min-width: 900px) {
+    grid-column: 3;
+    grid-row: 1 / span 3;
+    justify-self: end;
+    gap: 8px;
+    margin-top: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+}
+
+.clock {
+  display: grid;
+  grid-template-columns: 20px 1fr auto auto;
+  align-items: center;
+  column-gap: 12px;
+  font-size: 15px;
+  color: var(--muted);
+
+  @media (min-width: 900px) {
+    grid-template-columns: 22px 120px 48px 96px;
+    justify-content: start;
+    column-gap: 0;
+  }
+
+  span:last-child {
+    text-align: right;
+  }
+}
+
+.clockMine {
+  font-weight: 500;
+  color: var(--paper);
+}
+
+.legalWrap {
+  max-width: 1320px;
+  margin: 40px auto 0;
+  padding: 0 var(--gutter);
+
+  @media (min-width: 900px) {
+    margin-top: 64px;
+  }
+}
+
+.legal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+
+  a {
+    padding: 2px 0;
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.3s;
+
+    &:hover {
+      color: var(--green);
+    }
+  }
+
+  @media (min-width: 900px) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    padding-top: 0;
+    border-top: 0;
+
+    a {
+      padding: 0;
+    }
+  }
+}
+
+.copy {
+  @media (max-width: 899px) {
+    margin-top: 8px;
+    color: rgba(255, 255, 255, 0.4);
+  }
+}
+
+// the hatched bug fades and grows in as the footer scrolls into view
+.bug {
+  --rise: 1;
+  width: min(760px, 64%);
+  aspect-ratio: 37 / 38;
+  margin: 48px auto -18%;
+  transform-origin: 50% 100%;
+  opacity: var(--rise);
+  scale: calc(0.86 + var(--rise) * 0.14);
+  background-image: linear-gradient(45deg, var(--green) 0 15%, transparent 15% 50%, var(--green) 50% 65%, transparent 65% 100%);
+  background-size: 10px 10px;
+  mask: var(--mark) center / contain no-repeat;
+  -webkit-mask: var(--mark) center / contain no-repeat;
+  animation: sway 6s ease-in-out infinite, hatch 1.8s linear infinite;
+
+  @media (min-width: 640px) {
+    width: min(760px, 80%);
+  }
+
+  @media (min-width: 900px) {
+    width: min(760px, 92%);
+    margin-top: 70px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+:global([data-theme="light"]) .footer {
+  // the site is dark-only; the footer stays dark in light mode too, as on betterbugs.io
+  color-scheme: dark;
+}
+
+@keyframes hatch {
+  to {
+    background-position: 10px 0;
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(1.5deg);
+  }
+}

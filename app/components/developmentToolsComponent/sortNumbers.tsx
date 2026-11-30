@@ -1,133 +1,294 @@
 "use client";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import styles from "../../developmentToolsStyles.module.scss";
 
-import React, { useMemo, useRef, useState } from "react";
+type Order = "asc" | "desc" | "shuffle";
+type Join = "newline" | "comma" | "space" | "semicolon";
+type View = "chips" | "list";
 
-type Order = "asc" | "desc";
+const SAMPLE = "Scores: 42, 7, -3, 3.14, 1,250, 7, 99 and 0.5.\nOrder #1008 shipped 12 items for 249.99 on 2024-05-01.";
+const JOINERS: Record<Join, string> = { newline: "\n", comma: ", ", space: " ", semicolon: "; " };
 
-const extractNumbers = (text: string, allowFloat: boolean, allowNegative: boolean): number[] => {
-  const sign = allowNegative ? "-?" : "";
-  const floatPart = allowFloat ? "(?:\\.\\d+)?" : "";
-  const re = new RegExp(`${sign}\\d+${floatPart}`, "g");
-  const matches = text.match(re) ?? [];
-  return matches.map((m) => Number(m)).filter((n) => Number.isFinite(n));
+const extractNumbers = (text: string, decimals: boolean, negatives: boolean, thousands: boolean): number[] => {
+  const sign = negatives ? "(?:(?<![\\w.])-)?" : "";
+  const fraction = decimals ? "(?:\\.\\d+)?" : "";
+  const body = thousands ? `\\d{1,3}(?:,\\d{3})+${fraction}|\\d+${fraction}` : `\\d+${fraction}`;
+  const matches = text.match(new RegExp(`${sign}(?:${body})`, "g")) ?? [];
+  return matches.map(m => Number(m.replace(/,/g, ""))).filter(n => Number.isFinite(n));
 };
 
-const SortNumbers: React.FC = () => {
+const shuffle = <T,>(items: T[]): T[] => {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+};
+
+const fmt = (n: number) => (Number.isInteger(n) ? n.toLocaleString("en-US") : n.toLocaleString("en-US", { maximumFractionDigits: 6 }));
+
+const Switch = ({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) => (
+  <button type="button" role="switch" aria-checked={checked} className={styles.cxSwitch} onClick={() => onChange(!checked)}>
+    <i />
+    {label}
+  </button>
+);
+
+function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: Array<{ value: T; label: string }>; onChange: (v: T) => void; label: string }) {
+  return (
+    <div className={styles.rgSeg} role="group" aria-label={label}>
+      {options.map(o => (
+        <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const Block = ({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) => (
+  <div className={styles.ccBlock}>
+    <div className={styles.ccBlockHead}>
+      <span className={styles.lrLabel}>{title}</span>
+      {hint && <em>{hint}</em>}
+    </div>
+    {children}
+  </div>
+);
+
+const SortNumbers = () => {
   const [input, setInput] = useState("");
   const [order, setOrder] = useState<Order>("asc");
-  const [uniqueOnly, setUniqueOnly] = useState(true);
-  const [allowFloat, setAllowFloat] = useState(true);
-  const [allowNegative, setAllowNegative] = useState(true);
-  const [delimiter, setDelimiter] = useState("\n");
-  const [output, setOutput] = useState("");
+  const [unique, setUnique] = useState(true);
+  const [decimals, setDecimals] = useState(true);
+  const [negatives, setNegatives] = useState(true);
+  const [thousands, setThousands] = useState(true);
+  const [join, setJoin] = useState<Join>("newline");
+  const [view, setView] = useState<View>("chips");
+  const [nonce, setNonce] = useState(0);
+  const [copied, setCopied] = useState<string | null>(null);
+  const timer = useRef<number>(0);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const stats = useMemo(() => ({
-    detected: extractNumbers(input, allowFloat, allowNegative).length,
-  }), [input, allowFloat, allowNegative]);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const sortNow = () => {
-    let nums = extractNumbers(input, allowFloat, allowNegative);
-    if (uniqueOnly) nums = Array.from(new Set(nums));
-    nums.sort((a, b) => (order === "asc" ? a - b : b - a));
-    setOutput(nums.join(delimiter === "\\n" ? "\n" : delimiter));
+  const found = useMemo(() => extractNumbers(input, decimals, negatives, thousands), [input, decimals, negatives, thousands]);
+
+  const sorted = useMemo(() => {
+    const list = unique ? Array.from(new Set(found)) : [...found];
+    if (order === "shuffle") return shuffle(list);
+    return list.sort((a, b) => (order === "asc" ? a - b : b - a));
+    // nonce re-runs the shuffle
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [found, unique, order, nonce]);
+
+  const stats = useMemo(() => {
+    if (!sorted.length) return null;
+    const asc = [...sorted].sort((a, b) => a - b);
+    const sum = asc.reduce((s, n) => s + n, 0);
+    const mid = Math.floor(asc.length / 2);
+    const median = asc.length % 2 ? asc[mid] : (asc[mid - 1] + asc[mid]) / 2;
+    return { min: asc[0], max: asc[asc.length - 1], sum, avg: sum / asc.length, median };
+  }, [sorted]);
+
+  const text = sorted.map(n => String(n)).join(JOINERS[join]);
+
+  const copy = async (value: string, key: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(key);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(null), 1500);
+    } catch {
+      /* clipboard unavailable */
+    }
   };
 
-  const onCopy = async () => { try { await navigator.clipboard.writeText(output); } catch {} };
-  const onDownload = () => {
-    const blob = new Blob([output], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
+  const paste = async () => {
+    try {
+      setInput(await navigator.clipboard.readText());
+    } catch {
+      /* permission denied: the keyboard still works */
+    }
+  };
+
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
     const a = document.createElement("a");
-    a.href = url; a.download = "sorted-numbers.txt"; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    a.href = url;
+    a.download = "sorted-numbers.txt";
+    a.click();
+    URL.revokeObjectURL(url);
   };
-  const onClear = () => { setInput(""); setOutput(""); };
-  const onUploadClick = () => fileRef.current?.click();
-  const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+
+  const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
     const reader = new FileReader();
-    reader.onload = (ev) => setInput(String(ev.target?.result ?? ""));
+    reader.onload = ev => setInput(String(ev.target?.result ?? ""));
     reader.readAsText(f);
+    e.target.value = "";
   };
 
+  const reset = () => {
+    setOrder("asc");
+    setUnique(true);
+    setDecimals(true);
+    setNegatives(true);
+    setThousands(true);
+    setJoin("newline");
+    setView("chips");
+  };
+
+  const removed = found.length - sorted.length;
+
   return (
-    <div className="md:mt-8 mt-4 text-white">
-      <div className="flex-1 flex items-center justify-center">
-        <div className="w-full bg-[#FFFFFF1A] rounded-2xl shadow-lg p-8">
-          <div className="md:w-[850px] mx-auto space-y-8">
-            {/* Options */}
-            <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-3">
-              <div className="flex items-center gap-2 text-sm">
-                <span>Order:</span>
-                <select value={order} onChange={(e) => setOrder(e.target.value as Order)} className="bg-black/90 border border-white/20 rounded px-2 py-1">
-                  <option value="asc">Ascending</option>
-                  <option value="desc">Descending</option>
-                </select>
-              </div>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" className="accent-primary" checked={uniqueOnly} onChange={(e) => setUniqueOnly(e.target.checked)} />
-                Unique only
-              </label>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" className="accent-primary" checked={allowFloat} onChange={(e) => setAllowFloat(e.target.checked)} />
-                Allow decimals
-              </label>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" className="accent-primary" checked={allowNegative} onChange={(e) => setAllowNegative(e.target.checked)} />
-                Allow negative
-              </label>
-              <div className="flex items-center gap-2 text-sm">
-                <span>Join with:</span>
-                <select value={delimiter} onChange={(e) => setDelimiter(e.target.value)} className="bg-black/90 border border-white/20 rounded px-2 py-1">
-                  <option value="\n">New line</option>
-                  <option value=", ">Comma</option>
-                  <option value=" ">Space</option>
-                  <option value="; ">Semicolon</option>
-                </select>
-              </div>
-              <div className="text-sm">Detected: <span className="font-semibold">{stats.detected}</span></div>
-            </div>
+    <div className={`${styles.lrTool} ${styles.rgTool}`} data-bleed="true">
+      <aside className={`${styles.lrControls} ${styles.ccSide} ${styles.rgSide}`}>
+        <Block title="Order">
+          <Seg
+            label="Order"
+            value={order}
+            onChange={v => {
+              setOrder(v);
+              if (v === "shuffle") setNonce(n => n + 1);
+            }}
+            options={[
+              { value: "asc", label: "Low → High" },
+              { value: "desc", label: "High → Low" },
+              { value: "shuffle", label: "Shuffle" },
+            ]}
+          />
+        </Block>
 
-            {/* Input and Output Side by Side */}
-            <div className="grid md:grid-cols-2 gap-6">
-              {/* Input */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <label className="font-medium">Text Input</label>
-                  <div className="flex items-center gap-2">
-                    <input type="file" accept=".txt,text/plain" ref={fileRef} onChange={onFileChange} className="hidden" />
-                    <button onClick={onUploadClick} className="px-4 py-2 bg-primary hover:bg-primary/70 text-black font-bold rounded-lg text-sm transition-colors">Upload</button>
-                    <button onClick={() => setInput("")} className="px-4 py-2 bg-red hover:bg-red/80 rounded-lg text-sm transition-colors text-black font-bold">Clear</button>
-                  </div>
-                </div>
-                <textarea value={input} onChange={(e) => setInput(e.target.value)} placeholder={"Paste or type numbers anywhere in text..."} className="w-full h-48 p-4 bg-black/20 border border-white/20 rounded-lg text-white placeholder-gray-400 font-mono text-sm resize-none focus:outline-none focus:border-blue-500" />
-              </div>
+        <Block title="Pick up" hint="what counts as a number">
+          <Switch label="Decimals (3.14)" checked={decimals} onChange={setDecimals} />
+          <Switch label="Negatives (-3)" checked={negatives} onChange={setNegatives} />
+          <Switch label="Thousands (1,250)" checked={thousands} onChange={setThousands} />
+        </Block>
 
-              {/* Output */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <label className="font-medium">Sorted Numbers</label>
-                  <div className="flex items-center gap-2">
-                    <button onClick={onCopy} className="px-4 py-2 bg-primary hover:bg-primary/80 rounded-lg transition-colors text-black font-bold text-sm">Copy</button>
-                    <button onClick={onDownload} className="px-4 py-2 bg-primary hover:bg-primary/80 rounded-lg transition-colors text-black font-bold text-sm">Download</button>
-                    <button onClick={onClear} className="px-4 py-2 bg-red hover:bg-red/80 rounded-lg transition-colors text-black font-bold text-sm">Clear</button>
-                  </div>
-                </div>
-                <pre className="bg-black/20 p-4 rounded-lg overflow-auto text-sm font-mono border border-white/20 h-48">{output}</pre>
-              </div>
-            </div>
+        <Block title="Clean up">
+          <Switch label="Remove duplicates" checked={unique} onChange={setUnique} />
+        </Block>
 
-            {/* Sort */}
-            <div className="flex justify-center">
-              <button onClick={sortNow} className="px-4 py-2 bg-primary hover:bg-primary/80 rounded-lg transition-colors text-black font-bold text-sm">Sort</button>
-            </div>
-          </div>
+        <Block title="Join result with">
+          <Seg
+            label="Join"
+            value={join}
+            onChange={setJoin}
+            options={[
+              { value: "newline", label: "Lines" },
+              { value: "comma", label: "Comma" },
+              { value: "space", label: "Space" },
+              { value: "semicolon", label: ";" },
+            ]}
+          />
+        </Block>
+
+        <div className={styles.ccFoot}>
+          {order === "shuffle" ? (
+            <button type="button" className={styles.lrShuffle} onClick={() => setNonce(n => n + 1)}>
+              Shuffle again
+            </button>
+          ) : (
+            <button type="button" className={styles.lrShuffle} onClick={() => setInput(SAMPLE)}>
+              Try a sample
+            </button>
+          )}
+          <button type="button" className={styles.lrReset} onClick={reset}>
+            Reset
+          </button>
         </div>
-      </div>
+      </aside>
+
+      <section className={styles.tcPane}>
+        <header className={styles.tcHead}>
+          <label htmlFor="sn-input">Text with numbers</label>
+          <div className={styles.tcActions}>
+            <input type="file" accept=".txt,text/plain" ref={fileRef} onChange={onFile} hidden />
+            <button type="button" onClick={() => fileRef.current?.click()}>
+              Upload
+            </button>
+            <button type="button" onClick={paste}>
+              Paste
+            </button>
+            <button type="button" onClick={() => setInput("")} disabled={!input}>
+              Clear
+            </button>
+          </div>
+        </header>
+        <textarea id="sn-input" className={styles.stIn} value={input} onChange={e => setInput(e.target.value)} placeholder="Paste anything — numbers are picked out of the text and sorted as you type" spellCheck={false} />
+
+        <header className={`${styles.tcHead} ${styles.stHead}`} data-out="true">
+          <label>Sorted</label>
+          <div className={styles.tcActions}>
+            <div className={styles.cxSegment} role="group" aria-label="View">
+              <button type="button" aria-pressed={view === "chips"} onClick={() => setView("chips")}>
+                Chips
+              </button>
+              <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>
+                List
+              </button>
+            </div>
+            <button type="button" onClick={download} disabled={!text}>
+              Download
+            </button>
+            <button type="button" className={styles.tcPrimary} onClick={() => copy(text, "all")} disabled={!text}>
+              {copied === "all" ? "Copied ✓" : "Copy all"}
+            </button>
+          </div>
+        </header>
+        <div className={`${styles.stChips} ${styles.scrollbar}`} data-list={view === "list"}>
+          {sorted.map((n, i) => (
+            <button key={`${n}-${i}`} type="button" title="Click to copy" onClick={() => copy(String(n), `n${i}`)}>
+              {view === "list" && <em>{i + 1}</em>}
+              {copied === `n${i}` ? "Copied ✓" : fmt(n)}
+            </button>
+          ))}
+          {!sorted.length && <p className={styles.jgNote}>{input.trim() ? "No numbers found in this text." : "Sorted numbers show up here."}</p>}
+        </div>
+
+        {stats && (
+          <div className={styles.rgStats} style={{ padding: "10px 24px 12px" }}>
+            <dl>
+              <div>
+                <dt>Smallest</dt>
+                <dd>{fmt(stats.min)}</dd>
+              </div>
+              <div>
+                <dt>Largest</dt>
+                <dd>{fmt(stats.max)}</dd>
+              </div>
+              <div>
+                <dt>Sum</dt>
+                <dd>{fmt(stats.sum)}</dd>
+              </div>
+              <div>
+                <dt>Average</dt>
+                <dd>{fmt(stats.avg)}</dd>
+              </div>
+              <div>
+                <dt>Median</dt>
+                <dd>{fmt(stats.median)}</dd>
+              </div>
+            </dl>
+          </div>
+        )}
+
+        <div className={styles.tcStatus}>
+          <span>
+            <b>{sorted.length}</b> {sorted.length === 1 ? "number" : "numbers"}
+          </span>
+          {removed > 0 && (
+            <span>
+              <b>{removed}</b> duplicate{removed === 1 ? "" : "s"} removed
+            </span>
+          )}
+        </div>
+      </section>
     </div>
   );
 };
 
 export default SortNumbers;
-
-

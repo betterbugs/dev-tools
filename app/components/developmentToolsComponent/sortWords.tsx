@@ -1,164 +1,315 @@
 "use client";
-
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import styles from "../../developmentToolsStyles.module.scss";
 
 type Order = "asc" | "desc";
-type Mode = "alphabetic" | "length" | "numeric";
+type Mode = "alphabetic" | "length" | "numeric" | "shuffle";
+type Unit = "words" | "lines";
+type Join = "newline" | "comma" | "space" | "semicolon";
+type View = "chips" | "list";
 
-const tokenizeWords = (text: string, keepPunctuation: boolean): string[] => {
-  const arr = keepPunctuation
-    ? (text.match(/\S+/g) ?? [])
-    : (text.match(/[A-Za-z0-9_'\-]+/g) ?? []);
-  return arr.map(String);
+const SAMPLE = "The quick brown fox jumps over the lazy dog.\nPack my box with five dozen liquor jugs, then the fox naps.";
+const JOINERS: Record<Join, string> = { newline: "\n", comma: ", ", space: " ", semicolon: "; " };
+
+const tokenize = (text: string, unit: Unit, keepPunctuation: boolean): string[] => {
+  if (unit === "lines") return text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  return keepPunctuation ? text.match(/\S+/g) ?? [] : text.match(/[\p{L}\p{N}_'’-]+/gu) ?? [];
 };
 
-const SortWords: React.FC = () => {
+const shuffle = <T,>(items: T[]): T[] => {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+};
+
+const Switch = ({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) => (
+  <button type="button" role="switch" aria-checked={checked} className={styles.cxSwitch} onClick={() => onChange(!checked)}>
+    <i />
+    {label}
+  </button>
+);
+
+function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: Array<{ value: T; label: string }>; onChange: (v: T) => void; label: string }) {
+  return (
+    <div className={styles.rgSeg} role="group" aria-label={label}>
+      {options.map(o => (
+        <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const Block = ({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) => (
+  <div className={styles.ccBlock}>
+    <div className={styles.ccBlockHead}>
+      <span className={styles.lrLabel}>{title}</span>
+      {hint && <em>{hint}</em>}
+    </div>
+    {children}
+  </div>
+);
+
+const SortWords = () => {
   const [input, setInput] = useState("");
+  const [unit, setUnit] = useState<Unit>("words");
   const [mode, setMode] = useState<Mode>("alphabetic");
   const [order, setOrder] = useState<Order>("asc");
   const [caseSensitive, setCaseSensitive] = useState(false);
-  const [uniqueOnly, setUniqueOnly] = useState(true);
+  const [unique, setUnique] = useState(true);
   const [keepPunctuation, setKeepPunctuation] = useState(false);
-  const [delimiter, setDelimiter] = useState("\n");
-  const [output, setOutput] = useState("");
+  const [join, setJoin] = useState<Join>("newline");
+  const [view, setView] = useState<View>("chips");
+  const [nonce, setNonce] = useState(0);
+  const [copied, setCopied] = useState<string | null>(null);
+  const timer = useRef<number>(0);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const stats = useMemo(() => ({
-    words: (input.trim().match(/\S+/g) || []).length,
-    characters: input.length,
-  }), [input]);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  type WordRec = { raw: string; cmp: string };
+  const tokens = useMemo(() => tokenize(input, unit, keepPunctuation), [input, unit, keepPunctuation]);
 
-  const sortNow = () => {
-    let words: WordRec[] = tokenizeWords(input, keepPunctuation).map((w) => ({ raw: w, cmp: caseSensitive ? w : w.toLowerCase() }));
-
-    if (uniqueOnly) {
-      const seen = new Set<string>();
-      words = words.filter((w) => (seen.has(w.cmp) ? false : (seen.add(w.cmp), true)));
+  const rows = useMemo(() => {
+    const key = (w: string) => (caseSensitive ? w : w.toLowerCase());
+    // keep the first spelling of each word, and count how often it appears
+    const map = new Map<string, { raw: string; n: number }>();
+    const all: Array<{ raw: string; n: number }> = [];
+    for (const w of tokens) {
+      const k = key(w);
+      const hit = map.get(k);
+      if (hit) hit.n += 1;
+      else {
+        const rec = { raw: w, n: 1 };
+        map.set(k, rec);
+        all.push(rec);
+      }
     }
-
-    words.sort((a: WordRec, b: WordRec) => {
-      if (mode === "length") {
-        const d = a.cmp.length - b.cmp.length;
-        return order === "asc" ? d : -d;
-      }
+    let list = unique ? all : tokens.map(w => ({ raw: w, n: 1 }));
+    if (mode === "shuffle") return shuffle(list);
+    const dir = order === "asc" ? 1 : -1;
+    list = [...list].sort((a, b) => {
+      if (mode === "length") return (a.raw.length - b.raw.length || key(a.raw).localeCompare(key(b.raw))) * dir;
       if (mode === "numeric") {
-        const an = parseFloat(a.cmp);
-        const bn = parseFloat(b.cmp);
-        const d = (isNaN(an) ? 0 : an) - (isNaN(bn) ? 0 : bn);
-        return order === "asc" ? d : -d;
+        const an = parseFloat(a.raw);
+        const bn = parseFloat(b.raw);
+        if (Number.isNaN(an) && Number.isNaN(bn)) return key(a.raw).localeCompare(key(b.raw)) * dir;
+        if (Number.isNaN(an)) return 1;
+        if (Number.isNaN(bn)) return -1;
+        return (an - bn) * dir;
       }
-      const d = a.cmp.localeCompare(b.cmp);
-      return order === "asc" ? d : -d;
+      return key(a.raw).localeCompare(key(b.raw), undefined, { numeric: true }) * dir;
     });
+    return list;
+    // nonce re-runs the shuffle
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tokens, unique, caseSensitive, mode, order, nonce]);
 
-    const result = words.map((w) => w.raw).join(delimiter === "\\n" ? "\n" : delimiter);
-    setOutput(result);
+  const text = rows.map(r => r.raw).join(JOINERS[join]);
+  const removed = tokens.length - rows.length;
+
+  const copy = async (value: string, key: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(key);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(null), 1500);
+    } catch {
+      /* clipboard unavailable */
+    }
   };
 
-  const onCopy = async () => { try { await navigator.clipboard.writeText(output); } catch {} };
-  const onDownload = () => {
-    const blob = new Blob([output], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
+  const paste = async () => {
+    try {
+      setInput(await navigator.clipboard.readText());
+    } catch {
+      /* permission denied: the keyboard still works */
+    }
+  };
+
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
     const a = document.createElement("a");
-    a.href = url; a.download = "sorted-words.txt"; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    a.href = url;
+    a.download = "sorted-words.txt";
+    a.click();
+    URL.revokeObjectURL(url);
   };
-  const onClear = () => { setInput(""); setOutput(""); };
-  const onUploadClick = () => fileRef.current?.click();
-  const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+
+  const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
     const reader = new FileReader();
-    reader.onload = (ev) => setInput(String(ev.target?.result ?? ""));
+    reader.onload = ev => setInput(String(ev.target?.result ?? ""));
     reader.readAsText(f);
+    e.target.value = "";
   };
 
+  const reset = () => {
+    setUnit("words");
+    setMode("alphabetic");
+    setOrder("asc");
+    setCaseSensitive(false);
+    setUnique(true);
+    setKeepPunctuation(false);
+    setJoin("newline");
+    setView("chips");
+  };
+
+  const noun = unit === "lines" ? "line" : "word";
+
   return (
-    <div className="md:mt-8 mt-4 text-white">
-      <div className="flex-1 flex items-center justify-center">
-        <div className="w-full bg-[#FFFFFF1A] rounded-2xl shadow-lg p-8">
-          <div className="md:w-[850px] mx-auto space-y-8">
-            {/* Options */}
-            <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-3">
-              <div className="flex items-center gap-2 text-sm">
-                <span>Mode:</span>
-                <select value={mode} onChange={(e) => setMode(e.target.value as Mode)} className="bg-black/40 border border-white/20 rounded px-2 py-1">
-                  <option value="alphabetic">Alphabetic</option>
-                  <option value="length">By Length</option>
-                  <option value="numeric">Numeric</option>
-                </select>
-              </div>
-              <div className="flex items-center gap-2 text-sm">
-                <span>Order:</span>
-                <select value={order} onChange={(e) => setOrder(e.target.value as Order)} className="bg-black/40 border border-white/20 rounded px-2 py-1">
-                  <option value="asc">Ascending</option>
-                  <option value="desc">Descending</option>
-                </select>
-              </div>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" className="accent-primary" checked={caseSensitive} onChange={(e) => setCaseSensitive(e.target.checked)} />
-                Case sensitive
-              </label>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" className="accent-primary" checked={uniqueOnly} onChange={(e) => setUniqueOnly(e.target.checked)} />
-                Unique only
-              </label>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" className="accent-primary" checked={keepPunctuation} onChange={(e) => setKeepPunctuation(e.target.checked)} />
-                Keep punctuation
-              </label>
-              <div className="flex items-center gap-2 text-sm">
-                <span>Join with:</span>
-                <select value={delimiter} onChange={(e) => setDelimiter(e.target.value)} className="bg-black/40 border border-white/20 rounded px-2 py-1">
-                  <option value="\n">New line</option>
-                  <option value=", ">Comma</option>
-                  <option value=" ">Space</option>
-                  <option value="; ">Semicolon</option>
-                </select>
-              </div>
-            </div>
+    <div className={`${styles.lrTool} ${styles.rgTool}`} data-bleed="true">
+      <aside className={`${styles.lrControls} ${styles.ccSide} ${styles.rgSide}`}>
+        <Block title="Sort">
+          <Seg
+            label="Sort what"
+            value={unit}
+            onChange={setUnit}
+            options={[
+              { value: "words", label: "Words" },
+              { value: "lines", label: "Whole lines" },
+            ]}
+          />
+        </Block>
 
-            {/* Input and Output Side by Side */}
-            <div className="grid md:grid-cols-2 gap-6">
-              {/* Input */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <label className="font-medium">Text Input</label>
-                  <div className="flex items-center gap-2">
-                    <input type="file" accept=".txt,text/plain" ref={fileRef} onChange={onFileChange} className="hidden" />
-                    <button onClick={onUploadClick} className="px-4 py-2 bg-primary hover:bg-primary/70 text-black font-bold rounded-lg text-sm transition-colors">Upload</button>
-                    <button onClick={() => setInput("")} className="px-4 py-2 bg-red hover:bg-red/80 rounded-lg text-sm transition-colors text-black font-bold">Clear</button>
-                  </div>
-                </div>
-                <textarea value={input} onChange={(e) => setInput(e.target.value)} placeholder={"Paste or type words here..."} className="w-full h-48 p-4 bg-black/20 border border-white/20 rounded-lg text-white placeholder-gray-400 font-mono text-sm resize-none focus:outline-none focus:border-blue-500" />
-              </div>
-
-              {/* Output */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <label className="font-medium">Sorted Words</label>
-                  <div className="flex items-center gap-2">
-                    <button onClick={onCopy} className="px-4 py-2 bg-primary hover:bg-primary/80 rounded-lg transition-colors text-black font-bold text-sm">Copy</button>
-                    <button onClick={onDownload} className="px-4 py-2 bg-primary hover:bg-primary/80 rounded-lg transition-colors text-black font-bold text-sm">Download</button>
-                    <button onClick={onClear} className="px-4 py-2 bg-red hover:bg-red/80 rounded-lg transition-colors text-black font-bold text-sm">Clear</button>
-                  </div>
-                </div>
-                <pre className="bg-black/20 p-4 rounded-lg overflow-auto text-sm font-mono border border-white/20 h-48">{output}</pre>
-              </div>
-            </div>
-
-            {/* Sort */}
-            <div className="flex justify-center">
-              <button onClick={sortNow} className="px-4 py-2 bg-primary hover:bg-primary/80 rounded-lg transition-colors text-black font-bold text-sm">Sort</button>
-            </div>
+        <Block title="Sort by">
+          <div className={styles.rgChips}>
+            {(
+              [
+                ["alphabetic", "A → Z"],
+                ["length", "Length"],
+                ["numeric", "Number value"],
+                ["shuffle", "Shuffle"],
+              ] as Array<[Mode, string]>
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={mode === value}
+                onClick={() => {
+                  setMode(value);
+                  if (value === "shuffle") setNonce(n => n + 1);
+                }}
+              >
+                {label}
+              </button>
+            ))}
           </div>
+          {mode !== "shuffle" && (
+            <Seg
+              label="Direction"
+              value={order}
+              onChange={setOrder}
+              options={[
+                { value: "asc", label: mode === "alphabetic" ? "A → Z" : "Smallest first" },
+                { value: "desc", label: mode === "alphabetic" ? "Z → A" : "Largest first" },
+              ]}
+            />
+          )}
+        </Block>
+
+        <Block title="Clean up">
+          <Switch label="Remove duplicates" checked={unique} onChange={setUnique} />
+          <Switch label="Treat Apple and apple differently" checked={caseSensitive} onChange={setCaseSensitive} />
+          {unit === "words" && <Switch label="Keep punctuation (word,)" checked={keepPunctuation} onChange={setKeepPunctuation} />}
+        </Block>
+
+        <Block title="Join result with">
+          <Seg
+            label="Join"
+            value={join}
+            onChange={setJoin}
+            options={[
+              { value: "newline", label: "Lines" },
+              { value: "comma", label: "Comma" },
+              { value: "space", label: "Space" },
+              { value: "semicolon", label: ";" },
+            ]}
+          />
+        </Block>
+
+        <div className={styles.ccFoot}>
+          {mode === "shuffle" ? (
+            <button type="button" className={styles.lrShuffle} onClick={() => setNonce(n => n + 1)}>
+              Shuffle again
+            </button>
+          ) : (
+            <button type="button" className={styles.lrShuffle} onClick={() => setInput(SAMPLE)}>
+              Try a sample
+            </button>
+          )}
+          <button type="button" className={styles.lrReset} onClick={reset}>
+            Reset
+          </button>
         </div>
-      </div>
+      </aside>
+
+      <section className={styles.tcPane}>
+        <header className={styles.tcHead}>
+          <label htmlFor="sw-input">Your text</label>
+          <div className={styles.tcActions}>
+            <input type="file" accept=".txt,text/plain" ref={fileRef} onChange={onFile} hidden />
+            <button type="button" onClick={() => fileRef.current?.click()}>
+              Upload
+            </button>
+            <button type="button" onClick={paste}>
+              Paste
+            </button>
+            <button type="button" onClick={() => setInput("")} disabled={!input}>
+              Clear
+            </button>
+          </div>
+        </header>
+        <textarea id="sw-input" className={styles.stIn} value={input} onChange={e => setInput(e.target.value)} placeholder="Paste or type words — they are sorted as you type" spellCheck={false} />
+
+        <header className={`${styles.tcHead} ${styles.stHead}`} data-out="true">
+          <label>Sorted</label>
+          <div className={styles.tcActions}>
+            <div className={styles.cxSegment} role="group" aria-label="View">
+              <button type="button" aria-pressed={view === "chips"} onClick={() => setView("chips")}>
+                Chips
+              </button>
+              <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>
+                List
+              </button>
+            </div>
+            <button type="button" onClick={download} disabled={!text}>
+              Download
+            </button>
+            <button type="button" className={styles.tcPrimary} onClick={() => copy(text, "all")} disabled={!text}>
+              {copied === "all" ? "Copied ✓" : "Copy all"}
+            </button>
+          </div>
+        </header>
+        <div className={`${styles.stChips} ${styles.scrollbar}`} data-list={view === "list"} style={{ height: 214 }}>
+          {rows.map((r, i) => (
+            <button key={`${r.raw}-${i}`} type="button" title="Click to copy" onClick={() => copy(r.raw, `w${i}`)}>
+              {view === "list" && <em>{i + 1}</em>}
+              {copied === `w${i}` ? "Copied ✓" : r.raw}
+              {unique && r.n > 1 && <sup>×{r.n}</sup>}
+            </button>
+          ))}
+          {!rows.length && <p className={styles.jgNote}>{input.trim() ? `No ${noun}s found.` : `Sorted ${noun}s show up here.`}</p>}
+        </div>
+
+        <div className={styles.tcStatus}>
+          <span>
+            <b>{rows.length}</b> {rows.length === 1 ? noun : `${noun}s`}
+          </span>
+          {removed > 0 && (
+            <span>
+              <b>{removed}</b> duplicate{removed === 1 ? "" : "s"} merged
+            </span>
+          )}
+          {unique && rows.some(r => r.n > 1) && <span>×N shows how often a word appeared</span>}
+        </div>
+      </section>
     </div>
   );
 };
 
 export default SortWords;
-
-

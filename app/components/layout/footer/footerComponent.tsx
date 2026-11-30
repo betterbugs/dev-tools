@@ -1,361 +1,132 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
-import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import Image from 'next/image';
-import LinkedinIcon from '../../theme/Icon/linkedinIcon';
-import InstagramIcon from '../../theme/Icon/InstagramIcon';
-import TwitterIcon from '../../theme/Icon/twitterIcon';
-import { Col, Row } from 'antd';
-import YouTubeIcon from '../../theme/Icon/youTubeIcon';
-import DiscordIcon from '../../theme/Icon/discordIcon';
+import { FOOTER, type NavLink } from '@/app/libs/siteNav';
 import { WEB_URL } from '@/app/libs/constants';
-import { useTheme } from '@/app/contexts/themeContext';
+import markAsset from '../../../assets/bb-mark.svg';
+import styles from '../siteChrome.module.scss';
+
+const timeFormat = (tz: string, now: Date) =>
+  new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit' }).format(now);
+
+const offsetLabel = (tz: string, now: Date) =>
+  new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'shortOffset' })
+    .formatToParts(now)
+    .find(p => p.type === 'timeZoneName')?.value ?? '';
+
+const clamp = (n: number) => Math.min(1, Math.max(0, n));
+const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+
+/** Live local times for the team's cities; the viewer's own zone is highlighted. */
+const FooterClocks = () => {
+  const [now, setNow] = useState<Date | null>(null);
+  const [myTz, setMyTz] = useState('');
+
+  useEffect(() => {
+    setMyTz(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    setNow(new Date());
+    const id = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <div className={styles.clocks} role="group" aria-label={FOOTER.clocksLabel}>
+      {FOOTER.cities.map(({ name, tz }) => {
+        const hour = now ? Number(timeFormat(tz, now).slice(0, 2)) : 12;
+        return (
+          <div key={tz} className={`${styles.clock} ${tz === myTz ? styles.clockMine : ''}`}>
+            <span aria-hidden="true">{hour >= 7 && hour < 19 ? '☀' : '☾'}</span>
+            <span>{name}</span>
+            <span>{now ? timeFormat(tz, now) : '--:--'}</span>
+            <span>{now ? offsetLabel(tz, now) : ''}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+const renderLink = (link: NavLink) => (
+  <a
+    key={link.label}
+    href={link.href}
+    {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+  >
+    {link.label}
+  </a>
+);
 
 const FooterComponent = () => {
-  const { isLightTheme } = useTheme();
-  const logoSrc = isLightTheme ? '/images/bb-logo-light.svg' : '/images/bb-logo.svg';
   const pathname = usePathname();
-  const router = useRouter();
-  const [sectionId, setSectionId] = useState<string | null>(null);
+  const footerRef = useRef<HTMLElement>(null);
+  const bugRef = useRef<HTMLDivElement>(null);
 
-  const handleClick = (url: string, id?: string) => (e: any) => {
-    e.preventDefault();
-    if (id) {
-      setSectionId(id);
-      router.push(url);
-    } else {
-      router.push(url);
-    }
-  };
-
+  // Scroll to the top of the page when the route changes
   useEffect(() => {
-    if (sectionId) {
-      const timeout = setTimeout(() => {
-        const section = document.getElementById(sectionId);
-        if (section) {
-          section.scrollIntoView({ behavior: 'smooth' });
-        }
-        setSectionId(null); // Reset the sectionId after scrolling
-      }, 100); // Adjust the delay as needed
-      return () => clearTimeout(timeout);
-    }
-  }, [pathname, sectionId]);
-
-  useEffect(() => {
-    // Scroll to the top of the page when the pathname changes
     window.scrollTo(0, 0);
   }, [pathname]);
 
-  const footerMenu = [
-    { label: 'BetterBugs', url: `${WEB_URL}` },
-    { label: 'Our Story', url: `${WEB_URL}/our-story` },
-    // { label: "Change log", url: "/" },
-    // { label: "Customers", url: "/" },
-    { label: 'Blog', url: `${WEB_URL}/blog` },
-    {
-      label: 'Docs',
-      url: 'https://docs.betterbugs.io/overview/welcome-to-betterbugs',
-    },
-  ];
-
-  const InformationMenu = [
-    { label: 'Terms & Conditions', url: `${WEB_URL}/terms-and-condition` },
-    { label: 'Privacy Policy', url: `${WEB_URL}/privacy-policy` },
-    {
-      label: 'Cancellations & Refunds',
-      url: `${WEB_URL}/cancellations-and-refunds`,
-    },
-    // { label: "Glossary Terms", url: "/glossary" },
-  ];
-
-  const FeaturesMenu = [
-    { label: 'Record Screens', url: `${WEB_URL}/feature`, id: 'feature-1' },
-
-    { label: 'Create Markups', url: `${WEB_URL}/feature`, id: 'feature-2' },
-
-    { label: 'Developer Logs', url: `${WEB_URL}/feature`, id: 'feature-3' },
-
-    { label: 'Rewind', url: `${WEB_URL}/feature`, id: 'feature-4' },
-
-    {
-      label: 'Collaborate with Team',
-      url: `${WEB_URL}/feature`,
-      id: 'feature-5',
-    },
-
-    {
-      label: 'Integrate with Project Tools',
-      url: `${WEB_URL}/feature`,
-      id: 'feature-6',
-    },
-
-    { label: 'AI Assistant', url: `${WEB_URL}/ai-assistant` },
-  ];
-
-  const IntegrationsMenu = [
-    { label: 'Slack', url: `${WEB_URL}/integration/slack` },
-    { label: 'Jira', url: `${WEB_URL}/integration/jira` },
-    { label: 'Linear', url: `${WEB_URL}/integration/linear` },
-    { label: 'ClickUp', url: `${WEB_URL}/integration/clickup` },
-    { label: 'Asana', url: `${WEB_URL}/integration/asana` },
-    { label: 'GitHub', url: `${WEB_URL}/integration/github` },
-    { label: 'MS Teams', url: `${WEB_URL}/integration/teams` },
-    { label: 'Trello', url: `${WEB_URL}/integration/trello` },
-    { label: 'Sentry', url: `${WEB_URL}/integration/sentry` },
-    { label: 'Azure Boards', url: `${WEB_URL}/integration/azure-boards` },
-  ];
-
-  const UsecasesMenu = [
-    { label: 'QA Engineers', url: `${WEB_URL}/solution/qa-engineers` },
-    { label: 'Developers', url: `${WEB_URL}/solution/developers` },
-    { label: 'Managers', url: `${WEB_URL}/solution/managers` },
-    { label: 'Support Teams', url: `${WEB_URL}/solution/support-teams` },
-    { label: 'Founders', url: `${WEB_URL}/solution/founders` },
-    {
-      label: 'Comparisons',
-      url: `${WEB_URL}/comparisons/betterbugs-io-vs-bugherd`,
-    },
-  ];
-
-  const socialIconWrapperClass = isLightTheme
-    ? 'w-9 h-9 p-2 rounded-xl flex items-center justify-center cursor-pointer bg-transparent border-none'
-    : 'w-9 h-9 p-2 rounded-xl flex items-center justify-center cursor-pointer bbFooterSocialIcon';
-
-  const socialIconWrapperWideClass = isLightTheme
-    ? 'w-10 h-10 p-2 rounded-xl flex items-center justify-center cursor-pointer bg-transparent border-none'
-    : 'w-10 h-10 p-2 rounded-xl flex items-center justify-center cursor-pointer bbFooterSocialIcon';
-
-  const socialIconClass = isLightTheme
-    ? 'text-[#6b7280] hover:text-[#10b981]'
-    : 'text-white/60 hover:text-white';
-
-  // const PartnershipMenu = [
-  //   { label: "For agencies", url: "/" },
-  //   { label: "For enterprise", url: "/" },
-  //   { label: "For individuals", url: "/" },
-  //   { label: "Hire a professional", url: "/" },
-  // ];
+  // The hatched bug fades and grows in from its base as the footer scrolls into view.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const footer = footerRef.current;
+      if (!footer) return;
+      const r = footer.getBoundingClientRect();
+      const rp = clamp((window.innerHeight - r.top) / r.height);
+      bugRef.current?.style.setProperty('--rise', ease(clamp((rp - 0.25) / 0.7)).toFixed(3));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
 
   return (
-    <div className="max-w-[1170px] mx-auto">
-      <footer className="md:container md:px-auto mx-auto border-t border-light-primary bbFooter">
-        <div className="py-20 lg:py-[100px] px-4 md:px-0">
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-none lg:flex items-start justify-between lg:gap-5 md:gap-4 gap-7">
-            <div className="grid">
-              <p className="font-bold text-base">About</p>
-              <ul className="grid mt-5">
-                {footerMenu.map((menu, index: any) => (
-                  <li key={`${menu.label}_${index}`} className="py-1.5">
-                    <Link
-                      target="_blank"
-                      href={menu.url}
-                      className={`${
-                        pathname === menu.url && 'text-white'
-                      } text-white/70 hover:text-white`}
-                    >
-                      <span className="font-medium text-base text-white/70 hover:text-white">
-                        {menu.label}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="grid">
-              <p className="lg:ml-3 font-bold text-base">Legal</p>
-              <ul className="grid mt-5">
-                {InformationMenu.map((menu, index: any) => (
-                  <li key={`${menu.label}_${index}`} className="lg:px-3 py-1.5">
-                    <Link
-                      target="_blank"
-                      href={menu.url}
-                      className={`${
-                        pathname === menu.url && 'text-white'
-                      } text-white/70 hover:text-white`}
-                    >
-                      <span className="font-medium text-base text-white/70 hover:text-white">
-                        {menu.label}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="grid">
-              <p className="lg:ml-3 font-bold text-base">Features</p>
-              <ul className="grid mt-5">
-                {FeaturesMenu.map((menu, index: any) => (
-                  <li key={`${menu.label}_${index}`} className="lg:px-3 py-1.5">
-                    <Link
-                      target="_blank"
-                      href={menu.url}
-                      onClick={
-                        menu.id ? handleClick(menu.url, menu.id) : undefined
-                      }
-                      className={`${
-                        pathname === menu.url && 'text-white'
-                      } text-white/70 hover:text-white`}
-                    >
-                      <span className="font-medium text-base text-white/70 hover:text-white">
-                        {menu.label}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="grid">
-              <p className="lg:ml-3 font-bold text-base">Integrations</p>
-              <ul className="grid mt-5">
-                {IntegrationsMenu.map((menu, index: any) => (
-                  <li key={`${menu.label}_${index}`} className="lg:px-3 py-1.5">
-                    <Link
-                      target="_blank"
-                      href={menu.url}
-                      className={`${
-                        pathname === menu.url && 'text-secondary'
-                      } text-white/70 hover:text-secondary`}
-                    >
-                      <span className="font-medium text-base text-white/70 hover:text-white">
-                        {menu.label}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="grid">
-              <p className="lg:ml-3 font-bold text-base">Use Cases</p>
-              <ul className="grid mt-5">
-                {UsecasesMenu.map((menu, index: any) => (
-                  <li key={`${menu.label}_${index}`} className="lg:px-3 py-1.5">
-                    <Link
-                      target="_blank"
-                      href={menu.url}
-                      className={`${
-                        pathname === menu.url && 'text-secondary'
-                      } text-white/70 hover:text-secondary`}
-                    >
-                      <span className="font-medium text-base text-white/70 hover:text-white">
-                        {menu.label}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            {/* <div className="grid">
-              <p className="lg:ml-3 font-bold text-base">Partner With Us</p>
-              <ul className="grid mt-5">
-                {PartnershipMenu.map((menu, index: any) => (
-                  <li key={`${menu.label}_${index}`} className="lg:px-3 py-1.5">
-                    <Link
-                      href={menu.url}
-                      className={`${
-                        pathname === menu.url && "text-secondary"
-                      } text-white/70 hover:text-secondary`}
-                    >
-                      <span className="font-medium text-base text-white/70 hover:text-white">
-                        {menu.label}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div> */}
-          </div>
+    <footer
+      ref={footerRef}
+      className={styles.footer}
+      style={{ ['--mark' as string]: `url(${markAsset.src})` } as React.CSSProperties}
+    >
+      <div className={styles.footerInner}>
+        <a href={WEB_URL} className={styles.footLogo} aria-label="BetterBugs home">
+          <Image src="/images/bb-logo.svg" width={130} height={22} alt="BetterBugs" style={{ width: 'auto' }} />
+        </a>
+        <p className={styles.signOff}>{FOOTER.signOff}</p>
+
+        <div className={styles.cols}>
+          <nav className={`${styles.links} ${styles.linksCommunity}`} aria-label="Community">
+            <span className={styles.groupLabel}>Community</span>
+            {FOOTER.community.map(renderLink)}
+          </nav>
+          <nav className={`${styles.links} ${styles.linksExplore}`} aria-label="Explore">
+            <span className={styles.groupLabel}>Explore</span>
+            {FOOTER.explore.map(renderLink)}
+          </nav>
         </div>
 
-        <Row className="py-14 flex items-center justify-between border-t border-t-light-primary">
-          <Col span={24} md={15} lg={15}>
-            <div className="flex flex-wrap items-center gap-3 lg:gap-1">
-              <Link href={`${WEB_URL}`} className="flex-shrink-0">
-                <Image
-                  src={logoSrc}
-                  width={580}
-                  height={100}
-                  alt="Logo"
-                  title="betterbugs-logo"
-                  className="mx-2 w-[211px] lg:w-[470px] bb-logo"
-                  priority
-                />
-              </Link>
-              <div className="flex mt-1 lg:mt-5 gap-3">
-                <Link
-                  href="https://www.linkedin.com/company/betterbugs/"
-                  target="_blank"
-                  aria-label="LinkedIn"
-                >
-                  <div className={socialIconWrapperClass}>
-                    <LinkedinIcon className={socialIconClass} />
-                  </div>
-                </Link>
-                <Link
-                  href="https://twitter.com/BetterBugs"
-                  target="_blank"
-                  aria-label="Twitter"
-                >
-                  <div className={socialIconWrapperClass}>
-                    <TwitterIcon className={socialIconClass} />
-                  </div>
-                </Link>
-                <Link
-                  href="https://www.instagram.com/betterbugshq/"
-                  target="_blank"
-                  aria-label="Instagram"
-                >
-                  <div className={socialIconWrapperClass}>
-                    <InstagramIcon className={socialIconClass} />
-                  </div>
-                </Link>
-                <Link
-                  href="https://www.youtube.com/@betterbugshq"
-                  target="_blank"
-                  aria-label="LinkedIn"
-                >
-                  <div className={socialIconWrapperWideClass}>
-                    <YouTubeIcon className={`${socialIconClass} !w-12 !h-12`} />
-                  </div>
-                </Link>
-                <Link
-                  href="https://discord.com/invite/HF8XjwVtPh"
-                  target="_blank"
-                  aria-label="Discord"
-                >
-                  <div className={socialIconWrapperWideClass}>
-                    <DiscordIcon className={`${socialIconClass} !w-12 !h-12`} />
-                  </div>
-                </Link>
-              </div>
-            </div>
-          </Col>
-          <Col span={24} md={9} lg={9} className="lg:pt-6 md:pt-0 pt-3">
-            <div className="flex md:items-center md:justify-end justify-between gap-2 md:gap-4">
-              <p className="text-sm text-white/70 pl-2 md:text-base font-normal cursor-pointer whitespace-nowrap md:mt-0 mt-1.5">
-                © {new Date().getFullYear()}, All Rights Reserved
-              </p>
-              <Link
-                href="https://status.betterbugs.io"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`text-sm md:text-base font-normal cursor-pointer bbFooterStatus ${
-                  isLightTheme ? 'text-[#065f46]' : 'text-white'
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#10b981] text-black text-xs font-bold"
-                >
-                  ✓
-                </span>
-                <span>All services are online</span>
-              </Link>
-            </div>
-          </Col>
-        </Row>
-      </footer>
-    </div>
+        <FooterClocks />
+      </div>
+
+      <div className={styles.legalWrap}>
+        <div className={styles.legal}>
+          {FOOTER.legal.map(renderLink)}
+          <span className={styles.copy}>© {new Date().getFullYear()} BetterBugs</span>
+        </div>
+      </div>
+
+      <div ref={bugRef} className={styles.bug} aria-hidden="true" />
+    </footer>
   );
 };
 
