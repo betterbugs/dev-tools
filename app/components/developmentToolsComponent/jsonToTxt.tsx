@@ -1,9 +1,24 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import CopyButton from "../ui/CopyButton";
+import styles from "../../developmentToolsStyles.module.scss";
 
 type Mode = "json-lines" | "keys" | "values" | "key=value" | "path=value";
+
+const SAMPLE = `{
+  "name": "Alice",
+  "age": 30,
+  "skills": ["ts", "react"],
+  "address": { "city": "Pune", "zip": "411001" }
+}`;
+
+const MODES: Array<{ value: Mode; label: string }> = [
+  { value: "json-lines", label: "JSON Lines" },
+  { value: "keys", label: "Keys (paths)" },
+  { value: "values", label: "Values" },
+  { value: "key=value", label: "key=value" },
+  { value: "path=value", label: "path: value" },
+];
 
 const flattenJson = (
   data: any,
@@ -66,6 +81,23 @@ const toText = (data: any, mode: Mode, pretty: boolean): string => {
   }
 };
 
+const Switch = ({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) => (
+  <button type="button" role="switch" aria-checked={checked} className={styles.cxSwitch} onClick={() => onChange(!checked)}>
+    <i />
+    {label}
+  </button>
+);
+
+const Block = ({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) => (
+  <div className={styles.ccBlock}>
+    <div className={styles.ccBlockHead}>
+      <span className={styles.lrLabel}>{title}</span>
+      {hint && <em>{hint}</em>}
+    </div>
+    {children}
+  </div>
+);
+
 const JsonToTxt: React.FC = () => {
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
@@ -73,7 +105,11 @@ const JsonToTxt: React.FC = () => {
   const [mode, setMode] = useState<Mode>("json-lines");
   const [pretty, setPretty] = useState(true);
   const [uniqueOnly, setUniqueOnly] = useState(false);
+  const [copied, setCopied] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const timer = useRef<number>(0);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const convert = () => {
     let text = toText(input, mode, pretty);
@@ -86,7 +122,19 @@ const JsonToTxt: React.FC = () => {
 
   useEffect(() => {
     if (autoUpdate) convert();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [input, autoUpdate, mode, pretty, uniqueOnly]);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(output);
+      setCopied(true);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
 
   const onDownload = () => {
     const blob = new Blob([output], { type: "text/plain;charset=utf-8" });
@@ -99,132 +147,114 @@ const JsonToTxt: React.FC = () => {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   };
+
   const onClear = () => {
     setInput("");
     setOutput("");
   };
-  const onUploadClick = () => fileRef.current?.click();
+
   const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
+    e.target.value = "";
     if (!f) return;
     const reader = new FileReader();
     reader.onload = (ev) => setInput(String(ev.target?.result ?? ""));
     reader.readAsText(f);
   };
 
+  const isError = output.startsWith("Error:");
+  const outLines = output ? output.split("\n").length : 0;
+
   return (
-    <div className="md:mt-8 mt-4 text-white">
-      <div className="flex-1 flex items-center justify-center">
-        <div className="w-full bg-[#FFFFFF1A] rounded-2xl shadow-lg p-8">
-          <div className="md:w-[950px] mx-auto space-y-6">
-            {/* Options */}
-            <div className="flex flex-wrap items-center gap-4 text-sm">
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  className="accent-primary"
-                  checked={autoUpdate}
-                  onChange={(e) => setAutoUpdate(e.target.checked)}
-                />
-                Auto Update
-              </label>
-              <div className="flex items-center gap-2">
-                <span>Mode:</span>
-                <select
-                  value={mode}
-                  onChange={(e) => setMode(e.target.value as Mode)}
-                  className="bg-black/90 border border-white/20 rounded px-2 py-1"
-                >
-                  <option value="json-lines">JSON Lines</option>
-                  <option value="keys">Keys (paths)</option>
-                  <option value="values">Values</option>
-                  <option value="key=value">key=value</option>
-                  <option value="path=value">path: value</option>
-                </select>
-              </div>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  className="accent-primary"
-                  checked={pretty}
-                  onChange={(e) => setPretty(e.target.checked)}
-                />
-                Pretty JSON
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  className="accent-primary"
-                  checked={uniqueOnly}
-                  onChange={(e) => setUniqueOnly(e.target.checked)}
-                />
-                Unique lines
-              </label>
-              <div className="ml-auto flex items-center gap-2">
-                <input
-                  type="file"
-                  accept=".json,application/json,.txt,text/plain"
-                  ref={fileRef}
-                  onChange={onFileChange}
-                  className="hidden"
-                />
-              </div>
-            </div>
-
-            {/* Two-column layout */}
-            <div className="grid md:grid-cols-2 gap-6">
-              {/* Left: Input */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="font-medium">Input (JSON)</label>
-                  <button
-                    onClick={convert}
-                    className="px-3 py-1 bg-primary hover:bg-primary/80 rounded text-sm transition-colors text-black font-bold"
-                  >
-                    Convert
-                  </button>
-                </div>
-                <textarea
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder='{"name":"Alice","age":30,"skills":["ts","react"]}'
-                  className="w-full h-64 p-4 bg-black/20 border border-white/20 rounded-lg text-white placeholder-gray-400 font-mono text-sm resize-none focus:outline-none focus:border-blue-500"
-                />
-              </div>
-
-              {/* Right: Output */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="font-medium">Output</label>
-                  <div className="flex items-center gap-2">
-                    <CopyButton 
-                      text={output} 
-                      variant="text" 
-                      className="px-3 py-1 bg-primary hover:bg-primary/80 rounded text-sm transition-colors text-black font-bold h-[28px] flex items-center justify-center flex-shrink-0"
-                    />
-                    <button onClick={onUploadClick} className="px-3 py-1 bg-primary hover:bg-primary/70 text-black font-bold rounded text-sm transition-colors">Upload</button>
-                    <button
-                      onClick={onDownload}
-                      className="px-3 py-1 bg-primary hover:bg-primary/80 rounded text-sm transition-colors text-black font-bold"
-                    >
-                      Download
-                    </button>
-                    <button
-                      onClick={onClear}
-                      className="px-3 py-1 bg-red hover:bg-red/80 rounded text-sm transition-colors text-black font-bold"
-                    >
-                      Clear
-                    </button>
-                  </div>
-                </div>
-                <pre className="bg-black/20 p-4 rounded-lg overflow-auto text-sm font-mono border border-white/20 h-64">
-                  {output}
-                </pre>
-              </div>
-            </div>
+    <div className={`${styles.lrTool} ${styles.rgTool}`} data-bleed="true">
+      <aside className={`${styles.lrControls} ${styles.ccSide} ${styles.rgSide}`}>
+        <Block title="Turn it into">
+          <div className={styles.rgChips}>
+            {MODES.map((m) => (
+              <button key={m.value} type="button" aria-pressed={mode === m.value} onClick={() => setMode(m.value)}>
+                {m.label}
+              </button>
+            ))}
           </div>
+        </Block>
+
+        <Block title="Options">
+          <Switch label="Auto update" checked={autoUpdate} onChange={setAutoUpdate} />
+          <Switch label="Pretty JSON" checked={pretty} onChange={setPretty} />
+          <Switch label="Unique lines only" checked={uniqueOnly} onChange={setUniqueOnly} />
+        </Block>
+
+        <div className={styles.ccFoot}>
+          <button type="button" className={styles.lrShuffle} onClick={() => setInput(SAMPLE)}>
+            Try a sample
+          </button>
+          <button
+            type="button"
+            className={styles.lrReset}
+            onClick={() => {
+              onClear();
+              setMode("json-lines");
+              setAutoUpdate(false);
+              setPretty(true);
+              setUniqueOnly(false);
+            }}
+          >
+            Reset
+          </button>
         </div>
-      </div>
+      </aside>
+
+      <section className={styles.tcPane}>
+        <header className={styles.tcHead}>
+          <label htmlFor="jt-input">Input (JSON)</label>
+          <div className={styles.tcActions}>
+            <input type="file" accept=".json,application/json,.txt,text/plain" ref={fileRef} onChange={onFileChange} hidden />
+            <button type="button" onClick={() => fileRef.current?.click()}>
+              Upload
+            </button>
+            <button type="button" onClick={onClear} disabled={!input && !output}>
+              Clear
+            </button>
+            <button type="button" className={styles.tcPrimary} onClick={convert} disabled={!input.trim()}>
+              Convert
+            </button>
+          </div>
+        </header>
+        <textarea
+          id="jt-input"
+          className={styles.stIn}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder='{"name":"Alice","age":30,"skills":["ts","react"]}'
+          spellCheck={false}
+          wrap="off"
+          style={{ height: 214 }}
+        />
+
+        <header className={`${styles.tcHead} ${styles.stHead}`} data-out="true">
+          <label>Output</label>
+          <div className={styles.tcActions}>
+            <button type="button" onClick={onDownload} disabled={!output}>
+              Download
+            </button>
+            <button type="button" className={styles.tcPrimary} onClick={copy} disabled={!output}>
+              {copied ? "Copied ✓" : "Copy"}
+            </button>
+          </div>
+        </header>
+        <div className={`${styles.lrText} ${styles.lrCode} ${styles.rgOut} ${styles.scrollbar}`} style={{ height: 214, minHeight: 0, maxHeight: 214 }}>
+          {output ? <pre style={isError ? { color: "var(--color-error)" } : undefined}>{output}</pre> : <p className={styles.jgNote}>The converted text appears here after you press Convert.</p>}
+        </div>
+
+        <div className={styles.tcStatus}>
+          <span>
+            <b>{outLines}</b> {outLines === 1 ? "line" : "lines"}
+          </span>
+          <span>
+            <b>{output.length}</b> {output.length === 1 ? "char" : "chars"}
+          </span>
+        </div>
+      </section>
     </div>
   );
 };

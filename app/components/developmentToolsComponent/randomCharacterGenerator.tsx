@@ -1,10 +1,43 @@
 "use client";
-import React, { useState } from "react";
-import DevelopmentToolsStyles from "../../developmentToolsStyles.module.scss";
+import React, { useEffect, useRef, useState } from "react";
+import styles from "../../developmentToolsStyles.module.scss";
+import gb from "./css/toolsGroupB.module.scss";
 
 type CharacterType = "letters" | "numbers" | "symbols" | "mixed" | "custom";
 type CaseType = "lowercase" | "uppercase" | "mixed" | "title";
-type Separator = "newline" | "comma" | "space" | "tab" | "none";
+
+const TYPES: Array<{ value: CharacterType; label: string }> = [
+  { value: "mixed", label: "Letters + numbers + symbols" },
+  { value: "letters", label: "Letters" },
+  { value: "numbers", label: "Numbers" },
+  { value: "symbols", label: "Symbols" },
+  { value: "custom", label: "Custom" },
+];
+
+const CASES: Array<{ value: CaseType; label: string }> = [
+  { value: "mixed", label: "Mixed" },
+  { value: "lowercase", label: "lower" },
+  { value: "uppercase", label: "UPPER" },
+  { value: "title", label: "Title" },
+];
+
+const characterSets = {
+  lowercase: "abcdefghijklmnopqrstuvwxyz",
+  uppercase: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  numbers: "0123456789",
+  symbols: "!@#$%^&*()_+-=[]{}|;:,.<>?/~`",
+  letters: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
+};
+
+const Block = ({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) => (
+  <div className={styles.ccBlock}>
+    <div className={styles.ccBlockHead}>
+      <span className={styles.lrLabel}>{title}</span>
+      {hint && <em>{hint}</em>}
+    </div>
+    {children}
+  </div>
+);
 
 const RandomCharacterGenerator = () => {
   const [characterType, setCharacterType] = useState<CharacterType>("mixed");
@@ -13,15 +46,10 @@ const RandomCharacterGenerator = () => {
   const [excludeChars, setExcludeChars] = useState<string>("");
   const [output, setOutput] = useState<string>("S");
   const [error, setError] = useState<string>("");
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number>(0);
 
-  // Character sets
-  const characterSets = {
-    lowercase: "abcdefghijklmnopqrstuvwxyz",
-    uppercase: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-    numbers: "0123456789",
-    symbols: "!@#$%^&*()_+-=[]{}|;:,.<>?/~`",
-    letters: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
-  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const getCharacterSet = (type: CharacterType): string => {
     switch (type) {
@@ -32,9 +60,7 @@ const RandomCharacterGenerator = () => {
       case "symbols":
         return characterSets.symbols;
       case "mixed":
-        return (
-          characterSets.letters + characterSets.numbers + characterSets.symbols
-        );
+        return characterSets.letters + characterSets.numbers + characterSets.symbols;
       case "custom":
         return customChars || characterSets.letters + characterSets.numbers;
       default:
@@ -53,9 +79,7 @@ const RandomCharacterGenerator = () => {
       case "mixed":
         return str
           .split("")
-          .map((char) =>
-            Math.random() > 0.5 ? char.toUpperCase() : char.toLowerCase()
-          )
+          .map((char) => (Math.random() > 0.5 ? char.toUpperCase() : char.toLowerCase()))
           .join("");
       default:
         return str;
@@ -87,8 +111,7 @@ const RandomCharacterGenerator = () => {
 
     const randomChar = generateRandomCharacter(charSet);
     if (randomChar) {
-      const result = applyCase(randomChar, caseType);
-      setOutput(result);
+      setOutput(applyCase(randomChar, caseType));
     } else {
       setError("No characters available after exclusions");
     }
@@ -99,129 +122,113 @@ const RandomCharacterGenerator = () => {
     setError("");
   };
 
+  const reset = () => {
+    setCharacterType("mixed");
+    setCaseType("mixed");
+    setCustomChars("");
+    setExcludeChars("");
+    setOutput("S");
+    setError("");
+  };
+
   const copyAll = async () => {
     try {
       await navigator.clipboard.writeText(output);
+      setCopied(true);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 2000);
     } catch (err) {
       console.error("Failed to copy text: ", err);
     }
   };
 
+  const code = output ? output.codePointAt(0) ?? 0 : 0;
+
   return (
-    <>
-      <section>
-        <div className="md:mt-8 mt-4">
-          <div className="flex-1 flex items-center justify-center">
-            <div className="w-full bg-[#FFFFFF1A] rounded-2xl shadow-lg p-8">
-              <div className="md:w-[850px] mx-auto">
-                <div className="flex flex-col gap-6 md:my-5 mt-2">
-                  <div className="text-center mb-6">
-                    <h1 className="text-3xl font-bold mb-4 text-white">
-                      Random Character
-                    </h1>
-                  </div>
-
-                  <div className="flex justify-center mb-6">
-                    <div className="w-32 h-32 bg-black rounded-xl flex items-center justify-center border-2 border-black">
-                      <span className="text-6xl font-bold text-white">
-                        {output}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium mb-2 text-white/80">
-                        Character Type
-                      </label>
-                      <select
-                        value={characterType}
-                        onChange={(e) =>
-                          setCharacterType(e.target.value as CharacterType)
-                        }
-                        className="w-full bg-black border border-[#222222] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary"
-                      >
-                        <option value="mixed">
-                          Letters + Numbers + Symbols
-                        </option>
-                        <option value="letters">Letters Only</option>
-                        <option value="numbers">Numbers Only</option>
-                        <option value="symbols">Symbols Only</option>
-                        <option value="custom">Custom Characters</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium mb-2 text-white/80">
-                        Case Style
-                      </label>
-                      <select
-                        value={caseType}
-                        onChange={(e) =>
-                          setCaseType(e.target.value as CaseType)
-                        }
-                        className="w-full bg-black border border-[#222222] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary"
-                      >
-                        <option value="mixed">Mixed Case</option>
-                        <option value="lowercase">Lowercase</option>
-                        <option value="uppercase">Uppercase</option>
-                        <option value="title">Title Case</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium mb-2 text-white/80">
-                        Exclude Characters (optional)
-                      </label>
-                      <input
-                        type="text"
-                        value={excludeChars}
-                        onChange={(e) => setExcludeChars(e.target.value)}
-                        className="w-full bg-black border border-[#222222] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary"
-                        placeholder="01lIO"
-                      />
-                    </div>
-                  </div>
-
-                  {characterType === "custom" && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-sm font-medium mb-2 text-white/80">
-                          Custom Characters
-                        </label>
-                        <input
-                          type="text"
-                          value={customChars}
-                          onChange={(e) => setCustomChars(e.target.value)}
-                          className="w-full bg-black border border-[#222222] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary"
-                          placeholder="abcdef123!@#"
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="flex justify-center">
-                    <button
-                      type="button"
-                      onClick={generate}
-                      className={`${DevelopmentToolsStyles.converterButton} text-black font-bold py-4 px-8 rounded-lg text-lg`}
-                    >
-                      Generate Character
-                    </button>
-                  </div>
-
-                  {error && (
-                    <div className="text-center">
-                      <div className="text-sm text-red-400">{error}</div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
+    <div className={`${styles.lrTool} ${styles.rgTool}`} data-bleed="true">
+      <aside className={`${styles.lrControls} ${styles.ccSide} ${styles.rgSide}`}>
+        <Block title="Character type">
+          <div className={styles.rgChips}>
+            {TYPES.map((t) => (
+              <button key={t.value} type="button" aria-pressed={characterType === t.value} onClick={() => setCharacterType(t.value)}>
+                {t.label}
+              </button>
+            ))}
           </div>
+        </Block>
+
+        {characterType === "custom" && (
+          <Block title="Custom characters" hint="pick from these">
+            <input className={styles.ocField} value={customChars} placeholder="abcdef123!@#" spellCheck={false} onChange={(e) => setCustomChars(e.target.value)} />
+          </Block>
+        )}
+
+        <Block title="Case style">
+          <div className={styles.rgChips}>
+            {CASES.map((c) => (
+              <button key={c.value} type="button" aria-pressed={caseType === c.value} onClick={() => setCaseType(c.value)}>
+                {c.label}
+              </button>
+            ))}
+          </div>
+        </Block>
+
+        <Block title="Exclude characters" hint="optional">
+          <input className={styles.ocField} value={excludeChars} placeholder="01lIO" spellCheck={false} onChange={(e) => setExcludeChars(e.target.value)} />
+        </Block>
+
+        <div className={styles.ccFoot}>
+          <button type="button" className={styles.lrShuffle} onClick={generate}>
+            Generate character
+          </button>
+          <button type="button" className={styles.lrReset} onClick={reset}>
+            Reset
+          </button>
+        </div>
+      </aside>
+
+      <section className={styles.tcPane} data-out="true">
+        <header className={styles.tcHead}>
+          <label>Character</label>
+          <div className={styles.tcActions}>
+            <button type="button" onClick={clearAll} disabled={!output}>
+              Clear
+            </button>
+            <button type="button" className={styles.tcPrimary} onClick={copyAll} disabled={!output}>
+              {copied ? "Copied ✓" : "Copy"}
+            </button>
+          </div>
+        </header>
+
+        <div className={gb.gbStage}>
+          {output ? (
+            <button type="button" className={gb.gbTile} onClick={generate} title="Click for another" aria-label={`Generated character ${output}. Click to generate another`}>
+              {output}
+            </button>
+          ) : (
+            <p className={gb.gbEmpty}>Press “Generate character” to get one.</p>
+          )}
+        </div>
+
+        {output && (
+          <div className={gb.gbCodes}>
+            <span>
+              Unicode <b>U+{code.toString(16).toUpperCase().padStart(4, "0")}</b>
+            </span>
+            <span>
+              Decimal <b>{code}</b>
+            </span>
+          </div>
+        )}
+
+        <div className={styles.tcStatus}>
+          <span>
+            <b>{output ? 1 : 0}</b> {output ? "character" : "characters"}
+          </span>
+          {error && <span className={styles.cxError}>⚠ {error}</span>}
         </div>
       </section>
-    </>
+    </div>
   );
 };
 

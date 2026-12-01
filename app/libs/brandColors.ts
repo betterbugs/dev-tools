@@ -13,9 +13,19 @@ const alpha = (percent: number) =>
 // Brand green darkened with black, so it still reads on a white editor.
 const DARK_GREEN = '#009966'; // 70% --color-brand-green over --color-black
 
+// Solid backgrounds for Monaco's sticky-scroll header, which must not be transparent
+// or the pinned lines overlap the code underneath.
+const STICKY_DARK = '#0a0a0a'; // 4% --color-white over --color-black (the tool surface)
+const STICKY_LIGHT = WHITE; // --color-white
+
 // Colors for the 'bb-dark' and 'bb-light' Monaco themes.
 export const MONACO_THEME_COLORS = {
   dark: {
+    'editorStickyScroll.background': STICKY_DARK,
+    'editorStickyScrollGutter.background': STICKY_DARK,
+    'editorStickyScrollHover.background': `${WHITE}${alpha(6)}`,
+    'editorStickyScroll.border': `${WHITE}${alpha(14)}`,
+    'editorStickyScroll.shadow': `${BLACK}${alpha(60)}`,
     'editor.background': `${BLACK}00`,
     'editorGutter.background': `${BLACK}00`,
     'editor.lineHighlightBackground': `${WHITE}${alpha(3)}`,
@@ -25,6 +35,11 @@ export const MONACO_THEME_COLORS = {
     'scrollbarSlider.background': `${WHITE}${alpha(13)}`,
   },
   light: {
+    'editorStickyScroll.background': STICKY_LIGHT,
+    'editorStickyScrollGutter.background': STICKY_LIGHT,
+    'editorStickyScrollHover.background': `${BLACK}${alpha(5)}`,
+    'editorStickyScroll.border': `${BLACK}${alpha(14)}`,
+    'editorStickyScroll.shadow': `${BLACK}${alpha(12)}`,
     'editor.background': `${BLACK}00`,
     'editorGutter.background': `${BLACK}00`,
     'editor.lineHighlightBackground': `${BLACK}${alpha(3)}`,

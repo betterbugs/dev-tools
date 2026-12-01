@@ -346,11 +346,33 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  transition: box-shadow 0.2s ease;
+  position: relative;
 
-  // keyboard focus ring drawn inside the pane
-  &:focus-within {
+  // keyboard focus ring drawn inside the pane. It is an overlay on top of the content, so
+  // children with solid backgrounds (e.g. the code editor's sticky header) cannot cover it.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1.5px transparent;
+    transition: box-shadow 0.2s ease;
+  }
+
+  &:focus-within::after {
     box-shadow: inset 0 0 0 1.5px var(--green, var(--color-brand-green));
+  }
+
+  // the tool window is a 24px-radius box (1px border), so the outer bottom corners of the
+  // first / last pane follow that curve instead of being clipped square
+  &:first-child::after {
+    border-bottom-left-radius: 23px;
+  }
+
+  &:last-child::after {
+    border-bottom-right-radius: 23px;
   }
 
   // `.tcTool .tcPane` beats the generic textarea reskin in the details page
@@ -475,6 +497,8 @@
 // hairline between the panes with an arrow badge sitting on it
 .tcDivider {
   position: relative;
+  // above the panes' focus line (z-index 30), so the round arrow button is never drawn over
+  z-index: 40;
   background: var(--border, color-mix(in srgb, var(--color-white) 12%, transparent));
 
   span {

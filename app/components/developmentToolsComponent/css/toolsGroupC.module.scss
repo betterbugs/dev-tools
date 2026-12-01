@@ -1,0 +1,162 @@
+// Shared styles for the user-agent, rotation and ROT13 tools (prefix: gc).
+// Colors come from the page theme variables (--border, --text, ...) with brand-token fallbacks.
+
+.gcFacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px 20px 20px;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gcFact {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border, color-mix(in srgb, var(--color-white) 12%, transparent));
+  border-radius: 12px;
+  background: var(--surface, color-mix(in srgb, var(--color-white) 4%, var(--color-black)));
+
+  span {
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--faint, color-mix(in srgb, var(--color-white) 42%, transparent));
+  }
+
+  b {
+    font-size: 17px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    color: var(--text, var(--color-white));
+  }
+}
+
+.gcUa {
+  min-height: 130px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.gcResults {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px 20px;
+}
+
+.gcRow {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border, color-mix(in srgb, var(--color-white) 12%, transparent));
+  border-radius: 12px;
+  background: var(--surface, color-mix(in srgb, var(--color-white) 4%, var(--color-black)));
+
+  span {
+    font-size: 13px;
+    color: var(--muted, color-mix(in srgb, var(--color-white) 64%, transparent));
+  }
+
+  output {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 15px;
+    color: var(--text, var(--color-white));
+  }
+
+  button {
+    padding: 6px 12px;
+    border: 1px solid var(--border-strong, color-mix(in srgb, var(--color-white) 28%, transparent));
+    border-radius: 8px;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text, var(--color-white));
+
+    &:hover {
+      border-color: var(--green, var(--color-brand-green));
+      color: var(--green, var(--color-brand-green));
+    }
+  }
+
+  &[data-main="true"] {
+    border-color: color-mix(in srgb, var(--green, var(--color-brand-green)) 50%, transparent);
+    background: var(--green-soft, color-mix(in srgb, var(--color-brand-green) 12%, transparent));
+
+    output {
+      font-size: 18px;
+      font-weight: 600;
+    }
+  }
+
+  @media (max-width: 520px) {
+    grid-template-columns: 1fr auto;
+
+    span {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.gcDial {
+  display: flex;
+  justify-content: center;
+  padding: 20px 20px 4px;
+
+  svg {
+    width: 168px;
+    height: 168px;
+    overflow: visible;
+  }
+}
+
+.gcDialRing {
+  fill: none;
+  stroke: var(--border-strong, color-mix(in srgb, var(--color-white) 28%, transparent));
+  stroke-width: 1.5;
+}
+
+.gcDialTick {
+  stroke: var(--border-strong, color-mix(in srgb, var(--color-white) 28%, transparent));
+  stroke-width: 1.5;
+}
+
+.gcDialBase {
+  stroke: var(--faint, color-mix(in srgb, var(--color-white) 42%, transparent));
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 3 4;
+}
+
+.gcDialResult {
+  stroke: var(--green, var(--color-brand-green));
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.gcDialDot {
+  fill: var(--green, var(--color-brand-green));
+}
+
+.gcDialLabel {
+  fill: var(--faint, color-mix(in srgb, var(--color-white) 42%, transparent));
+  font-size: 7px;
+  text-anchor: middle;
+}
+
+.gcUnit {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}

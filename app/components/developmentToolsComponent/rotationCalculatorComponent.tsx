@@ -1,9 +1,12 @@
 "use client";
 
-import React, { useCallback, useMemo, useState } from "react";
-import DevelopmentToolsStyles from "../../developmentToolsStyles.module.scss";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import styles from "../../developmentToolsStyles.module.scss";
+import gc from "./css/toolsGroupC.module.scss";
 
 type AngleUnit = "deg" | "rad" | "turn" | "grad";
+
+const UNITS: AngleUnit[] = ["deg", "rad", "turn", "grad"];
 
 const unitToDeg = (value: number, unit: AngleUnit): number => {
   switch (unit) {
@@ -29,11 +32,31 @@ const normalizeDeg = (deg: number): number => {
   return d;
 };
 
+const Block = ({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) => (
+  <div className={styles.ccBlock}>
+    <div className={styles.ccBlockHead}>
+      <span className={styles.lrLabel}>{title}</span>
+      {hint && <em>{hint}</em>}
+    </div>
+    {children}
+  </div>
+);
+
+// point on the dial: 0° at the top, turning clockwise
+const point = (deg: number, r: number) => {
+  const a = (deg * Math.PI) / 180;
+  return { x: 50 + r * Math.sin(a), y: 50 - r * Math.cos(a) };
+};
+
 const RotationCalculatorComponent: React.FC = () => {
   const [inputAngle, setInputAngle] = useState<number>(45);
   const [inputUnit, setInputUnit] = useState<AngleUnit>("deg");
   const [rotationDelta, setRotationDelta] = useState<number>(90);
   const [deltaUnit, setDeltaUnit] = useState<AngleUnit>("deg");
+  const [copied, setCopied] = useState<string | null>(null);
+  const timer = useRef<number>(0);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const baseDeg = useMemo(() => unitToDeg(inputAngle, inputUnit), [inputAngle, inputUnit]);
   const deltaDeg = useMemo(() => unitToDeg(rotationDelta, deltaUnit), [rotationDelta, deltaUnit]);
@@ -46,97 +69,121 @@ const RotationCalculatorComponent: React.FC = () => {
     grad: degToUnit(resultDeg, "grad"),
   }), [resultDeg]);
 
-  const copy = useCallback(async (text: string) => {
-    try { await navigator.clipboard.writeText(text); } catch (_) {}
-  }, []);
+  const copy = async (text: string, key: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(key);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(null), 1500);
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
 
-  const clear = useCallback(() => {
+  const clear = () => {
     setInputAngle(0);
     setInputUnit("deg");
     setRotationDelta(0);
     setDeltaUnit("deg");
-  }, []);
+  };
+
+  const sample = () => {
+    setInputAngle(45);
+    setInputUnit("deg");
+    setRotationDelta(90);
+    setDeltaUnit("deg");
+  };
+
+  const rows: Array<{ key: keyof typeof result; label: string }> = [
+    { key: "deg", label: "Degrees" },
+    { key: "rad", label: "Radians" },
+    { key: "turn", label: "Turns" },
+    { key: "grad", label: "Gradians" },
+  ];
+
+  const base = point(normalizeDeg(baseDeg), 38);
+  const end = point(resultDeg, 38);
 
   return (
-    <div className="md:mt-8 mt-4 text-white">
-      <div className="flex-1 flex items-center justify-center">
-        <div className="w-full bg-[#FFFFFF1A] rounded-2xl shadow-lg md:p-8 p-4">
-          <div className="md:w-[900px] mx-auto">
-            <div className="grid md:grid-cols-2 grid-cols-1 gap-8">
-              <div>
-                {/* Inputs */}
-                <div className="mb-6 space-y-4">
-                  <div>
-                    <div className="text-sm text-white/80 mb-2">Base Angle</div>
-                    <div className="grid grid-cols-[1fr_auto] gap-3">
-                      <input type="number" value={inputAngle} onChange={(e) => setInputAngle(Number(e.target.value))} className="w-full h-10 bg-black rounded px-3 font-mono text-sm border border-white/20 text-white" />
-                      <select value={inputUnit} onChange={(e) => setInputUnit(e.target.value as AngleUnit)} className="h-10 bg-black rounded px-3 text-sm border border-white/20 text-white">
-                        <option value="deg">deg</option>
-                        <option value="rad">rad</option>
-                        <option value="turn">turn</option>
-                        <option value="grad">grad</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-sm text-white/80 mb-2">Rotation Delta</div>
-                    <div className="grid grid-cols-[1fr_auto] gap-3">
-                      <input type="number" value={rotationDelta} onChange={(e) => setRotationDelta(Number(e.target.value))} className="w-full h-10 bg-black rounded px-3 font-mono text-sm border border-white/20 text-white" />
-                      <select value={deltaUnit} onChange={(e) => setDeltaUnit(e.target.value as AngleUnit)} className="h-10 bg-black rounded px-3 text-sm border border-white/20 text-white">
-                        <option value="deg">deg</option>
-                        <option value="rad">rad</option>
-                        <option value="turn">turn</option>
-                        <option value="grad">grad</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Actions */}
-                <div className="flex items-center gap-4">
-                  <button type="button" onClick={clear} className={`${DevelopmentToolsStyles.clearButton} text-black font-bold py-2 px-4 rounded-lg text-sm`}>
-                    Clear
-                  </button>
-                </div>
-              </div>
-
-              {/* Results */}
-              <div className="space-y-4">
-                <div className="text-sm text-white/80 mb-2">Resulting Angle</div>
-                <div className="bg-black/50 rounded-xl p-4 border border-white/10 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="text-xs text-white/70">Degrees</div>
-                    <button onClick={() => copy(result.deg.toFixed(6))} className="border border-white/20 px-2 py-1 rounded text-xs bg-primary text-black font-bold">Copy</button>
-                  </div>
-                  <input readOnly value={result.deg} className="w-full h-10 bg-black rounded px-3 font-mono text-sm border border-white/20 text-white" />
-
-                  <div className="flex items-center justify-between">
-                    <div className="text-xs text-white/70">Radians</div>
-                    <button onClick={() => copy(result.rad.toFixed(6))} className="border border-white/20 px-2 py-1 rounded text-xs bg-primary text-black font-bold">Copy</button>
-                  </div>
-                  <input readOnly value={result.rad} className="w-full h-10 bg-black rounded px-3 font-mono text-sm border border-white/20 text-white" />
-
-                  <div className="flex items-center justify-between">
-                    <div className="text-xs text-white/70">Turns</div>
-                    <button onClick={() => copy(result.turn.toFixed(6))} className="border border-white/20 px-2 py-1 rounded text-xs bg-primary text-black font-bold">Copy</button>
-                  </div>
-                  <input readOnly value={result.turn} className="w-full h-10 bg-black rounded px-3 font-mono text-sm border border-white/20 text-white" />
-
-                  <div className="flex items-center justify-between">
-                    <div className="text-xs text-white/70">Gradians</div>
-                    <button onClick={() => copy(result.grad.toFixed(6))} className="border border-white/20 px-2 py-1 rounded text-xs bg-primary text-black font-bold">Copy</button>
-                  </div>
-                  <input readOnly value={result.grad} className="w-full h-10 bg-black rounded px-3 font-mono text-sm border border-white/20 text-white" />
-                </div>
-              </div>
-            </div>
+    <div className={`${styles.lrTool} ${styles.rgTool}`} data-bleed="true">
+      <aside className={`${styles.lrControls} ${styles.ccSide} ${styles.rgSide}`}>
+        <Block title="Base angle">
+          <input className={styles.ocField} type="number" step="any" aria-label="Base angle" value={inputAngle} onChange={e => setInputAngle(Number(e.target.value))} />
+          <div className={styles.rgChips}>
+            {UNITS.map(u => (
+              <button key={u} type="button" aria-pressed={inputUnit === u} onClick={() => setInputUnit(u)}>
+                {u}
+              </button>
+            ))}
           </div>
+        </Block>
+
+        <Block title="Rotate by" hint="negative turns the other way">
+          <input className={styles.ocField} type="number" step="any" aria-label="Rotation delta" value={rotationDelta} onChange={e => setRotationDelta(Number(e.target.value))} />
+          <div className={styles.rgChips}>
+            {UNITS.map(u => (
+              <button key={u} type="button" aria-pressed={deltaUnit === u} onClick={() => setDeltaUnit(u)}>
+                {u}
+              </button>
+            ))}
+          </div>
+        </Block>
+
+        <div className={styles.ccFoot}>
+          <button type="button" className={styles.lrShuffle} onClick={sample}>
+            Try a sample
+          </button>
+          <button type="button" className={styles.lrReset} onClick={clear}>
+            Clear
+          </button>
         </div>
-      </div>
+      </aside>
+
+      <section className={styles.tcPane}>
+        <header className={styles.tcHead}>
+          <label>Resulting angle</label>
+          <div className={styles.tcActions}>
+            <button type="button" className={styles.tcPrimary} onClick={() => copy(result.deg.toFixed(6), "deg-all")}>
+              {copied === "deg-all" ? "Copied ✓" : "Copy degrees"}
+            </button>
+          </div>
+        </header>
+
+        <div className={gc.gcDial} aria-hidden="true">
+          <svg viewBox="0 0 100 100">
+            <circle className={gc.gcDialRing} cx="50" cy="50" r="42" />
+            {[0, 90, 180, 270].map(t => {
+              const a = point(t, 42);
+              const b = point(t, 46);
+              return <line key={t} className={gc.gcDialTick} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />;
+            })}
+            <text className={gc.gcDialLabel} x="50" y="-1">0°</text>
+            <line className={gc.gcDialBase} x1="50" y1="50" x2={base.x} y2={base.y} />
+            <line className={gc.gcDialResult} x1="50" y1="50" x2={end.x} y2={end.y} />
+            <circle className={gc.gcDialDot} cx={end.x} cy={end.y} r="3" />
+          </svg>
+        </div>
+
+        <div className={gc.gcResults}>
+          {rows.map(r => (
+            <div key={r.key} className={gc.gcRow} data-main={r.key === "deg"}>
+              <span>{r.label}</span>
+              <output>{result[r.key]}</output>
+              <button type="button" onClick={() => copy(result[r.key].toFixed(6), r.key)}>
+                {copied === r.key ? "Copied ✓" : "Copy"}
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <div className={styles.tcStatus}>
+          <span>
+            <b>{Number(normalizeDeg(baseDeg).toFixed(6))}°</b> + <b>{Number(deltaDeg.toFixed(6))}°</b> → <b>{Number(resultDeg.toFixed(6))}°</b>
+          </span>
+        </div>
+      </section>
     </div>
   );
 };
 
 export default RotationCalculatorComponent;
-
-

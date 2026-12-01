@@ -23,6 +23,12 @@ Three core colors, defined once in `:root` in `app/styles/global.scss`. They mat
 4. Tailwind is wired to the variables in `tailwind.config.ts`. Use the short names with opacity modifiers: `bg-brand` (or `bg-primary`), `text-white`, `bg-black`, `text-white/60`, `border-brand/40`, `bg-black/50`. Inside arbitrary values use `var(--color-brand-green)` etc.
 5. Do not add a new hex that is just green, black or white under another name (for example `#04130d` near-black, or `#059669` / `#10b981` extra greens). Use black or green with opacity instead.
 
+## Where styles go
+
+1. Tailwind first. Style tool components with Tailwind classes (using the brand-token names above) and avoid adding CSS files.
+2. Only when Tailwind can't express it (keyframes, complex selectors, `data-*` state styling, pseudo-element art) write SCSS, and put the file in `app/components/developmentToolsComponent/css/` as `<name>.module.scss`. Never put new component styles in `app/developmentToolsStyles.module.scss`.
+3. Colors in those SCSS files follow the same token rules.
+
 ## Allowed exceptions
 
 - Data and illustration colors that are the tool's content, not UI: credit card brand colors and card art, the random color generator output, skin tones, gold, time-of-day tints, painted-scene gradients, a color picker's swatches, and the CSS inside generated preview documents.

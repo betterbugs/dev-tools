@@ -1,0 +1,233 @@
+// Shared styles for the color tools (cmyk-to-hex, hex-to-cmyk, hex-to-pantone).
+// Colors: brand tokens only (see .claude/skills/brand-colors/SKILL.md).
+
+.gdPane {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  padding: 24px;
+}
+
+.gdStage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gdCaption {
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint, color-mix(in srgb, var(--color-white) 42%, transparent));
+}
+
+.gdSwatch {
+  height: 220px;
+  border-radius: 16px;
+  border: 1px solid var(--border-strong, color-mix(in srgb, var(--color-white) 28%, transparent));
+  transition: background-color 0.15s ease;
+}
+
+.gdPicker {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gdSV {
+  position: relative;
+  height: 190px;
+  border-radius: 16px;
+  border: 1px solid var(--border-strong, color-mix(in srgb, var(--color-white) 28%, transparent));
+  cursor: crosshair;
+  touch-action: none;
+  outline: none;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--green, var(--color-brand-green));
+  }
+}
+
+.gdHue {
+  position: relative;
+  height: 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong, color-mix(in srgb, var(--color-white) 28%, transparent));
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--green, var(--color-brand-green));
+  }
+}
+
+.gdThumb {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--color-white);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--color-black) 55%, transparent);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.gdValues {
+  display: grid;
+  gap: 8px;
+}
+
+.gdRow {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border, color-mix(in srgb, var(--color-white) 12%, transparent));
+
+  span {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--faint, color-mix(in srgb, var(--color-white) 42%, transparent));
+  }
+
+  code {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 14px;
+    color: var(--text, var(--color-white));
+  }
+
+  button {
+    height: 30px;
+    min-width: 72px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--text, var(--color-white));
+    background: transparent;
+    border: 1px solid var(--border-strong, color-mix(in srgb, var(--color-white) 28%, transparent));
+    transition: border-color 0.2s ease, color 0.2s ease;
+
+    &:hover {
+      border-color: var(--green, var(--color-brand-green));
+      color: var(--green, var(--color-brand-green));
+    }
+  }
+}
+
+// four CMYK number fields in the sidebar
+.gdFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  label {
+    display: grid;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted, color-mix(in srgb, var(--color-white) 64%, transparent));
+  }
+
+  input {
+    width: 100%;
+  }
+}
+
+.gdHexInput {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 10px;
+
+  input[type="color"] {
+    height: 40px;
+    width: 56px;
+    padding: 2px;
+    cursor: pointer;
+    border-radius: 12px;
+    background: transparent;
+    border: 1px solid var(--border-strong, color-mix(in srgb, var(--color-white) 28%, transparent));
+  }
+}
+
+// Pantone matches
+.gdMatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.gdMatch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 14px;
+  color: var(--text, var(--color-white));
+  background: transparent;
+  border: 1px solid var(--border, color-mix(in srgb, var(--color-white) 12%, transparent));
+  transition: border-color 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--green, var(--color-brand-green));
+    outline: none;
+  }
+
+  i {
+    display: block;
+    height: 72px;
+  }
+
+  span {
+    display: grid;
+    gap: 2px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  em {
+    font-style: normal;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--faint, color-mix(in srgb, var(--color-white) 42%, transparent));
+  }
+
+  &[data-best="true"] {
+    border-color: var(--green, var(--color-brand-green));
+  }
+}
+
+.gdBest {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-black);
+  background: var(--color-brand-green);
+}
