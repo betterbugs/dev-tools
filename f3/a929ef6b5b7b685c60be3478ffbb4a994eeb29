@@ -1,0 +1,107 @@
+app/components/developmentToolsComponent/htmlValidator.tsx
+  s_172903fe274a62::t_ee6642d99b3eb7 2-3,8-16,66,68,71-73,81-83,86,99-106,110,119-120,122-147,149-167,169-173,175-194,196-212,214-220,224
+  s_172903fe274a62::t_39972852e7af45 4
+app/components/developmentToolsComponent/hexToPantone.tsx
+  s_172903fe274a62::t_a49a4ff51c02bc 2-3,5,23-29,32-34,36-37,41-46,50-72,74-78,80-100,103
+  s_172903fe274a62::t_1a7dd0946ab2d3 4
+app/components/developmentToolsComponent/codeCompareTool.tsx
+  s_172903fe274a62::t_39972852e7af45 5
+  s_172903fe274a62::t_e149a4b1de602d 3-4,34,36-42,44,58-68,73-85,95-100,109,122-125,130-139,142-143,145-155,157-163,165-167,169-176,178-182,184-227,229-239,245
+app/developmentToolsStyles.module.scss
+  s_172903fe274a62::t_03a709810ee013 368-377
+  s_172903fe274a62::t_2196881ec37f81 500-501
+  s_172903fe274a62::t_f0b8e8591e2d82 349-362,364
+tsconfig.tsbuildinfo
+  s_172903fe274a62::t_54508741f75c9a 1
+app/components/developmentToolsComponent/whatIsMyUserAgent.tsx
+  s_172903fe274a62::t_8ec1b5ca257153 2-4,54,56,60-61,70-74,92,94-100,103,106-108,121-122,124,129
+  s_172903fe274a62::t_646a1f6e34bddb 89-91
+  s_172903fe274a62::t_e726937ac607d3 118-120
+app/components/developmentToolsComponent/rot13EncoderDecoderComponent.tsx
+  s_172903fe274a62::t_4b3758f80a802b 3-6,19-21,24,26-35,37-43,45-61,63,65-87,89-97,99-106,108-125
+app/components/developmentToolsComponent/randomCharacterGenerator.tsx
+  s_172903fe274a62::t_793b5e344dcc84 2-3,8-40,49-50,52,63,82,114,125-133,137-139,145-146,148-156,158-228,231
+  s_172903fe274a62::t_1a7dd0946ab2d3 4
+app/components/developmentToolsComponent/hexToCmykConverter.tsx
+  s_172903fe274a62::t_1a7dd0946ab2d3 4
+  s_172903fe274a62::t_7d38fd6b05731d 2-3,5,8-14,17-21,33-36,39-47,49-54,56,62,64-65,68-88,90-98,101-107
+.claude/skills/brand-colors/SKILL.md
+  s_172903fe274a62::t_20e82247b61985 26-31
+app/libs/brandColors.ts
+  s_172903fe274a62::t_bf9578e70dd0ef 38,40,42
+  s_172903fe274a62::t_b7ad920b209e7d 25,39
+  s_172903fe274a62::t_44b0bfe84321ff 16-20,24,26
+  s_172903fe274a62::t_54508741f75c9a 27-28,41
+app/components/developmentToolsComponent/cmykToHexConverter.tsx
+  s_172903fe274a62::t_1a7dd0946ab2d3 4
+  s_172903fe274a62::t_3476e25fe2acc5 2-3,5-12,15-21,24-28,30,35-40,43-51,53,55,61,63-64,67-86,88-93,95-103,106-112
+app/components/developmentToolsComponent/cssToScssConverter.tsx
+  s_172903fe274a62::t_6e9ce5f4941ae3 3-7,116-130,132-141,143,146-148,151-183,188-198,202,209-224,226-243,245-260,262-267,269-293,298
+  s_172903fe274a62::t_02d18ceaa52818 131
+app/components/developmentToolsComponent/jsonValidator.tsx
+  s_172903fe274a62::t_39972852e7af45 5
+  s_172903fe274a62::t_14bb38bbf64dbf 4,369-372,374-388,390-391,393,396-398,400,403-448,450-458,460-486,489-494,496,498,502-507,509,511,515-518,522-525,527-529,531-533,536,538-540,543-544,546-590,592-598,601-628,630-637
+app/components/developmentToolsComponent/css/toolsGroupC.module.scss
+  s_172903fe274a62::t_d26fb7f7000ae8 45,47-162
+  s_172903fe274a62::t_9b59f1fd1234e5 42-44
+  s_172903fe274a62::t_cafaaec68e0b98 46
+app/components/developmentToolsComponent/rotationCalculatorComponent.tsx
+  s_172903fe274a62::t_defcd70e86266c 3-4,9-10,35-50,56-59,72-83,88-105,108-148,150-164,166-184
+  s_172903fe274a62::t_1a7dd0946ab2d3 5
+app/components/developmentToolsComponent/colorToolParts.tsx
+  s_172903fe274a62::t_fc7f1d3c097193 1-3,5-183
+  s_172903fe274a62::t_1a7dd0946ab2d3 4
+app/components/developmentToolsComponent/jsonToTxt.tsx
+  s_172903fe274a62::t_b3bf54480a703b 225
+  s_172903fe274a62::t_335eef497ede38 4,8-22,84-100,108,110-112,125,128-138,150,155,158,165-167,169-224,226-230,232-242,244-255,257
+  s_172903fe274a62::t_878329f68b8d9c 231
+app/components/developmentToolsComponent/scssToCssConverter.tsx
+  s_172903fe274a62::t_3630993d175f5c 194-198,204
+  s_172903fe274a62::t_e67142e4ee92dc 35-42,47-49,72,75-81,86-91,97,130,160,177-178,180-181,183,193,199,201,221,232,241-244,249-251,253
+  s_172903fe274a62::t_02d18ceaa52818 270
+  s_172903fe274a62::t_0ac8c16ccc8c17 43-46,50-71,73-74,82-85,92-96,98-128,133,135-136,139-150,164,169-176,179,182,184,188,192,200,202-203,205-207,209-211,214-220,222-227,234,236,238
+  s_172903fe274a62::t_6e9ce5f4941ae3 3-7,256-269,271-282,285-287,290-322,327-337,341,348-363,365-382,384-399,401-406,408-432
+app/components/developmentToolsComponent/css/toolsGroupA.module.scss
+  s_d984e147aef7cf::t_584877b8896213 1-429
+app/components/developmentToolsComponent/css/toolsGroupB.module.scss
+  s_f877a98968e6b9::t_5990a5faee80a2 1-69
+app/components/developmentToolsComponent/css/toolsGroupD.module.scss
+  s_d984e147aef7cf::t_84520e7542013b 1-233
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f3a929ef6b5b7b685c60be3478ffbb4a994eeb29",
+  "prompts": {},
+  "humans": {
+    "h_5bef78a22fa1fe": {
+      "author": "Dhru Viramgama <dhru@linearloop.io>"
+    }
+  },
+  "sessions": {
+    "s_172903fe274a62": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "61b21a19-9a20-4524-a00f-ce40a427c1cf",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Dhru Viramgama <dhru@linearloop.io>"
+    },
+    "s_d984e147aef7cf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a21ee0dc5b4b6fee3",
+        "model": "unknown"
+      },
+      "human_author": "Dhru Viramgama <dhru@linearloop.io>"
+    },
+    "s_f877a98968e6b9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-adfa790718d54b6b9",
+        "model": "unknown"
+      },
+      "human_author": "Dhru Viramgama <dhru@linearloop.io>"
+    }
+  }
+}
