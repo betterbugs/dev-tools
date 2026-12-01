@@ -730,7 +730,7 @@ const PageClient = ({ slug }: { slug: string }) => {
                           {development_tool_example?.example_input
                             ?.json_data && (
                             <pre
-                              className={`${DevelopmentToolsStyles.modernScrollbar} bg-[#1a1a1a] border border-white/10 rounded-lg p-4 mt-2`}
+                              className={`${DevelopmentToolsStyles.modernScrollbar} bg-white/10 border border-white/10 rounded-lg p-4 mt-2`}
                             >
                               <code className="text-white/90 text-sm whitespace-pre">
                                 {
@@ -768,7 +768,7 @@ const PageClient = ({ slug }: { slug: string }) => {
                                 )}
                                 {output?.content && (
                                   <pre
-                                    className={`${DevelopmentToolsStyles.modernScrollbar} bg-[#1a1a1a] border border-white/10 rounded-lg p-4 mt-2`}
+                                    className={`${DevelopmentToolsStyles.modernScrollbar} bg-white/10 border border-white/10 rounded-lg p-4 mt-2`}
                                   >
                                     <code className="text-white/90 text-sm whitespace-pre">
                                       {output?.content}
@@ -851,7 +851,7 @@ const PageClient = ({ slug }: { slug: string }) => {
                                     )}
                                     {example?.code && (
                                       <pre
-                                        className={`${DevelopmentToolsStyles.modernScrollbar} bg-[#1a1a1a] border border-white/10 rounded-lg p-4 mt-2`}
+                                        className={`${DevelopmentToolsStyles.modernScrollbar} bg-white/10 border border-white/10 rounded-lg p-4 mt-2`}
                                       >
                                         <code className="text-white/90 text-sm whitespace-pre">
                                           {example?.code}

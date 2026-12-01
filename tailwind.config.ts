@@ -1,3 +1,12 @@
+// Brand colors read the CSS variables in app/styles/global.scss. The function form keeps
+// opacity modifiers (bg-white/10, text-brand/60) working via color-mix.
+const brandColor =
+  (variable: string) =>
+  ({ opacityValue }: { opacityValue?: string }) =>
+    opacityValue === undefined || Number(opacityValue) === 1
+      ? `var(${variable})`
+      : `color-mix(in srgb, var(${variable}) calc(${opacityValue} * 100%), transparent)`;
+
 module.exports = {
   content: [
     './pages/**/*.{js,ts,jsx,tsx,mdx}',
@@ -37,9 +46,10 @@ module.exports = {
     colors: {
       transparent: 'transparent',
       current: 'currentColor',
-      white: '#ffffff',
-      primary: '#00da92',
-      black: '#000000',
+      white: brandColor('--color-white'),
+      black: brandColor('--color-black'),
+      primary: brandColor('--color-brand-green'),
+      brand: brandColor('--color-brand-green'),
       secondary: '#12312b',
       red: '#FF5454',
       grey: '#9E9E9E',

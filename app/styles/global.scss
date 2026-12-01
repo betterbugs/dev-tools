@@ -5,6 +5,16 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 @import "./variables.scss";
 
+/* Brand colors: the only three core colors. Never hardcode their hex/rgba values;
+   use these variables (and color-mix for tints). See .claude/skills/brand-colors/SKILL.md */
+:root {
+  --color-brand-green: #00da92;
+  --color-black: #000000;
+  --color-white: #ffffff;
+  /* Only status color: errors and destructive states. Not a brand color. */
+  --color-error: #ff4d68;
+}
+
 html,
 body {
   padding: 0;

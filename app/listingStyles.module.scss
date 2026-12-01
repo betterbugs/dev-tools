@@ -1,10 +1,10 @@
 // Tools listing — styled to the betterbugs.io brand system:
-// pure black canvas, a single green accent (#00da92), DM Sans, white primary
+// pure black canvas, a single green accent (var(--color-brand-green)), DM Sans, white primary
 // buttons with a green→cyan hover, numbered "01 / Section" labels, and the
 // animated 45° green hatching used on the marketing site.
 
 .root {
-  --green: #00da92;
+  --green: var(--color-brand-green);
   --hatch: linear-gradient(
     45deg,
     var(--green) 0 15%,
@@ -12,17 +12,17 @@
     var(--green) 50% 65%,
     transparent 65% 100%
   );
-  --canvas: #000000;
-  --text: #ffffff;
-  --muted: rgba(255, 255, 255, 0.64);
-  --faint: rgba(255, 255, 255, 0.42);
-  --surface: #0b0d0c;
-  --surface-2: rgba(255, 255, 255, 0.06);
-  --border: rgba(255, 255, 255, 0.12);
-  --border-strong: rgba(255, 255, 255, 0.28);
-  --green-soft: rgba(0, 218, 146, 0.12);
-  --btn-bg: #ffffff;
-  --btn-text: #1b2422;
+  --canvas: var(--color-black);
+  --text: var(--color-white);
+  --muted: color-mix(in srgb, var(--color-white) 64%, transparent);
+  --faint: color-mix(in srgb, var(--color-white) 42%, transparent);
+  --surface: color-mix(in srgb, var(--color-white) 4%, var(--color-black));
+  --surface-2: color-mix(in srgb, var(--color-white) 6%, transparent);
+  --border: color-mix(in srgb, var(--color-white) 12%, transparent);
+  --border-strong: color-mix(in srgb, var(--color-white) 28%, transparent);
+  --green-soft: color-mix(in srgb, var(--color-brand-green) 12%, transparent);
+  --btn-bg: var(--color-white);
+  --btn-text: var(--color-black);
 
   font-family: var(--dm-sans), "DM Sans", sans-serif;
   color: var(--text);
@@ -31,18 +31,18 @@
 }
 
 :global([data-theme="light"]) .root {
-  --green: #059669;
-  --canvas: #ffffff;
-  --text: #111827;
-  --muted: #4b5563;
-  --faint: #6b7280;
-  --surface: #ffffff;
-  --surface-2: #f3f4f6;
-  --border: #e5e7eb;
-  --border-strong: #cbd5e1;
-  --green-soft: rgba(5, 150, 105, 0.1);
-  --btn-bg: #111827;
-  --btn-text: #ffffff;
+  --green: color-mix(in srgb, var(--color-brand-green) 70%, var(--color-black));
+  --canvas: var(--color-white);
+  --text: var(--color-black);
+  --muted: color-mix(in srgb, var(--color-black) 70%, transparent);
+  --faint: color-mix(in srgb, var(--color-black) 55%, transparent);
+  --surface: var(--color-white);
+  --surface-2: color-mix(in srgb, var(--color-black) 5%, transparent);
+  --border: color-mix(in srgb, var(--color-black) 12%, transparent);
+  --border-strong: color-mix(in srgb, var(--color-black) 22%, transparent);
+  --green-soft: color-mix(in srgb, color-mix(in srgb, var(--color-brand-green) 70%, var(--color-black)) 10%, transparent);
+  --btn-bg: var(--color-black);
+  --btn-text: var(--color-white);
 }
 
 .container {
@@ -101,11 +101,11 @@
 .btnPrimary {
   color: var(--btn-text);
   background: var(--btn-bg);
-  border: 1px solid #ffffff26;
+  border: 1px solid color-mix(in srgb, var(--color-white) 15%, transparent);
 
   &:hover,
   &:focus-visible {
-    color: #04130d;
+    color: var(--color-black);
     background: var(--green);
     border-color: var(--green);
   }
@@ -161,7 +161,7 @@
   inset: 0;
   z-index: -2;
   background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.55) 78%, #000 100%);
+    linear-gradient(180deg, color-mix(in srgb, var(--color-black) 18%, transparent) 0%, color-mix(in srgb, var(--color-black) 0%, transparent) 30%, color-mix(in srgb, var(--color-black) 55%, transparent) 78%, var(--color-black) 100%);
   pointer-events: none;
 }
 
@@ -175,10 +175,10 @@
 
   span {
     position: relative;
-    border-left: 1px solid rgba(255, 255, 255, 0.18);
+    border-left: 1px solid color-mix(in srgb, var(--color-white) 18%, transparent);
 
     &:last-child {
-      border-right: 1px solid rgba(255, 255, 255, 0.18);
+      border-right: 1px solid color-mix(in srgb, var(--color-white) 18%, transparent);
     }
 
     &::before {
@@ -189,7 +189,7 @@
       font-size: 11px;
       font-weight: 300;
       line-height: 1;
-      color: rgba(255, 255, 255, 0.55);
+      color: color-mix(in srgb, var(--color-white) 55%, transparent);
     }
   }
 
@@ -201,7 +201,7 @@
     }
 
     span:nth-child(3) {
-      border-right: 1px solid rgba(255, 255, 255, 0.18);
+      border-right: 1px solid color-mix(in srgb, var(--color-white) 18%, transparent);
     }
   }
 }
@@ -232,7 +232,7 @@
     margin: 18px 0 0;
     font-size: clamp(15px, 1.35vw, 18px);
     line-height: 1.55;
-    color: rgba(255, 255, 255, 0.92);
+    color: color-mix(in srgb, var(--color-white) 92%, transparent);
   }
 
   .searchWrap {
@@ -242,15 +242,15 @@
   }
 
   .quickTags {
-    color: rgba(255, 255, 255, 0.75);
+    color: color-mix(in srgb, var(--color-white) 75%, transparent);
 
     button {
-      color: rgba(255, 255, 255, 0.9);
-      border-color: rgba(255, 255, 255, 0.45);
-      background: rgba(0, 0, 0, 0.18);
+      color: color-mix(in srgb, var(--color-white) 90%, transparent);
+      border-color: color-mix(in srgb, var(--color-white) 45%, transparent);
+      background: color-mix(in srgb, var(--color-black) 18%, transparent);
 
       &:hover {
-        color: #04130d;
+        color: var(--color-black);
         background: var(--green);
         border-color: var(--green);
       }
@@ -258,33 +258,33 @@
   }
 
   .searchBox {
-    background: rgba(0, 0, 0, 0.42);
-    border-color: rgba(255, 255, 255, 0.28);
+    background: color-mix(in srgb, var(--color-black) 42%, transparent);
+    border-color: color-mix(in srgb, var(--color-white) 28%, transparent);
     backdrop-filter: blur(8px);
-    color: #ffffff;
+    color: var(--color-white);
 
     input {
-      color: #ffffff;
+      color: var(--color-white);
 
       &::placeholder {
-        color: rgba(255, 255, 255, 0.6);
+        color: color-mix(in srgb, var(--color-white) 60%, transparent);
       }
     }
 
     svg {
-      color: rgba(255, 255, 255, 0.7);
+      color: color-mix(in srgb, var(--color-white) 70%, transparent);
     }
   }
 
   .kbd {
-    color: rgba(255, 255, 255, 0.8);
-    border-color: rgba(255, 255, 255, 0.4);
+    color: color-mix(in srgb, var(--color-white) 80%, transparent);
+    border-color: color-mix(in srgb, var(--color-white) 40%, transparent);
   }
 
   .promo {
-    color: rgba(255, 255, 255, 0.92);
-    background: rgba(0, 0, 0, 0.38);
-    border-color: rgba(255, 255, 255, 0.28);
+    color: color-mix(in srgb, var(--color-white) 92%, transparent);
+    background: color-mix(in srgb, var(--color-black) 38%, transparent);
+    border-color: color-mix(in srgb, var(--color-white) 28%, transparent);
     backdrop-filter: blur(6px);
   }
 }
@@ -297,8 +297,8 @@
   line-height: 0.95;
   letter-spacing: -0.045em;
   text-transform: uppercase;
-  color: #ffffff;
-  text-shadow: 0 2px 40px rgba(0, 0, 0, 0.18);
+  color: var(--color-white);
+  text-shadow: 0 2px 40px color-mix(in srgb, var(--color-black) 18%, transparent);
 
   span {
     display: block;
@@ -308,12 +308,12 @@
 .hOutline {
   font-weight: 700;
   color: transparent;
-  -webkit-text-stroke: 1.5px #ffffff;
+  -webkit-text-stroke: 1.5px var(--color-white);
   text-shadow: none;
   transition: color 0.3s ease;
 
   &:hover {
-    color: #ffffff;
+    color: var(--color-white);
   }
 }
 
@@ -325,15 +325,15 @@
     padding: 0 0.14em;
     margin-left: -0.04em;
     font-weight: 600;
-    color: #04130d;
-    background-image: linear-gradient(90deg, var(--green), #5fe3b5);
+    color: var(--color-black);
+    background-image: linear-gradient(90deg, var(--green), color-mix(in srgb, var(--color-brand-green) 60%, var(--color-white)));
 
     // a faint hatch slides along the highlight, like the site's hatched mark
     &::after {
       content: "";
       position: absolute;
       inset: 0;
-      background-image: linear-gradient(45deg, rgba(0, 0, 0, 0.14) 0 15%, transparent 15% 50%, rgba(0, 0, 0, 0.14) 50% 65%, transparent 65% 100%);
+      background-image: linear-gradient(45deg, color-mix(in srgb, var(--color-black) 14%, transparent) 0 15%, transparent 15% 50%, color-mix(in srgb, var(--color-black) 14%, transparent) 50% 65%, transparent 65% 100%);
       background-size: 10px 10px;
       animation: hatch 1.8s linear infinite;
       pointer-events: none;
@@ -363,9 +363,9 @@
   rotate: -2.5deg; // separate from `transform` so the bob animation keeps the tilt
   overflow: hidden;
   border-radius: 20px;
-  background: rgba(8, 12, 11, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  background: color-mix(in srgb, var(--color-black) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-white) 22%, transparent);
+  box-shadow: 0 30px 80px color-mix(in srgb, var(--color-black) 45%, transparent);
   backdrop-filter: blur(14px);
   animation: bob 7s ease-in-out infinite;
 }
@@ -375,13 +375,13 @@
   align-items: center;
   gap: 7px;
   padding: 12px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-white) 10%, transparent);
 
   i {
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.25);
+    background: color-mix(in srgb, var(--color-white) 25%, transparent);
 
     &:first-child {
       background: var(--green);
@@ -392,7 +392,7 @@
     margin-left: 10px;
     font-size: 12px;
     letter-spacing: 0.04em;
-    color: rgba(255, 255, 255, 0.6);
+    color: color-mix(in srgb, var(--color-white) 60%, transparent);
   }
 }
 
@@ -401,7 +401,7 @@
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 14px;
   line-height: 1.75;
-  color: rgba(255, 255, 255, 0.85);
+  color: color-mix(in srgb, var(--color-white) 85%, transparent);
 }
 
 .rawLine {
@@ -412,10 +412,10 @@
   white-space: nowrap;
   border-radius: 10px;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.45);
-  background: rgba(255, 255, 255, 0.05);
+  color: color-mix(in srgb, var(--color-white) 45%, transparent);
+  background: color-mix(in srgb, var(--color-white) 5%, transparent);
   text-decoration: line-through;
-  text-decoration-color: rgba(255, 255, 255, 0.2);
+  text-decoration-color: color-mix(in srgb, var(--color-white) 20%, transparent);
 }
 
 .codeBlock {
@@ -437,7 +437,7 @@
 }
 
 .ck {
-  color: #7fe8ff;
+  color: color-mix(in srgb, var(--color-brand-green) 60%, var(--color-white));
 }
 
 .cs {
@@ -445,7 +445,7 @@
 }
 
 .cn {
-  color: #ffc58a;
+  color: color-mix(in srgb, var(--color-white) 75%, transparent);
 }
 
 .winFoot {
@@ -454,8 +454,8 @@
   justify-content: space-between;
   padding: 11px 20px;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.55);
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: color-mix(in srgb, var(--color-white) 55%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--color-white) 10%, transparent);
 
   b {
     font-weight: 600;
@@ -475,8 +475,8 @@
   gap: 2px;
   padding: 10px 14px;
   border-radius: 14px;
-  background: rgba(0, 0, 0, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: color-mix(in srgb, var(--color-black) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-white) 25%, transparent);
   backdrop-filter: blur(8px);
   animation: bob 5s ease-in-out infinite;
 
@@ -484,7 +484,7 @@
     font-size: 10px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.55);
+    color: color-mix(in srgb, var(--color-white) 55%, transparent);
   }
 
   code {
@@ -493,7 +493,7 @@
     gap: 8px;
     font-family: ui-monospace, Menlo, Consolas, monospace;
     font-size: 13px;
-    color: #ffffff;
+    color: var(--color-white);
   }
 
   em {
@@ -557,7 +557,7 @@
 
 .btnGreen {
   padding-right: 8px;
-  color: #04130d;
+  color: var(--color-black);
   background: var(--green);
 
   span {
@@ -566,7 +566,7 @@
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: #000000;
+    background: var(--color-black);
     color: var(--green);
     transition: transform 0.3s ease;
   }
@@ -577,13 +577,13 @@
 }
 
 .btnGlass {
-  color: #ffffff;
-  background: rgba(0, 0, 0, 0.38);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: var(--color-white);
+  background: color-mix(in srgb, var(--color-black) 38%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-white) 30%, transparent);
   backdrop-filter: blur(6px);
 
   &:hover {
-    background: rgba(255, 255, 255, 0.14);
+    background: color-mix(in srgb, var(--color-white) 14%, transparent);
   }
 }
 
@@ -615,7 +615,7 @@
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.04em;
-    color: #04130d;
+    color: var(--color-black);
     background: var(--green);
   }
 }
@@ -789,7 +789,7 @@
     position: absolute;
     inset: 9%;
     border-radius: 50%;
-    border: 1px solid rgba(0, 218, 146, 0.2);
+    border: 1px solid color-mix(in srgb, var(--color-brand-green) 20%, transparent);
   }
 }
 
@@ -1026,24 +1026,24 @@
   }
 
   &[data-active="true"] {
-    color: #04130d;
+    color: var(--color-black);
     background: var(--green);
     border-color: var(--green);
 
     .catIcon {
       color: var(--green);
-      background: #04130d;
+      background: var(--color-black);
     }
 
     .catTop small {
-      color: rgba(4, 19, 13, 0.7);
+      color: color-mix(in srgb, var(--color-black) 70%, transparent);
     }
 
     .catBar {
-      background: rgba(4, 19, 13, 0.2);
+      background: color-mix(in srgb, var(--color-black) 20%, transparent);
 
       i {
-        background: #04130d;
+        background: var(--color-black);
       }
     }
   }
@@ -1199,8 +1199,8 @@
   border: 1px solid var(--border);
 
   option {
-    color: #111827;
-    background: #ffffff;
+    color: var(--color-black);
+    background: var(--color-white);
   }
 
   &:focus-visible {
@@ -1227,7 +1227,7 @@
     background: transparent;
 
     &[data-active="true"] {
-      color: #04130d;
+      color: var(--color-black);
       background: var(--green);
     }
   }
@@ -1249,7 +1249,7 @@
   border: 1px solid var(--border);
 
   &[data-active="true"] {
-    color: #04130d;
+    color: var(--color-black);
     background: var(--green);
     border-color: var(--green);
   }
@@ -1453,21 +1453,21 @@
 
   // "feature" card (every 7th in grid view): green aurora with the hatched mark behind it
   &[data-wide="true"] {
-    color: #ffffff;
-    border-color: rgba(0, 218, 146, 0.45);
+    color: var(--color-white);
+    border-color: color-mix(in srgb, var(--color-brand-green) 45%, transparent);
     background:
-      radial-gradient(120% 120% at 100% 0%, rgba(0, 218, 146, 0.42), transparent 55%),
-      radial-gradient(90% 90% at 0% 100%, rgba(47, 184, 217, 0.26), transparent 60%),
-      #07100e;
+      radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--color-brand-green) 42%, transparent), transparent 55%),
+      radial-gradient(90% 90% at 0% 100%, color-mix(in srgb, var(--color-brand-green) 26%, transparent), transparent 60%),
+      color-mix(in srgb, var(--color-white) 2%, var(--color-black));
 
     .cardDesc,
     .num {
-      color: rgba(255, 255, 255, 0.72);
+      color: color-mix(in srgb, var(--color-white) 72%, transparent);
     }
 
     .tag {
-      color: rgba(255, 255, 255, 0.85);
-      border-color: rgba(255, 255, 255, 0.4);
+      color: color-mix(in srgb, var(--color-white) 85%, transparent);
+      border-color: color-mix(in srgb, var(--color-white) 40%, transparent);
     }
 
     // the glow layer becomes the hatched bug watermark
@@ -1496,7 +1496,7 @@
   .star,
   .star:hover,
   .star[data-active="true"] {
-    color: #ffffff;
+    color: var(--color-white);
   }
 
   .cardTitle {
@@ -1520,7 +1520,7 @@
   letter-spacing: -0.02em;
   color: var(--green);
   background: var(--green-soft);
-  border: 1px solid rgba(0, 218, 146, 0.3);
+  border: 1px solid color-mix(in srgb, var(--color-brand-green) 30%, transparent);
   transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
 
   .card:hover & {
@@ -1599,7 +1599,7 @@
   transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
 
   .card:hover & {
-    color: #04130d;
+    color: var(--color-black);
     background: var(--green);
     transform: translate(3px, -3px);
   }
@@ -1712,7 +1712,7 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: #04130d;
+  color: var(--color-black);
   background: var(--green);
 
   svg {
@@ -1725,7 +1725,7 @@
     font-size: 11.5px;
     font-weight: 700;
     letter-spacing: 0.16em;
-    fill: #04130d;
+    fill: var(--color-black);
   }
 
   b {
@@ -1783,7 +1783,7 @@
   }
 
   &:hover {
-    color: #04130d;
+    color: var(--color-black);
     background: var(--green);
     border-color: var(--green);
     box-shadow: 4px 4px 0 var(--text);
@@ -1967,7 +1967,7 @@
     }
 
     .sideIcon {
-      color: #04130d;
+      color: var(--color-black);
       background: var(--green);
     }
 
@@ -2042,7 +2042,7 @@
     border: 1px solid var(--border);
 
     &[data-active="true"] {
-      color: #04130d;
+      color: var(--color-black);
       background: var(--green);
       border-color: var(--green);
     }
@@ -2185,12 +2185,12 @@
   }
 
   &[data-active="true"] {
-    color: #04130d;
+    color: var(--color-black);
     background: var(--green);
     border-color: var(--green);
 
     small {
-      color: rgba(4, 19, 13, 0.65);
+      color: color-mix(in srgb, var(--color-black) 65%, transparent);
     }
   }
 }
@@ -2214,7 +2214,7 @@
     background: transparent;
 
     &[data-active="true"] {
-      color: #04130d;
+      color: var(--color-black);
       background: var(--green);
     }
   }
@@ -2267,30 +2267,30 @@
     &:hover,
     &:focus-visible {
       transform: none;
-      color: #04130d;
+      color: var(--color-black);
       background: var(--green);
 
       .cardDesc,
       .num,
       .num b {
-        color: rgba(4, 19, 13, 0.75);
+        color: color-mix(in srgb, var(--color-black) 75%, transparent);
       }
 
       .tile {
         color: var(--green);
-        background: #04130d;
-        border-color: #04130d;
+        background: var(--color-black);
+        border-color: var(--color-black);
         transform: none;
       }
 
       .tag {
-        color: #04130d;
-        border-color: rgba(4, 19, 13, 0.5);
+        color: var(--color-black);
+        border-color: color-mix(in srgb, var(--color-black) 50%, transparent);
       }
 
       .arrow {
         color: var(--green);
-        background: #04130d;
+        background: var(--color-black);
         transform: rotate(45deg);
       }
     }
@@ -2307,7 +2307,7 @@
   }
 
   .cardWrap:hover .star {
-    color: #04130d;
+    color: var(--color-black);
   }
 }
 
@@ -2324,7 +2324,7 @@
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 28%, rgba(0, 0, 0, 0.2) 70%, rgba(0, 0, 0, 0.5) 100%);
+  background: linear-gradient(180deg, var(--color-black) 0%, color-mix(in srgb, var(--color-black) 35%, transparent) 28%, color-mix(in srgb, var(--color-black) 20%, transparent) 70%, color-mix(in srgb, var(--color-black) 50%, transparent) 100%);
   pointer-events: none;
 }
 
@@ -2341,10 +2341,10 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.85);
+  color: color-mix(in srgb, var(--color-white) 85%, transparent);
 
   b {
-    color: #ffffff;
+    color: var(--color-white);
   }
 }
 
@@ -2355,8 +2355,8 @@
   line-height: 0.96;
   letter-spacing: -0.045em;
   text-transform: uppercase;
-  color: #ffffff;
-  text-shadow: 0 2px 40px rgba(0, 0, 0, 0.2);
+  color: var(--color-white);
+  text-shadow: 0 2px 40px color-mix(in srgb, var(--color-black) 20%, transparent);
 
   span {
     display: block;
@@ -2365,8 +2365,8 @@
   mark {
     padding: 0 0.12em;
     font-weight: 600;
-    color: #04130d;
-    background: linear-gradient(90deg, var(--green), #5fe3b5);
+    color: var(--color-black);
+    background: linear-gradient(90deg, var(--green), color-mix(in srgb, var(--color-brand-green) 60%, var(--color-white)));
   }
 }
 
@@ -2375,7 +2375,7 @@
   margin: 22px 0 0;
   font-size: clamp(15px, 1.35vw, 18px);
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.92);
+  color: color-mix(in srgb, var(--color-white) 92%, transparent);
 }
 
 .ctaInner .heroActions {
@@ -2442,7 +2442,7 @@
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0;
-    color: #04130d;
+    color: var(--color-black);
     background: var(--green);
   }
 }
@@ -2501,7 +2501,7 @@
     border: 1px solid color-mix(in srgb, var(--green) 40%, transparent);
 
     &:hover {
-      color: #04130d;
+      color: var(--color-black);
       background: var(--green);
     }
   }
@@ -2535,25 +2535,25 @@
   }
 
   &[data-active="true"] {
-    color: #04130d;
+    color: var(--color-black);
     background: var(--green);
     border-color: var(--green);
 
     .dialIcon {
       color: var(--green);
-      background: #04130d;
+      background: var(--color-black);
     }
 
     .dialNum {
-      color: #04130d;
+      color: var(--color-black);
       -webkit-text-stroke: 0;
     }
 
     .dialFill {
-      background: rgba(4, 19, 13, 0.18);
+      background: color-mix(in srgb, var(--color-black) 18%, transparent);
 
       i {
-        background-image: linear-gradient(45deg, #04130d 0 15%, transparent 15% 50%, #04130d 50% 65%, transparent 65% 100%);
+        background-image: linear-gradient(45deg, var(--color-black) 0 15%, transparent 15% 50%, var(--color-black) 50% 65%, transparent 65% 100%);
       }
     }
   }
