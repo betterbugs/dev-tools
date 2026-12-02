@@ -47,9 +47,10 @@ $ease-menu: cubic-bezier(0.76, 0, 0.24, 1);
   height: 44px;
   padding: 0 8px 0 14px;
   border-radius: 999px;
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-black) 12%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-black) 6%, transparent);
+  // black brand pill with the white wordmark, as on the betterbugs.io home
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-black) 12%, transparent);
 
   @media (max-width: 700px) {
     height: 40px;
@@ -61,7 +62,7 @@ $ease-menu: cubic-bezier(0.76, 0, 0.24, 1);
   inset: 0;
   z-index: 46;
   border-radius: 999px;
-  background: var(--paper);
+  background: var(--ink);
   pointer-events: none;
 }
 
@@ -101,7 +102,7 @@ $ease-menu: cubic-bezier(0.76, 0, 0.24, 1);
   transition: background 0.2s;
 
   &:hover {
-    background: color-mix(in srgb, var(--color-black) 8%, transparent);
+    background: color-mix(in srgb, var(--color-white) 14%, transparent);
   }
 
   @media (max-width: 700px) {
@@ -115,9 +116,10 @@ $ease-menu: cubic-bezier(0.76, 0, 0.24, 1);
   }
 }
 
-.pillOpen .menuBtn {
-  background: var(--ink);
-  color: var(--paper);
+.pillOpen .menuBtn,
+.pillOpen .menuBtn:hover {
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .dotsA {
@@ -630,7 +632,6 @@ $ease-menu: cubic-bezier(0.76, 0, 0.24, 1);
 // Light theme keeps the white pills (the brand logo is black + green, so it can't invert);
 // the 1px ring in their shadow keeps them visible on a white canvas.
 :global([data-theme="light"]) .header {
-  .pill,
   .roundBtn,
   .cta {
     box-shadow: 0 6px 20px color-mix(in srgb, var(--color-black) 14%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-black) 14%, transparent);

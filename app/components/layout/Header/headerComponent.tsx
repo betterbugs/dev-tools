@@ -90,9 +90,9 @@ const HeaderComponent = () => {
           <span aria-hidden="true" className={styles.pillCover} />
           <a href={WEB_URL} className={styles.logo} aria-label="BetterBugs home">
             <Image
-              src="/images/bb-logo-nav.svg"
-              width={562}
-              height={96}
+              src="/images/bb-logo.svg"
+              width={130}
+              height={22}
               alt="BetterBugs"
               style={{ width: 'auto' }}
               priority

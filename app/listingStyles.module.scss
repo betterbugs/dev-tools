@@ -1,149 +1,90 @@
-// Tools listing — styled to the betterbugs.io brand system:
-// pure black canvas, a single green accent (var(--color-brand-green)), DM Sans, white primary
-// buttons with a green→cyan hover, numbered "01 / Section" labels, and the
-// animated 45° green hatching used on the marketing site.
+@import "./styles/variables.scss"; // $secondary: the thumb color of the site's main scrollbar
+
+// Tools listing, styled like the betterbugs.io home (betterbugs-web-v2):
+// Manrope headings + Inter Tight body, 1320px container with a 16px gutter, one vertical
+// rhythm (--section-gap) for every section, 8/12/16px radii, and only the three brand
+// colors (green / black / white); every other shade is one of them at a lower opacity.
 
 .root {
+  // type + tokens, mirroring .home in web-v2's homeV2.module.scss
+  --font-heading: var(--font-manrope), "Manrope", "Helvetica Neue", Arial, sans-serif;
+  --font-body: var(--font-hero), "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   --green: var(--color-brand-green);
-  --hatch: linear-gradient(
-    45deg,
-    var(--green) 0 15%,
-    transparent 15% 50%,
-    var(--green) 50% 65%,
-    transparent 65% 100%
-  );
-  --canvas: var(--color-black);
-  --text: var(--color-white);
-  --muted: color-mix(in srgb, var(--color-white) 64%, transparent);
-  --faint: color-mix(in srgb, var(--color-white) 42%, transparent);
-  --surface: color-mix(in srgb, var(--color-white) 4%, var(--color-black));
-  --surface-2: color-mix(in srgb, var(--color-white) 6%, transparent);
-  --border: color-mix(in srgb, var(--color-white) 12%, transparent);
-  --border-strong: color-mix(in srgb, var(--color-white) 28%, transparent);
-  --green-soft: color-mix(in srgb, var(--color-brand-green) 12%, transparent);
-  --btn-bg: var(--color-white);
-  --btn-text: var(--color-black);
+  --ink: var(--color-black);
+  --paper: var(--color-white);
+  --muted: color-mix(in srgb, var(--color-white) 62%, transparent);
+  --faint: color-mix(in srgb, var(--color-white) 40%, transparent);
+  --line: color-mix(in srgb, var(--color-white) 12%, transparent);
+  --line-2: color-mix(in srgb, var(--color-white) 18%, transparent);
+  --panel: color-mix(in srgb, var(--color-white) 4%, var(--color-black));
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --home-out: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --gutter: 16px;
+  --section-gap: clamp(64px, 11vh, 112px);
+  // clearance for the floating site header that the hero slides under
+  --header-space: calc(clamp(14px, 2.4vw, 24px) + 44px);
 
-  font-family: var(--dm-sans), "DM Sans", sans-serif;
-  color: var(--text);
   position: relative;
   overflow-x: clip;
-}
+  color: var(--paper);
+  background: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
 
-:global([data-theme="light"]) .root {
-  --green: color-mix(in srgb, var(--color-brand-green) 70%, var(--color-black));
-  --canvas: var(--color-white);
-  --text: var(--color-black);
-  --muted: color-mix(in srgb, var(--color-black) 70%, transparent);
-  --faint: color-mix(in srgb, var(--color-black) 55%, transparent);
-  --surface: var(--color-white);
-  --surface-2: color-mix(in srgb, var(--color-black) 5%, transparent);
-  --border: color-mix(in srgb, var(--color-black) 12%, transparent);
-  --border-strong: color-mix(in srgb, var(--color-black) 22%, transparent);
-  --green-soft: color-mix(in srgb, color-mix(in srgb, var(--color-brand-green) 70%, var(--color-black)) 10%, transparent);
-  --btn-bg: var(--color-black);
-  --btn-text: var(--color-white);
+  ::selection {
+    color: var(--ink);
+    background: var(--green);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+  }
+
+  // :where() keeps this at zero specificity so a button's own color/background always wins
+  :where(button) {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
 }
 
 .container {
-  max-width: 1170px;
+  max-width: 1320px;
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 0 var(--gutter);
 }
 
-// ───────── Shared bits ─────────
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-
-  b {
-    color: var(--green);
-    font-weight: 700;
-  }
-}
-
-.sectionTitle {
-  margin: 10px 0 0;
-  font-size: clamp(28px, 4vw, 44px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-
-  span {
-    color: var(--faint);
-    font-weight: 500;
-  }
-}
-
-.btnPrimary,
-.btnSecondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 52px;
-  padding: 0 26px;
-  border-radius: 999px;
-  font-family: inherit;
-  font-size: 16px;
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-  transition: none;
-}
-
-.btnPrimary {
-  color: var(--btn-text);
-  background: var(--btn-bg);
-  border: 1px solid color-mix(in srgb, var(--color-white) 15%, transparent);
-
-  &:hover,
-  &:focus-visible {
-    color: var(--color-black);
-    background: var(--green);
-    border-color: var(--green);
-  }
-}
-
-.btnSecondary {
-  color: var(--muted);
-  background: var(--surface-2);
-  border: 0;
-
-  &:hover,
-  &:focus-visible {
-    color: var(--text);
-    background: var(--border);
-  }
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 // ───────── Hero ─────────
-// Hero: painted sky like the betterbugs.io home, with the hairline column grid, a huge
-// light uppercase headline with one green-highlighted word, and the copy right-aligned.
 .hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  // slide up under the floating (transparent) header bar so the sky runs to the top edge
-  margin-top: calc(-1 * (clamp(14px, 2.4vw, 24px) + 44px));
-  padding: calc(clamp(14px, 2.4vw, 24px) + 44px + clamp(48px, 9vh, 96px)) 0 0;
+  text-align: center;
+  margin-top: calc(-1 * var(--header-space));
+  padding: calc(var(--header-space) + clamp(32px, 6vh, 64px)) 0 var(--section-gap);
+  // fallback sky while the canvas paints (painted-scene colors, not UI colors)
   background: linear-gradient(180deg, #2f5e57, #7fa79b 45%, #c99c80);
-
-  > .container,
-  > .ticker {
-    position: relative;
-    z-index: 2;
-  }
-
-  @media (max-width: 768px) {
-    padding-top: calc(clamp(14px, 2.4vw, 24px) + 40px + 40px);
-  }
 }
 
 .paint {
@@ -155,1206 +96,617 @@
   height: 100%;
 }
 
-// fades the sky into the black canvas below the hero
+// fades the sky into the black page below
 .heroVeil {
   position: absolute;
   inset: 0;
   z-index: -2;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--color-black) 18%, transparent) 0%, color-mix(in srgb, var(--color-black) 0%, transparent) 30%, color-mix(in srgb, var(--color-black) 55%, transparent) 78%, var(--color-black) 100%);
   pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-black) 45%, transparent) 0%,
+    color-mix(in srgb, var(--color-black) 8%, transparent) 35%,
+    color-mix(in srgb, var(--color-black) 25%, transparent) 70%,
+    var(--color-black) 100%
+  );
 }
 
+// hairline column rails, like the home's grid lines
 .heroCols {
   position: absolute;
-  inset: 0;
+  inset: 0 var(--gutter);
   z-index: -1;
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   pointer-events: none;
 
   span {
-    position: relative;
-    border-left: 1px solid color-mix(in srgb, var(--color-white) 18%, transparent);
+    border-left: 1px solid color-mix(in srgb, var(--color-white) 10%, transparent);
 
     &:last-child {
-      border-right: 1px solid color-mix(in srgb, var(--color-white) 18%, transparent);
-    }
-
-    &::before {
-      content: "+";
-      position: absolute;
-      top: 33%;
-      left: -4px;
-      font-size: 11px;
-      font-weight: 300;
-      line-height: 1;
-      color: color-mix(in srgb, var(--color-white) 55%, transparent);
+      border-right: 1px solid color-mix(in srgb, var(--color-white) 10%, transparent);
     }
   }
 
   @media (max-width: 700px) {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
 
-    span:nth-child(n + 4) {
+    span:nth-child(n + 3) {
       display: none;
     }
 
-    span:nth-child(3) {
-      border-right: 1px solid color-mix(in srgb, var(--color-white) 18%, transparent);
+    span:nth-child(2) {
+      border-right: 1px solid color-mix(in srgb, var(--color-white) 10%, transparent);
     }
   }
 }
 
 .heroInner {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  align-items: center;
-  gap: clamp(24px, 4vw, 64px);
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 0 clamp(16px, 5vw, 72px);
-  position: relative;
-  z-index: 2;
-
-  @media (max-width: 960px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.heroCopy {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
+}
 
-  .subtitle {
-    max-width: 520px;
-    margin: 18px 0 0;
-    font-size: clamp(15px, 1.35vw, 18px);
-    line-height: 1.55;
-    color: color-mix(in srgb, var(--color-white) 92%, transparent);
+.heroEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 23px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  animation: rise 0.8s 0.05s var(--home-out) both;
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand-green) 18%, transparent);
   }
 
-  .searchWrap {
-    width: 100%;
-    max-width: 520px;
-    margin-top: 26px;
-  }
-
-  .quickTags {
-    color: color-mix(in srgb, var(--color-white) 75%, transparent);
-
-    button {
-      color: color-mix(in srgb, var(--color-white) 90%, transparent);
-      border-color: color-mix(in srgb, var(--color-white) 45%, transparent);
-      background: color-mix(in srgb, var(--color-black) 18%, transparent);
-
-      &:hover {
-        color: var(--color-black);
-        background: var(--green);
-        border-color: var(--green);
-      }
-    }
-  }
-
-  .searchBox {
-    background: color-mix(in srgb, var(--color-black) 42%, transparent);
-    border-color: color-mix(in srgb, var(--color-white) 28%, transparent);
-    backdrop-filter: blur(8px);
-    color: var(--color-white);
-
-    input {
-      color: var(--color-white);
-
-      &::placeholder {
-        color: color-mix(in srgb, var(--color-white) 60%, transparent);
-      }
-    }
-
-    svg {
-      color: color-mix(in srgb, var(--color-white) 70%, transparent);
-    }
-  }
-
-  .kbd {
-    color: color-mix(in srgb, var(--color-white) 80%, transparent);
-    border-color: color-mix(in srgb, var(--color-white) 40%, transparent);
-  }
-
-  .promo {
-    color: color-mix(in srgb, var(--color-white) 92%, transparent);
-    background: color-mix(in srgb, var(--color-black) 38%, transparent);
-    border-color: color-mix(in srgb, var(--color-white) 28%, transparent);
-    backdrop-filter: blur(6px);
+  .chip {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-black) 35%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-white) 20%, transparent);
   }
 }
 
-// Headline: three treatments on three lines — light, outlined, highlighted.
-.headline {
-  margin: 22px 0 0;
-  font-size: clamp(40px, 6.4vw, 92px);
-  font-weight: 300;
-  line-height: 0.95;
-  letter-spacing: -0.045em;
+// Headline type from the betterbugs.io home (Manrope medium, uppercase, white, 0.88 line
+// height, 0.4px tracking), centered over two lines as in the design.
+.h1 {
+  margin: 24px 0 0;
+  font-size: clamp(24px, 5.5vw, 104px);
+  font-weight: 500;
+  line-height: 0.88;
+  letter-spacing: 0.4px;
   text-transform: uppercase;
-  color: var(--color-white);
-  text-shadow: 0 2px 40px color-mix(in srgb, var(--color-black) 18%, transparent);
+  color: var(--paper);
+  animation: rise 0.9s 0.1s var(--home-out) both;
 
-  span {
+  // web-v2 steps the hero down to this on phones
+  @media (max-width: 700px) {
+    font-size: clamp(24px, 7.9vw, 36px);
+  }
+
+  > span {
     display: block;
   }
-}
 
-.hOutline {
-  font-weight: 700;
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--color-white);
-  text-shadow: none;
-  transition: color 0.3s ease;
-
-  &:hover {
-    color: var(--color-white);
-  }
-}
-
-.hHl {
+  // "Utility" highlight, copied from the home's accent word (.ul in web-v2's animatedText):
+  // black letters on a brand-green block that sits behind the word, wipes in from the left,
+  // then a soft light sweeps across it every few seconds.
   mark {
     position: relative;
     display: inline-block;
-    overflow: hidden;
-    padding: 0 0.14em;
-    margin-left: -0.04em;
-    font-weight: 600;
-    color: var(--color-black);
-    background-image: linear-gradient(90deg, var(--green), color-mix(in srgb, var(--color-brand-green) 60%, var(--color-white)));
+    isolation: isolate;
+    color: var(--ink);
+    background: none;
 
-    // a faint hatch slides along the highlight, like the site's hatched mark
     &::after {
       content: "";
       position: absolute;
-      inset: 0;
-      background-image: linear-gradient(45deg, color-mix(in srgb, var(--color-black) 14%, transparent) 0 15%, transparent 15% 50%, color-mix(in srgb, var(--color-black) 14%, transparent) 50% 65%, transparent 65% 100%);
-      background-size: 10px 10px;
-      animation: hatch 1.8s linear infinite;
-      pointer-events: none;
+      z-index: -1;
+      top: 0.04em;
+      right: -0.1em;
+      bottom: -0.02em;
+      left: -0.1em;
+      transform-origin: 0 50%;
+      background: linear-gradient(
+        100deg,
+        var(--green) 0%,
+        var(--green) 40%,
+        color-mix(in srgb, var(--color-brand-green) 55%, var(--color-white)) 50%,
+        var(--green) 60%,
+        var(--green) 100%
+      );
+      background-size: 260% 100%;
+      background-position: 100% 0;
+      animation:
+        ul-draw 0.9s var(--home-out) 0.25s backwards,
+        ul-shine 6s ease-in-out 2.4s infinite;
     }
   }
-
-  i {
-    font-style: normal;
-    color: var(--green);
-  }
 }
 
-// ───────── Hero stage: tool window + floating tiles ─────────
-.stage {
-  position: relative;
-  justify-self: center;
-  width: min(520px, 100%);
-  padding: 28px 0 40px;
-
-  @media (max-width: 960px) {
-    display: none;
-  }
-}
-
-.win {
-  position: relative;
-  rotate: -2.5deg; // separate from `transform` so the bob animation keeps the tilt
-  overflow: hidden;
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--color-black) 78%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-white) 22%, transparent);
-  box-shadow: 0 30px 80px color-mix(in srgb, var(--color-black) 45%, transparent);
-  backdrop-filter: blur(14px);
-  animation: bob 7s ease-in-out infinite;
-}
-
-.winBar {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 12px 16px;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-white) 10%, transparent);
-
-  i {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--color-white) 25%, transparent);
-
-    &:first-child {
-      background: var(--green);
-    }
-  }
-
-  span {
-    margin-left: 10px;
-    font-size: 12px;
-    letter-spacing: 0.04em;
-    color: color-mix(in srgb, var(--color-white) 60%, transparent);
-  }
-}
-
-.winBody {
-  padding: 18px 20px 14px;
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  font-size: 14px;
-  line-height: 1.75;
-  color: color-mix(in srgb, var(--color-white) 85%, transparent);
-}
-
-.rawLine {
-  margin-bottom: 12px;
-  padding: 8px 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  border-radius: 10px;
-  font-size: 12px;
-  color: color-mix(in srgb, var(--color-white) 45%, transparent);
-  background: color-mix(in srgb, var(--color-white) 5%, transparent);
-  text-decoration: line-through;
-  text-decoration-color: color-mix(in srgb, var(--color-white) 20%, transparent);
-}
-
-.codeBlock {
-  min-height: 172px;
-}
-
-.codeLine {
-  display: block;
-  width: 0;
-  overflow: hidden;
-  white-space: pre;
-  animation: typeLine 9s steps(var(--n), end) infinite;
-  animation-delay: calc(var(--i) * 0.45s);
-
-  @media (prefers-reduced-motion: reduce) {
-    width: auto;
-    animation: none;
-  }
-}
-
-.ck {
-  color: color-mix(in srgb, var(--color-brand-green) 60%, var(--color-white));
-}
-
-.cs {
-  color: var(--green);
-}
-
-.cn {
-  color: color-mix(in srgb, var(--color-white) 75%, transparent);
-}
-
-.winFoot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 11px 20px;
-  font-size: 12px;
-  color: color-mix(in srgb, var(--color-white) 55%, transparent);
-  border-top: 1px solid color-mix(in srgb, var(--color-white) 10%, transparent);
-
-  b {
-    font-weight: 600;
-    color: var(--green);
-  }
-}
-
-.stage .stamp {
-  top: -2%;
-  right: -3%;
-}
-
-.tile3 {
-  position: absolute;
-  z-index: 2;
-  display: grid;
-  gap: 2px;
-  padding: 10px 14px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--color-black) 55%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-white) 25%, transparent);
-  backdrop-filter: blur(8px);
-  animation: bob 5s ease-in-out infinite;
-
-  small {
-    font-size: 10px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: color-mix(in srgb, var(--color-white) 55%, transparent);
-  }
-
-  code {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-family: ui-monospace, Menlo, Consolas, monospace;
-    font-size: 13px;
-    color: var(--color-white);
-  }
-
-  em {
-    width: 14px;
-    height: 14px;
-    border-radius: 4px;
-    background: var(--green);
-  }
-}
-
-.t1 {
-  left: -9%;
-  bottom: 14%;
-  rotate: -5deg;
-  animation-delay: 0.6s;
-}
-
-.t2 {
-  right: -6%;
-  bottom: 30%;
-  rotate: 4deg;
-  animation-delay: 1.8s;
-}
-
-.t3 {
-  left: 8%;
-  bottom: -2%;
-  rotate: 2deg;
-  animation-delay: 3s;
-}
-
-@keyframes typeLine {
-  0% {
-    width: 0;
-  }
-  8%,
-  88% {
-    width: calc(var(--n) * 1ch);
-  }
-  96%,
-  100% {
-    width: 0;
-  }
-}
-
-.btnGreen,
-.btnGlass {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  height: 52px;
-  padding: 0 26px;
-  border-radius: 999px;
-  font-family: inherit;
-  font-size: 16px;
+.sub {
+  max-width: 46ch;
+  margin: 24px 0 0;
+  font-size: clamp(16px, 1.35vw, 19px);
   font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 0.25s ease, background 0.2s ease, color 0.2s ease;
+  line-height: 1.2;
+  letter-spacing: 0.4px;
+  color: color-mix(in srgb, var(--color-white) 90%, transparent);
+  animation: rise 0.9s 0.2s var(--home-out) both;
 }
 
-.btnGreen {
-  padding-right: 8px;
-  color: var(--color-black);
-  background: var(--green);
+.search {
+  position: relative;
+  display: block;
+  width: min(100%, 600px);
+  margin-top: 32px;
+  animation: rise 0.9s 0.28s var(--home-out) both;
 
-  span {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: var(--color-black);
-    color: var(--green);
-    transition: transform 0.3s ease;
+  input {
+    width: 100%;
+    height: 60px;
+    padding: 0 64px 0 54px;
+    border-radius: 999px;
+    font: 500 16px var(--font-body);
+    color: var(--paper);
+    background: color-mix(in srgb, var(--color-black) 55%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-white) 28%, transparent);
+    backdrop-filter: blur(16px);
+    outline: none;
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+
+    &::placeholder {
+      color: color-mix(in srgb, var(--color-white) 55%, transparent);
+    }
+
+    &:focus {
+      border-color: var(--green);
+      background: color-mix(in srgb, var(--color-black) 75%, transparent);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand-green) 15%, transparent);
+    }
+
+    &::-webkit-search-cancel-button {
+      filter: invert(1) opacity(0.6);
+    }
   }
 
-  &:hover span {
-    transform: rotate(45deg);
+  kbd {
+    position: absolute;
+    top: 50%;
+    right: 18px;
+    padding: 3px 8px;
+    transform: translateY(-50%);
+    font: 500 12px var(--font-body);
+    border-radius: 6px;
+    color: color-mix(in srgb, var(--color-white) 70%, transparent);
+    background: color-mix(in srgb, var(--color-white) 6%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-white) 25%, transparent);
+
+    @media (max-width: 640px) {
+      display: none;
+    }
   }
 }
 
-.btnGlass {
-  color: var(--color-white);
-  background: color-mix(in srgb, var(--color-black) 38%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-white) 30%, transparent);
-  backdrop-filter: blur(6px);
-
-  &:hover {
-    background: color-mix(in srgb, var(--color-white) 14%, transparent);
-  }
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: 22px;
+  z-index: 1;
+  transform: translateY(-50%);
+  color: color-mix(in srgb, var(--color-white) 75%, transparent);
+  pointer-events: none;
 }
 
-.heroGrid {
+// ───────── Filters + tools ─────────
+.tools {
+  position: relative;
+  padding: 0 0 var(--section-gap);
+}
+
+.layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-  align-items: center;
-  gap: 32px;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: clamp(20px, 2.4vw, 36px);
+  align-items: start;
 
-  @media (max-width: 900px) {
+  // tablet: keep the filter sidebar (a bit narrower) beside two columns of cards
+  @media (min-width: 768px) and (max-width: 1023px) {
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  // phones: one column; the sidebar collapses behind the Filters button
+  @media (max-width: 767px) {
     grid-template-columns: 1fr;
   }
 }
 
-.promo {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 14px 6px 8px;
-  border-radius: 999px;
-  font-size: 13px;
-  color: var(--muted);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+.side {
+  position: sticky;
+  top: 84px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 100px);
+  overflow: hidden; // the panel itself never scrolls: the header stays put, only .sideBody scrolls
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  border: 1px solid var(--line);
 
-  b {
-    padding: 2px 10px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: var(--color-black);
-    background: var(--green);
+  // phones: a bottom sheet that slides up over the page (opened by the Filters button)
+  @media (max-width: 767px) {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 80;
+    width: 100%;
+    height: auto;
+    max-height: 85dvh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: 0;
+    background: var(--ink);
+    box-shadow: 0 -24px 60px color-mix(in srgb, var(--color-black) 60%, transparent);
+    transform: translateY(102%);
+    visibility: hidden;
+    transition: transform 0.35s var(--home-out), visibility 0s linear 0.35s;
+
+    // grab handle
+    &::before {
+      content: "";
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      width: 40px;
+      height: 4px;
+      margin-left: -20px;
+      border-radius: 4px;
+      background: var(--line-2);
+    }
+
+    &[data-open="true"] {
+      transform: none;
+      visibility: visible;
+      transition: transform 0.35s var(--home-out), visibility 0s;
+    }
   }
 }
 
-.title {
-  margin: 24px 0 20px;
-  font-size: clamp(44px, 7.4vw, 88px);
-  font-weight: 700;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
+// dark overlay behind the phone drawer
+.backdrop {
+  display: none;
 
-  span {
+  @media (max-width: 767px) {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
     display: block;
+    background: color-mix(in srgb, var(--color-black) 65%, transparent);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+
+    &[data-open="true"] {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+}
+
+// scrolling part of the filters (everything under the fixed "Filters" header)
+.sideBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 18px 20px;
+  overflow-y: auto;
+
+  // same scrollbar as the page itself (see html/body in styles/global.scss): slim, transparent
+  // track, dark-green rounded thumb. No `scrollbar-width`: it would override these rules in Chrome.
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 4px;
   }
 
-  span:nth-child(2) {
-    color: transparent;
-    -webkit-text-stroke: 2px var(--text);
-    transition: color 0.3s ease;
+  // inset at the bottom so the bar stays clear of the panel's rounded corner
+  &::-webkit-scrollbar-track {
+    margin-bottom: var(--radius-lg);
+    background: transparent;
+  }
 
-    &:hover {
-      color: var(--green);
-      -webkit-text-stroke-color: var(--green);
+  &::-webkit-scrollbar-thumb {
+    background: $secondary;
+    border-radius: 15px;
+  }
+}
+
+.sideHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  padding: 18px;
+
+  h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+
+    @media (max-width: 767px) {
+      font-size: 18px;
     }
   }
 
-  em {
-    font-style: normal;
-    color: var(--green);
+  // a little more top room for the sheet's grab handle
+  @media (max-width: 767px) {
+    padding-top: 28px;
+    padding-bottom: 20px;
   }
 }
 
-.subtitle {
-  max-width: 540px;
-  font-size: 18px;
-  line-height: 1.6;
-  color: var(--muted);
-}
-
-// search
-.searchWrap {
-  position: relative;
-  max-width: 560px;
-  margin-top: 32px;
-}
-
-.searchBox {
+.sideActions {
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 58px;
-  padding: 0 14px 0 20px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-
-  svg {
-    flex-shrink: 0;
-    color: var(--faint);
-  }
-
-  input {
-    flex: 1;
-    min-width: 0;
-    height: 100%;
-    font-family: inherit;
-    font-size: 16px;
-    color: var(--text);
-    background: transparent;
-    border: 0;
-    outline: none;
-
-    &::placeholder {
-      color: var(--faint);
-    }
-  }
-
-  &:focus-within {
-    border-color: var(--green);
-    box-shadow: 0 0 0 4px var(--green-soft);
-  }
 }
 
-.kbd {
-  flex-shrink: 0;
-  padding: 3px 10px;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  border-radius: 8px;
-  color: var(--muted);
-  border: 1px solid var(--border-strong);
-
-  @media (max-width: 640px) {
-    display: none;
-  }
-}
-
-.clearBtn {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 0;
-  cursor: pointer;
-  color: var(--muted);
-  background: var(--border);
-
-  &:hover {
-    color: var(--text);
-  }
-}
-
-.quickTags {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 16px;
+.resetBtn {
+  padding: 0;
   font-size: 13px;
-  color: var(--faint);
+  color: var(--green);
+  background: none;
+  border: 0;
+  visibility: hidden;
+
+  &[data-on="true"] {
+    visibility: visible;
+  }
+}
+
+// close (×) and "Show N tools" only exist in the phone drawer
+.sideClose {
+  display: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+  border: 1px solid var(--line-2);
+
+  @media (max-width: 767px) {
+    display: grid;
+  }
+}
+
+.sideApply {
+  display: none;
+  flex: none;
+  padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
 
   button {
-    padding: 4px 12px;
+    width: 100%;
+    height: 48px;
+    border: 0;
     border-radius: 999px;
-    font-family: inherit;
-    font-size: 13px;
-    cursor: pointer;
-    color: var(--muted);
-    background: transparent;
-    border: 1px dashed var(--border-strong);
-
-    &:hover {
-      color: var(--green);
-      border-color: var(--green);
-    }
-  }
-}
-
-.heroActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 28px;
-}
-
-// hatched brand mark + dashed orbit (ecosystem motif from the site)
-.markStage {
-  position: relative;
-  justify-self: center;
-  width: min(380px, 80vw);
-  aspect-ratio: 1;
-
-  @media (max-width: 900px) {
-    display: none;
-  }
-}
-
-.orbit {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px dashed var(--border-strong);
-  animation: orbit 60s linear infinite;
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 9%;
-    border-radius: 50%;
-    border: 1px solid color-mix(in srgb, var(--color-brand-green) 20%, transparent);
-  }
-}
-
-.orbitDot {
-  position: absolute;
-  top: -5px;
-  left: 50%;
-  width: 10px;
-  height: 10px;
-  margin-left: -5px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 14px var(--green);
-}
-
-.mark {
-  position: absolute;
-  inset: 17%;
-  opacity: 0.85;
-  background-image: var(--hatch);
-  background-size: 9px 9px;
-  animation: hatch 2.2s linear infinite, sway 6s ease-in-out infinite;
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  -webkit-mask-size: contain;
-  mask-repeat: no-repeat;
-  mask-position: center;
-  mask-size: contain;
-}
-
-.floatChip {
-  position: absolute;
-  padding: 7px 14px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  animation: bob 5s ease-in-out infinite;
-
-  i {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    margin-right: 8px;
-    border-radius: 50%;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
     background: var(--green);
   }
-}
 
-// ───────── Stats ─────────
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  margin-top: 64px;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-
-  @media (max-width: 640px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-.stat {
-  padding: 28px 20px;
-  border-left: 1px solid var(--border);
-
-  &:first-child {
-    border-left: 0;
-    padding-left: 0;
-  }
-
-  @media (max-width: 640px) {
-    &:nth-child(3) {
-      border-left: 0;
-      padding-left: 0;
-    }
-    &:nth-child(n + 3) {
-      border-top: 1px solid var(--border);
-    }
-  }
-
-  b {
+  @media (max-width: 767px) {
     display: block;
-    font-size: clamp(32px, 4vw, 48px);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-  }
-
-  span {
-    display: block;
-    margin-top: 8px;
-    font-size: 13px;
-    color: var(--muted);
   }
 }
 
-// ───────── Browse section ─────────
-.browse {
-  padding: 96px 0 40px;
+.group {
+  margin-top: 20px;
 
-  @media (max-width: 768px) {
-    padding-top: 64px;
-  }
-}
-
-.browseHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-}
-
-.browseTitle {
-  margin: 14px 0 0;
-  font-size: clamp(34px, 5vw, 64px);
-  font-weight: 300;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  text-transform: uppercase;
-
-  em {
-    font-style: normal;
-    font-weight: 700;
-    color: var(--green);
-  }
-}
-
-// huge outlined numeral: how many tools there are
-.bigCount {
-  display: flex;
-  align-items: flex-end;
-  gap: 14px;
-
-  b {
-    font-size: clamp(72px, 11vw, 150px);
-    font-weight: 700;
-    line-height: 0.8;
-    letter-spacing: -0.06em;
-    font-variant-numeric: tabular-nums;
-    color: transparent;
-    -webkit-text-stroke: 1.5px var(--green);
+  &:first-of-type {
+    margin-top: 0;
   }
 
-  span {
-    display: grid;
-    gap: 2px;
-    padding-bottom: 4px;
-    font-size: 18px;
-    font-weight: 600;
-  }
-
-  i {
-    font-style: normal;
+  // padding, not margin: global.scss sets `p { margin-bottom: 0 !important }`
+  > p {
+    margin: 0;
+    padding-bottom: 8px;
     font-size: 12px;
     font-weight: 500;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--faint);
+    color: var(--muted);
   }
 }
 
-// Sticky filter bar: stays under the floating site header while scrolling.
-.filterBar {
-  --sticky-top: 74px;
-  position: sticky;
-  top: var(--sticky-top);
-  z-index: 40;
-  margin: 36px -16px 0;
-  padding: 14px 16px;
-  background: color-mix(in srgb, var(--canvas) 88%, transparent);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--border);
-}
-
-.toolbar {
+.row {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-// Category rail: one tile per category, with a bar showing its share of all tools
-.catRail {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 10px;
-
-  @media (max-width: 1000px) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  @media (max-width: 560px) {
-    display: flex;
-    overflow-x: auto;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
-
-    .cat {
-      flex: 0 0 150px;
-    }
-  }
-}
-
-.cat {
-  display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 12px;
-  padding: 14px 14px 12px;
-  border-radius: 18px;
-  font-family: inherit;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  font-size: 15px;
   text-align: left;
-  cursor: pointer;
-  color: var(--text);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  transition: transform 0.25s ease, border-color 0.2s ease, background 0.2s ease;
-
-  b {
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
+  background: color-mix(in srgb, var(--color-black) 60%, transparent);
+  border: 1px solid var(--line);
+  transition: border-color 0.2s, background 0.2s;
 
   &:hover {
-    transform: translateY(-3px);
-    border-color: var(--green);
+    border-color: var(--line-2);
+    background: color-mix(in srgb, var(--color-white) 6%, var(--color-black));
   }
 
-  &[data-active="true"] {
-    color: var(--color-black);
-    background: var(--green);
-    border-color: var(--green);
+  // --c is the category's own color (set inline); rows without one (Favorites) stay green
+  &[aria-pressed="true"] {
+    border-color: var(--c, var(--green));
+    background: color-mix(in srgb, var(--c, var(--green)) 10%, var(--color-black));
 
-    .catIcon {
-      color: var(--green);
-      background: var(--color-black);
-    }
-
-    .catTop small {
-      color: color-mix(in srgb, var(--color-black) 70%, transparent);
-    }
-
-    .catBar {
-      background: color-mix(in srgb, var(--color-black) 20%, transparent);
-
-      i {
-        background: var(--color-black);
-      }
+    .rowCount {
+      color: var(--paper);
     }
   }
 }
 
-.catTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  small {
-    font-size: 12px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    color: var(--faint);
-  }
-}
-
-.catIcon {
+.rowIcon {
   display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  color: var(--green);
-  background: var(--green-soft);
-  transition: background 0.2s ease, color 0.2s ease;
-}
-
-.catBar {
-  display: block;
-  height: 3px;
-  border-radius: 3px;
-  background: var(--border);
-
-  i {
-    display: block;
-    height: 100%;
-    border-radius: 3px;
-    background: var(--green);
-    transition: width 0.5s ease;
-  }
-}
-
-.miniSearch {
-  flex: 1 1 220px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 38px;
-  min-width: 0;
-  padding: 0 12px;
-  border-radius: 12px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-
-  svg {
-    flex-shrink: 0;
-    color: var(--faint);
-  }
-
-  input {
-    flex: 1;
-    min-width: 0;
-    height: 100%;
-    font-family: inherit;
-    font-size: 14px;
-    color: var(--text);
-    background: transparent;
-    border: 0;
-    outline: none;
-
-    &::placeholder {
-      color: var(--faint);
-    }
-  }
-
-  button {
-    border: 0;
-    cursor: pointer;
-    color: var(--muted);
-    background: transparent;
-  }
-
-  &:focus-within {
-    border-color: var(--green);
-  }
-}
-
-.typeRow {
-  composes: chipRow;
-}
-
-.typePill {
-  flex-shrink: 0;
-  padding: 6px 14px;
-  border-radius: 999px;
-  font-family: inherit;
-  font-size: 13px;
-  cursor: pointer;
-  color: var(--muted);
-  background: transparent;
-  border: 1px solid var(--border);
-
-  &:hover {
-    color: var(--text);
-    border-color: var(--border-strong);
-  }
-
-  &[data-active="true"] {
-    color: var(--green);
-    background: var(--green-soft);
-    border-color: var(--green);
-    font-weight: 600;
-  }
-}
-
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-top: 12px;
-}
-
-.count {
-  margin: 18px 0;
-  font-size: 14px;
-  color: var(--muted);
-
-  b {
-    color: var(--text);
-  }
-}
-
-.controlGroup {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.select {
-  height: 38px;
-  padding: 0 12px;
-  border-radius: 12px;
-  font-family: inherit;
-  font-size: 13px;
-  cursor: pointer;
-  outline: none;
-  color: var(--text);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-
-  option {
-    color: var(--color-black);
-    background: var(--color-white);
-  }
-
-  &:focus-visible {
-    border-color: var(--green);
-  }
-}
-
-.toggle {
-  display: inline-flex;
-  padding: 3px;
-  border-radius: 12px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-
-  button {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 30px;
-    border: 0;
-    border-radius: 9px;
-    cursor: pointer;
-    color: var(--muted);
-    background: transparent;
-
-    &[data-active="true"] {
-      color: var(--color-black);
-      background: var(--green);
-    }
-  }
-}
-
-.favToggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 38px;
-  padding: 0 14px;
-  border-radius: 12px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  color: var(--text);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-
-  &[data-active="true"] {
-    color: var(--color-black);
-    background: var(--green);
-    border-color: var(--green);
-  }
-}
-
-.clearAll {
-  font-family: inherit;
-  font-size: 14px;
-  cursor: pointer;
-  color: var(--green);
-  background: transparent;
-  border: 0;
-
-  &:hover {
-    text-decoration: underline;
-  }
-}
-
-// ───────── Strips ─────────
-.strip {
-  margin-top: 28px;
-}
-
-.stripTitle {
-  margin-bottom: 12px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-
-  b {
-    margin-right: 8px;
-    color: var(--green);
-  }
-}
-
-.stripScroll {
-  display: flex;
-  gap: 12px;
-  padding: 4px 2px 12px;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: thin;
-}
-
-.mini {
   flex: 0 0 auto;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  color: var(--c, var(--green));
+  background: color-mix(in srgb, var(--c, var(--green)) 12%, transparent);
+}
+
+.rowName {
+  flex: 1;
+}
+
+.rowCount {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+}
+
+.pills {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 210px;
-  max-width: 270px;
-  padding: 10px 16px 10px 10px;
-  border-radius: 16px;
-  text-decoration: none;
-  scroll-snap-align: start;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pill {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--line);
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
 
   &:hover {
-    transform: translateY(-3px);
+    color: var(--paper);
+    border-color: var(--line-2);
+  }
+
+  &[aria-pressed="true"] {
+    font-weight: 500;
+    color: var(--ink);
+    background: var(--green);
     border-color: var(--green);
   }
 
-  span:last-child {
-    overflow: hidden;
-    font-size: 14px;
-    font-weight: 600;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+  &:disabled {
+    opacity: 0.3;
+    cursor: default;
   }
 }
 
-// Pill-shaped controls in the filter bar (declared after the base control styles so they win)
-.filterBar {
-  .controls {
-    margin-top: 0;
-    gap: 10px;
+// phones/tablets: the sidebar collapses behind one Filters button
+// phones only: "Filters" pill at the right of the "Showing N tools" row. Same shape as the
+// white "Add to Chrome" pill in the betterbugs.io header: 44px, 15px semibold, a round badge
+// on the right (the filter icon, or the number of active filters).
+.filterToggle {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 6px 0 16px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--paper);
+  transition: transform 0.2s;
+
+  &:active {
+    transform: scale(0.97);
   }
 
-  .miniSearch {
-    flex: 1 1 260px;
-    height: 46px;
-    padding: 0 18px;
-    border-radius: 999px;
+  @media (max-width: 767px) {
+    display: inline-flex;
   }
 
-  .select,
-  .favToggle {
-    height: 46px;
-    padding: 0 18px;
-    border-radius: 999px;
+  @media (max-width: 400px) {
+    height: 40px;
+    padding-left: 14px;
+    font-size: 14px;
+  }
+}
+
+.filterBadge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--green);
+  background: var(--ink);
+
+  &[data-active="true"] {
+    color: var(--ink);
+    background: var(--green);
   }
 
-  .toggle {
-    padding: 4px;
-    border-radius: 999px;
+  @media (max-width: 400px) {
+    width: 28px;
+    height: 28px;
+  }
+}
 
-    button {
-      width: 40px;
-      height: 36px;
-      border-radius: 999px;
+.results {
+  min-width: 0;
+}
+
+.resultsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 2px 0 16px;
+  font-size: 14px;
+  color: var(--muted);
+
+  p {
+    margin: 0;
+  }
+
+  b {
+    font-weight: 500;
+    color: var(--paper);
+  }
+
+  .activeText em {
+    font-style: normal;
+    color: var(--green);
+  }
+
+  @media (max-width: 767px) {
+    flex-wrap: nowrap;
+    align-items: center;
+    margin-bottom: 16px;
+
+    // the count badge on the Filters button replaces this text on phones
+    .activeText {
+      display: none;
     }
   }
 }
@@ -1362,274 +714,193 @@
 // ───────── Cards ─────────
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 
-  &[data-view="list"] {
+  @media (max-width: 1180px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 560px) {
     grid-template-columns: 1fr;
-    gap: 8px;
   }
 }
 
-.cardWrap {
-  position: relative;
-  animation: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--i, 0) * 35ms);
-}
+@mixin card-active {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--color-brand-green) 45%, transparent);
+  background: color-mix(in srgb, var(--color-white) 6%, var(--color-black));
 
-.card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  height: 100%;
-  min-height: 210px;
-  padding: 20px 20px 22px;
-  overflow: hidden;
-  border-radius: 24px;
-  text-decoration: none;
-  color: var(--text);
-  background: linear-gradient(180deg, var(--surface-2), transparent 60%), var(--surface);
-  border: 1px solid var(--border);
-  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.2s ease;
-
-  // green spotlight in the top-right corner on hover
   &::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    background: radial-gradient(420px circle at 100% 0%, var(--green-soft), transparent 60%);
-    opacity: 0;
-    transition: opacity 0.35s ease;
-    pointer-events: none;
+    opacity: 1;
   }
 
-  // hatched strip that slides in along the bottom edge on hover
   &::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
+    top: 0;
     bottom: 0;
-    height: 5px;
-    background-image: var(--hatch);
-    background-size: 10px 10px;
-    transform: translateY(100%);
-    transition: transform 0.35s ease;
-    animation: hatch 1.8s linear infinite;
+    opacity: 1;
   }
 
-  &:hover,
-  &:focus-visible {
-    outline: none;
-    transform: translateY(-4px);
-    border-color: color-mix(in srgb, var(--green) 70%, transparent);
+  .go {
+    color: var(--ink);
+    background: var(--green);
+    border-color: var(--green);
+    transform: rotate(45deg);
+  }
+}
 
-    &::before {
-      opacity: 1;
-    }
+.tool {
+  position: relative;
+  animation: rise 0.5s var(--home-out) both;
+  animation-delay: calc(var(--i, 0) * 22ms);
 
+  a {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 196px;
+    padding: 22px 22px 20px 24px;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    text-decoration: none;
+    color: inherit;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    transition: border-color 0.25s, background 0.25s, transform 0.35s var(--home-out);
+
+    // green accent bar on the left edge; grows to full height on hover
     &::after {
-      transform: translateY(0);
-    }
-  }
-
-  &[data-view="list"] {
-    flex-direction: row;
-    align-items: center;
-    min-height: 0;
-    padding: 12px 18px;
-    gap: 16px;
-    border-radius: 18px;
-
-    &::after {
-      display: none;
+      content: "";
+      position: absolute;
+      top: 14px;
+      bottom: 14px;
+      left: 0;
+      width: 2px;
+      border-radius: 0 2px 2px 0;
+      background: var(--green);
+      opacity: 0.75;
+      transition: top 0.3s var(--home-out), bottom 0.3s var(--home-out), opacity 0.3s;
     }
 
-    &:hover {
-      transform: translateX(4px);
-    }
-  }
-
-  // "feature" card (every 7th in grid view): green aurora with the hatched mark behind it
-  &[data-wide="true"] {
-    color: var(--color-white);
-    border-color: color-mix(in srgb, var(--color-brand-green) 45%, transparent);
-    background:
-      radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--color-brand-green) 42%, transparent), transparent 55%),
-      radial-gradient(90% 90% at 0% 100%, color-mix(in srgb, var(--color-brand-green) 26%, transparent), transparent 60%),
-      color-mix(in srgb, var(--color-white) 2%, var(--color-black));
-
-    .cardDesc,
-    .num {
-      color: color-mix(in srgb, var(--color-white) 72%, transparent);
-    }
-
-    .tag {
-      color: color-mix(in srgb, var(--color-white) 85%, transparent);
-      border-color: color-mix(in srgb, var(--color-white) 40%, transparent);
-    }
-
-    // the glow layer becomes the hatched bug watermark
+    // soft green glow that follows the pointer along the top edge
     &::before {
-      inset: auto;
-      right: -4%;
-      bottom: -16%;
-      width: 42%;
-      aspect-ratio: 37 / 38;
-      opacity: 0.4;
-      background: var(--hatch);
-      background-size: 10px 10px;
-      mask: var(--mark) center / contain no-repeat;
-      -webkit-mask: var(--mark) center / contain no-repeat;
-      animation: hatch 1.8s linear infinite;
-      transition: none;
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.3s;
+      background: radial-gradient(
+        380px 160px at var(--mx, 50%) -30px,
+        color-mix(in srgb, var(--color-brand-green) 12%, transparent),
+        transparent 70%
+      );
     }
 
-    &:hover::before {
-      opacity: 0.4;
+    // Hover effects only where a pointer can really hover (mouse/trackpad). On touch screens
+    // :hover sticks after a tap, so the cards stay plain there. Keyboard focus always shows it.
+    &:focus-visible {
+      @include card-active;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        @include card-active;
+      }
     }
   }
-}
-
-.cardWrap[data-wide="true"] {
-  .star,
-  .star:hover,
-  .star[data-active="true"] {
-    color: var(--color-white);
+  h3 {
+    position: relative;
+    margin: 0 34px 10px 0;
+    font-size: clamp(18px, 1.6vw, 22px);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
   }
 
-  .cardTitle {
-    font-size: 26px;
-  }
-
-  @media (min-width: 700px) {
-    grid-column: span 2;
-  }
-}
-
-.tile {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--green);
-  background: var(--green-soft);
-  border: 1px solid color-mix(in srgb, var(--color-brand-green) 30%, transparent);
-  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
-
-  .card:hover & {
-    transform: rotate(-6deg) scale(1.08);
+  p {
+    position: relative;
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
   }
 }
 
-.cardHead {
+.meta {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-right: 40px; // room for the favorite star
-}
-
-.num {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--faint);
-  font-variant-numeric: tabular-nums;
-
-  b {
-    color: var(--green);
-  }
-}
-
-.cardBody {
-  flex: 1;
-  min-width: 0;
-}
-
-.cardTitle {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
-}
-
-.cardDesc {
-  display: -webkit-box;
-  margin: 8px 0 0;
-  overflow: hidden;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--muted);
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-.cardFoot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 20px;
 }
 
 .tag {
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  border: 1px dashed var(--border-strong);
-}
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--faint);
 
-.arrow {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  color: var(--green);
-  background: var(--green-soft);
-  transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+  i {
+    width: 6px;
+    height: 6px;
+    border-radius: 1px;
+    background: var(--c, var(--green));
+  }
 
-  .card:hover & {
-    color: var(--color-black);
-    background: var(--green);
-    transform: translate(3px, -3px);
+  b {
+    font-weight: 500;
+    color: color-mix(in srgb, var(--color-white) 75%, transparent);
   }
 }
 
-.star {
-  position: absolute;
-  top: 16px;
-  right: 14px;
-  z-index: 2;
+.go {
   display: grid;
+  flex: 0 0 auto;
   place-items: center;
   width: 32px;
   height: 32px;
   border-radius: 50%;
+  border: 1px solid var(--line-2);
+  transition: all 0.3s var(--home-out);
+}
+
+.star {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
   border: 0;
-  cursor: pointer;
+  border-radius: 50%;
   color: var(--faint);
-  background: transparent;
-  transition: transform 0.2s ease, color 0.2s ease, background 0.2s ease;
+  background: none;
+  transition: color 0.2s, background 0.2s;
 
   &:hover {
-    color: var(--green);
-    background: var(--surface-2);
-    transform: scale(1.15);
+    color: var(--paper);
+    background: color-mix(in srgb, var(--color-white) 8%, transparent);
   }
 
-  &[data-active="true"] {
+  &[aria-pressed="true"] {
     color: var(--green);
-    animation: pop 0.4s ease;
+
+    svg {
+      animation: pop 0.35s var(--home-out);
+    }
   }
 }
 
@@ -1637,1037 +908,79 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 72px 16px;
+  padding: 80px 16px;
   text-align: center;
-  color: var(--muted);
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--line-2);
 
-  button {
-    margin-top: 10px;
-  }
-}
-
-// ───────── Closing CTA ─────────
-.cta {
-  position: relative;
-  isolation: isolate;
-  margin: 56px auto 96px;
-  padding: 64px 32px;
-  overflow: hidden;
-  text-align: center;
-  border-radius: 28px;
-  background: var(--surface);
-  border: 1px dashed var(--border-strong);
-
-  h2 {
-    margin: 14px auto 0;
-    max-width: 640px;
-    font-size: clamp(30px, 5vw, 52px);
-    font-weight: 700;
+  h3 {
+    margin: 12px 0 8px;
+    font-size: 28px;
+    font-weight: 500;
     letter-spacing: -0.03em;
-    line-height: 1.05;
-
-    em {
-      font-style: normal;
-      color: var(--green);
-    }
   }
 
   p {
-    max-width: 480px;
-    margin: 16px auto 0;
-    font-size: 16px;
-    line-height: 1.6;
+    margin: 0 0 20px;
     color: var(--muted);
   }
 }
 
-.ctaMark {
-  position: absolute;
-  right: -60px;
-  bottom: -70px;
-  z-index: -1;
-  width: 320px;
-  height: 320px;
-  opacity: 0.22;
-  background-image: var(--hatch);
-  background-size: 10px 10px;
-  animation: hatch 1.8s linear infinite;
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  -webkit-mask-size: contain;
-  mask-repeat: no-repeat;
-  mask-position: center;
-  mask-size: contain;
-}
-
-// ───────── Rotating stamp ─────────
-.stamp {
-  position: absolute;
-  top: -4%;
-  right: 2%;
-  z-index: 2;
-  width: 116px;
-  height: 116px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: var(--color-black);
-  background: var(--green);
-
-  svg {
-    position: absolute;
-    inset: 0;
-    animation: orbit 14s linear infinite;
-  }
-
-  text {
-    font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    fill: var(--color-black);
-  }
-
-  b {
-    position: relative;
-    font-size: 26px;
-    font-weight: 700;
-    letter-spacing: -0.04em;
-  }
-}
-
-// ───────── Ticker (marquee) ─────────
-.ticker {
-  display: grid;
-  gap: 12px;
-  margin-top: 56px;
-  padding: 18px 0;
-  overflow: hidden;
-  border-block: 1px solid var(--border);
-}
-
-.tickerTrack {
-  display: flex;
-  gap: 12px;
-  width: max-content;
-  animation: marquee 70s linear infinite;
-
-  &[data-reverse="true"] {
-    animation-direction: reverse;
-    animation-duration: 85s;
-  }
-
-  .ticker:hover & {
-    animation-play-state: paused;
-  }
-}
-
-.tickerItem {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 18px;
+.btnGhost {
+  height: 44px;
+  padding: 0 20px;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
-  text-decoration: none;
-  color: var(--text);
-  border: 1px solid var(--border-strong);
+  background: none;
+  border: 1px solid var(--line-2);
+  transition: color 0.2s, background 0.2s, border-color 0.2s;
 
-  i {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--green);
-  }
-
-  &:hover {
-    color: var(--color-black);
+  &:hover,
+  &:focus-visible {
+    color: var(--ink);
     background: var(--green);
     border-color: var(--green);
-    box-shadow: 4px 4px 0 var(--text);
-    transform: translate(-2px, -2px);
   }
 }
 
-// ───────── Keyframes ─────────
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-@keyframes hatch {
-  to {
-    background-position: 10px 0;
-  }
-}
-@keyframes orbit {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes sway {
-  0%,
-  100% {
-    transform: rotate(0);
-  }
-  30% {
-    transform: rotate(-1.6deg);
-  }
-  60% {
-    transform: rotate(1deg);
-  }
-}
-@keyframes bob {
-  50% {
-    transform: translateY(-8px);
-  }
-}
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(22px) scale(0.97);
+    transform: translateY(18px);
   }
 }
+
+@keyframes ul-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes ul-shine {
+  0%,
+  62% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0% 0;
+  }
+}
+
 @keyframes pop {
   50% {
-    transform: scale(1.4) rotate(12deg);
+    transform: scale(1.35) rotate(12deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .orbit,
-  .mark,
-  .floatChip,
-  .stamp svg,
-  .tickerTrack,
-  .cardWrap,
-  .card::after,
-  .ctaMark {
+  .heroEyebrow,
+  .h1,
+  .sub,
+  .search,
+  .tool,
+  .side,
+  .h1 mark::after {
     animation: none !important;
-  }
-}
-
-// ───────── Browse layout: sticky filter "table" on the left, tools on the right ─────────
-.layout {
-  display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  gap: 32px;
-  align-items: start;
-  margin-top: 40px;
-
-  @media (max-width: 960px) {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-}
-
-.sidebar {
-  position: sticky;
-  top: 92px; // clears the floating site header
-  display: flex;
-  flex-direction: column;
-  max-height: calc(100vh - 112px);
-  overflow-y: auto;
-  scrollbar-width: thin;
-  padding-bottom: 8px;
-  border-radius: 24px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-
-  .miniSearch {
-    flex: none;
-    height: 44px;
-    margin: 0 14px 6px;
-    padding: 0 16px;
-    border-radius: 999px;
-  }
-
-  @media (max-width: 960px) {
-    position: static;
-    max-height: none;
-  }
-}
-
-.sideHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 18px 12px;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-
-  b {
-    font-weight: 700;
-    color: var(--text);
-  }
-
-  .clearAll {
-    font-size: 12px;
-    letter-spacing: 0.04em;
-    text-transform: none;
-  }
-}
-
-.sideGroup {
-  margin-top: 8px;
-  padding: 10px 8px 4px;
-  border-top: 1px solid var(--border);
-}
-
-.sideLabel {
-  padding: 4px 10px 8px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--faint);
-}
-
-.sideRow {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 9px 10px;
-  overflow: hidden;
-  border: 0;
-  border-radius: 12px;
-  font-family: inherit;
-  font-size: 14px;
-  text-align: left;
-  cursor: pointer;
-  color: var(--muted);
-  background: transparent;
-  transition: background 0.2s ease, color 0.2s ease;
-
-  small {
-    margin-left: auto;
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-    color: var(--faint);
-  }
-
-  &:hover {
-    color: var(--text);
-    background: var(--surface-2);
-  }
-
-  &[data-active="true"] {
-    font-weight: 600;
-    color: var(--text);
-    background: var(--green-soft);
-
-    small {
-      color: var(--green);
-    }
-
-    .sideIcon {
-      color: var(--color-black);
-      background: var(--green);
-    }
-
-    .sideDot {
-      background: var(--green);
-      border-color: var(--green);
-      box-shadow: 0 0 0 3px var(--green-soft);
-    }
-  }
-}
-
-.sideName {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.sideIcon {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  color: var(--green);
-  background: var(--green-soft);
-  transition: background 0.2s ease, color 0.2s ease;
-}
-
-.sideDot {
-  flex-shrink: 0;
-  width: 10px;
-  height: 10px;
-  margin: 0 9px 0 5px;
-  border-radius: 50%;
-  border: 1.5px solid var(--border-strong);
-  transition: background 0.2s ease, box-shadow 0.2s ease;
-}
-
-// share of all tools, drawn along the bottom of the category row
-.sideBar {
-  position: absolute;
-  left: 10px;
-  bottom: 3px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--green);
-  opacity: 0.55;
-}
-
-.sideView {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin: 8px 10px 6px;
-
-  button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    height: 38px;
-    border-radius: 999px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    color: var(--muted);
-    background: transparent;
-    border: 1px solid var(--border);
-
-    &[data-active="true"] {
-      color: var(--color-black);
-      background: var(--green);
-      border-color: var(--green);
-    }
-  }
-}
-
-.results {
-  min-width: 0;
-
-  .count {
-    margin-top: 0;
-  }
-
-  .grid {
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  }
-
-  .grid[data-view="list"] {
-    grid-template-columns: 1fr;
-  }
-}
-
-// ═════════ Browse v3: flat, hairline, matches the site's grid ═════════
-.browse {
-  padding: 72px 0 56px;
-}
-
-.browseHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 32px;
-  padding-bottom: 28px;
-  border-bottom: 1px solid var(--border);
-}
-
-.browseTitle {
-  margin: 12px 0 0;
-  font-size: clamp(32px, 4.4vw, 56px);
-  font-weight: 300;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  text-transform: uppercase;
-}
-
-.browseSub {
-  max-width: 340px;
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--muted);
-}
-
-// slim column instead of a boxed panel
-.layout {
-  gap: 0;
-  margin-top: 0;
-  grid-template-columns: 264px minmax(0, 1fr);
-
-  @media (max-width: 960px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.sidebar {
-  top: 88px;
-  max-height: calc(100vh - 104px);
-  padding: 24px 24px 24px 0;
-  border: 0;
-  border-right: 1px solid var(--border);
-  border-radius: 0;
-  background: transparent;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-
-  .miniSearch {
-    margin: 0 0 4px;
-    height: 42px;
-    border-radius: 12px;
-  }
-
-  @media (max-width: 960px) {
-    padding: 20px 0;
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
-  }
-}
-
-.sideHead {
-  padding: 0 0 14px;
-}
-
-.sidebar .sideGroup {
-  margin-top: 16px;
-  padding: 16px 0 0;
-}
-
-.sidebar .sideLabel {
-  padding: 0 0 8px;
-}
-
-.sidebar .sideRow {
-  padding: 8px 10px;
-  border-radius: 10px;
-}
-
-.sidebar .sideView {
-  margin: 8px 0 0;
-}
-
-.pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.pill {
-  padding: 6px 12px;
-  border-radius: 999px;
-  font-family: inherit;
-  font-size: 12.5px;
-  cursor: pointer;
-  color: var(--muted);
-  background: transparent;
-  border: 1px solid var(--border);
-  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
-
-  small {
-    margin-left: 6px;
-    color: var(--faint);
-  }
-
-  &:hover {
-    color: var(--text);
-    border-color: var(--green);
-  }
-
-  &[data-active="true"] {
-    color: var(--color-black);
-    background: var(--green);
-    border-color: var(--green);
-
-    small {
-      color: color-mix(in srgb, var(--color-black) 65%, transparent);
-    }
-  }
-}
-
-.seg {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  padding: 3px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-
-  button {
-    height: 32px;
-    border: 0;
-    border-radius: 999px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    color: var(--muted);
-    background: transparent;
-
-    &[data-active="true"] {
-      color: var(--color-black);
-      background: var(--green);
-    }
-  }
-}
-
-.results {
-  padding: 20px 0 0 32px;
-
-  @media (max-width: 960px) {
-    padding: 20px 0 0;
-  }
-
-  .count {
-    margin: 0 0 16px;
-  }
-
-  // hairline cells that share borders, like the site's column grid
-  .grid {
-    gap: 0;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    border-top: 1px solid var(--border);
-    border-left: 1px solid var(--border);
-  }
-
-  .grid[data-view="list"] {
-    grid-template-columns: 1fr;
-  }
-
-  .cardWrap {
-    border-right: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-  }
-
-  .card {
-    min-height: 210px;
-    padding: 22px;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    transition: background 0.25s ease, color 0.25s ease;
-
-    &::before {
-      display: none;
-    }
-
-    &::after {
-      display: none;
-    }
-
-    &:hover,
-    &:focus-visible {
-      transform: none;
-      color: var(--color-black);
-      background: var(--green);
-
-      .cardDesc,
-      .num,
-      .num b {
-        color: color-mix(in srgb, var(--color-black) 75%, transparent);
-      }
-
-      .tile {
-        color: var(--green);
-        background: var(--color-black);
-        border-color: var(--color-black);
-        transform: none;
-      }
-
-      .tag {
-        color: var(--color-black);
-        border-color: color-mix(in srgb, var(--color-black) 50%, transparent);
-      }
-
-      .arrow {
-        color: var(--green);
-        background: var(--color-black);
-        transform: rotate(45deg);
-      }
-    }
-  }
-
-  .card[data-view="list"] {
-    min-height: 0;
-    padding: 14px 20px;
-    border-radius: 0;
-
-    &:hover {
-      transform: none;
-    }
-  }
-
-  .cardWrap:hover .star {
-    color: var(--color-black);
-  }
-}
-
-// ═════════ Closing CTA on the painted sky ═════════
-.ctaSection {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: clamp(72px, 12vh, 140px) 0;
-  background: linear-gradient(180deg, #5d8f9a, #d9a079);
-}
-
-.ctaVeil {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background: linear-gradient(180deg, var(--color-black) 0%, color-mix(in srgb, var(--color-black) 35%, transparent) 28%, color-mix(in srgb, var(--color-black) 20%, transparent) 70%, color-mix(in srgb, var(--color-black) 50%, transparent) 100%);
-  pointer-events: none;
-}
-
-.ctaInner {
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 0 clamp(16px, 5vw, 72px);
-}
-
-.ctaTag {
-  display: inline-flex;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--color-white) 85%, transparent);
-
-  b {
-    color: var(--color-white);
-  }
-}
-
-.ctaTitle {
-  margin: 18px 0 0;
-  font-size: clamp(36px, 6vw, 84px);
-  font-weight: 300;
-  line-height: 0.96;
-  letter-spacing: -0.045em;
-  text-transform: uppercase;
-  color: var(--color-white);
-  text-shadow: 0 2px 40px color-mix(in srgb, var(--color-black) 20%, transparent);
-
-  span {
-    display: block;
-  }
-
-  mark {
-    padding: 0 0.12em;
-    font-weight: 600;
-    color: var(--color-black);
-    background: linear-gradient(90deg, var(--green), color-mix(in srgb, var(--color-brand-green) 60%, var(--color-white)));
-  }
-}
-
-.ctaCopy {
-  max-width: 520px;
-  margin: 22px 0 0;
-  font-size: clamp(15px, 1.35vw, 18px);
-  line-height: 1.55;
-  color: color-mix(in srgb, var(--color-white) 92%, transparent);
-}
-
-.ctaInner .heroActions {
-  justify-content: flex-start;
-  margin-top: 32px;
-}
-
-// ═════════ Sidebar v4: pinned search + "dial" category tiles ═════════
-.sidebar {
-  padding: 0 24px 24px 0;
-}
-
-// pinned block: sticks to the top of the sidebar's own scroll area
-.sidePin {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  padding: 24px 0 12px;
-  background: var(--canvas);
-
-  // soft fade so tiles don't cut off hard underneath
-  &::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 100%;
-    height: 14px;
-    background: linear-gradient(var(--canvas), transparent);
-    pointer-events: none;
-  }
-
-  .sideHead {
-    padding-bottom: 12px;
-  }
-
-  .miniSearch {
-    margin: 0;
-    height: 46px;
-    border-radius: 14px;
-    border-color: var(--border-strong);
-    background: var(--surface-2);
-  }
-
-  .kbd {
-    padding: 2px 8px;
-    font-size: 11px;
-  }
-}
-
-.sideHead b {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-
-  em {
-    display: inline-grid;
-    place-items: center;
-    min-width: 20px;
-    height: 20px;
-    padding: 0 6px;
-    border-radius: 999px;
-    font-style: normal;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0;
-    color: var(--color-black);
-    background: var(--green);
-  }
-}
-
-// "28 / 182 match" with a hatched meter
-.meter {
-  display: grid;
-  gap: 8px;
-  margin-top: 12px;
-  font-size: 12px;
-  color: var(--faint);
-
-  b {
-    font-size: 15px;
-    color: var(--text);
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-.meterBar {
-  display: block;
-  height: 4px;
-  overflow: hidden;
-  border-radius: 4px;
-  background: var(--border);
-
-  i {
-    display: block;
-    height: 100%;
-    border-radius: 4px;
-    background-image: var(--hatch);
-    background-size: 8px 8px;
-    animation: hatch 1.8s linear infinite;
-    transition: width 0.4s ease;
-  }
-}
-
-.sideBody {
-  padding-top: 4px;
-}
-
-.activeChips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-
-  button {
-    padding: 5px 10px;
-    border-radius: 999px;
-    font-family: inherit;
-    font-size: 12px;
-    cursor: pointer;
-    color: var(--green);
-    background: var(--green-soft);
-    border: 1px solid color-mix(in srgb, var(--green) 40%, transparent);
-
-    &:hover {
-      color: var(--color-black);
-      background: var(--green);
-    }
-  }
-}
-
-.dials {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.dial {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  overflow: hidden;
-  border-radius: 16px;
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-  color: var(--text);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  transition: transform 0.25s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    border-color: var(--green);
-  }
-
-  &[data-active="true"] {
-    color: var(--color-black);
-    background: var(--green);
-    border-color: var(--green);
-
-    .dialIcon {
-      color: var(--green);
-      background: var(--color-black);
-    }
-
-    .dialNum {
-      color: var(--color-black);
-      -webkit-text-stroke: 0;
-    }
-
-    .dialFill {
-      background: color-mix(in srgb, var(--color-black) 18%, transparent);
-
-      i {
-        background-image: linear-gradient(45deg, var(--color-black) 0 15%, transparent 15% 50%, var(--color-black) 50% 65%, transparent 65% 100%);
-      }
-    }
-  }
-}
-
-.dialAll {
-  grid-column: 1 / -1;
-  padding: 10px 12px;
-
-  .dialTop {
-    gap: 10px;
-  }
-
-  .dialName {
-    flex: 1;
-  }
-}
-
-.dialTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.dialIcon {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  color: var(--green);
-  background: var(--green-soft);
-  transition: background 0.2s ease, color 0.2s ease;
-}
-
-// outlined count that fills in when the tile is active
-.dialNum {
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-  color: transparent;
-  -webkit-text-stroke: 1px var(--green);
-}
-
-.dialName {
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
-.dialFill {
-  display: block;
-  height: 5px;
-  overflow: hidden;
-  border-radius: 5px;
-  background: var(--border);
-
-  i {
-    display: block;
-    height: 100%;
-    border-radius: 5px;
-    background-image: var(--hatch);
-    background-size: 10px 10px;
-    animation: hatch 1.8s linear infinite;
-  }
-}
-
-// Phones/tablets: the sidebar dissolves into the page so the pinned search can stay
-// stuck for the whole list, not just while the filters are on screen.
-@media (max-width: 960px) {
-  .sidebar {
-    display: contents;
-  }
-
-  .layout {
-    gap: 0;
-  }
-
-  .sidePin {
-    top: 64px;
-    padding: 12px 0 10px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .sideBody {
-    padding: 8px 0 20px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .dials {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-// breathing room: count line above the grid, and inside each card
-.results {
-  padding-top: 28px;
-
-  .count {
-    margin: 0 0 28px;
-  }
-
-  .card {
-    padding: 28px 26px;
-    gap: 22px;
-  }
-
-  .card[data-view="list"] {
-    padding: 18px 24px;
-  }
-
-  .star {
-    top: 22px;
-    right: 20px;
   }
 }

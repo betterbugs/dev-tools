@@ -11,12 +11,14 @@ import HeaderComponent from './components/layout/Header/headerComponent';
 import FooterComponent from './components/layout/footer/footerComponent';
 import CanonicalLink from './components/theme/canonicalLink/canonicalLink';
 import { useMediaQuery } from 'react-responsive';
-import dynamic from 'next/dynamic';
+// import dynamic from 'next/dynamic'; // only used by the disabled AnimatedCursor
 import { dmSans } from './libs/dmSans';
 
-const AnimatedCursor = dynamic(() => import('react-animated-cursor'), {
-  ssr: false,
-});
+// Custom green cursor (dot + halo). Disabled: uncomment this, the `useMediaQuery` check below
+// and the <AnimatedCursor /> block in InnerContent to bring it back.
+// const AnimatedCursor = dynamic(() => import('react-animated-cursor'), {
+//   ssr: false,
+// });
 
 const InnerContent = ({ children }: { children: React.ReactNode }) => {
   const { isClient }: LayoutContextModel = useContext(LayoutContext);
@@ -24,6 +26,7 @@ const InnerContent = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <div className={`relative ${dmSans.variable}`}>
+      {/* Custom cursor (disabled)
       {isClient && isDesktopOrLaptop && (
         <AnimatedCursor
           innerSize={8}
@@ -49,6 +52,7 @@ const InnerContent = ({ children }: { children: React.ReactNode }) => {
           ]}
         />
       )}
+      */}
       <Suspense>
         <HeaderComponent />
       </Suspense>
