@@ -1,0 +1,69 @@
+// Styles for the random character page (prefix: gb).
+// Colors come from the brand tokens in app/styles/global.scss.
+
+.gbStage {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  padding: 24px;
+}
+
+.gbTile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(220px, 60%);
+  aspect-ratio: 1;
+  overflow: hidden;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: clamp(72px, 14vw, 120px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text, var(--color-white));
+  background: var(--surface, color-mix(in srgb, var(--color-white) 4%, var(--color-black)));
+  border: 1px solid var(--border, color-mix(in srgb, var(--color-white) 12%, transparent));
+  border-radius: 24px;
+  box-shadow: 0 0 0 6px var(--green-soft, color-mix(in srgb, var(--color-brand-green) 12%, transparent));
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    border-color: var(--green, var(--color-brand-green));
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.gbEmpty {
+  font-size: 15px;
+  color: var(--faint, color-mix(in srgb, var(--color-white) 42%, transparent));
+}
+
+.gbCodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  padding: 0 24px 20px;
+  font-size: 13px;
+  color: var(--muted, color-mix(in srgb, var(--color-white) 64%, transparent));
+
+  span {
+    padding: 4px 10px;
+    border: 1px solid var(--border, color-mix(in srgb, var(--color-white) 12%, transparent));
+    border-radius: 999px;
+  }
+
+  b {
+    font-weight: 700;
+    color: var(--text, var(--color-white));
+  }
+}

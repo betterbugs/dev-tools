@@ -1,0 +1,429 @@
+// Styles for the JSON to Text, HTML Validator, JSON Validator and Code Compare tools.
+// Reuses the shared tool shell (tcTool / tcPane / tcHead) from developmentToolsStyles.module.scss.
+// Colors: only the brand tokens, plus opacity tints. The theme aliases (--green, --text, ...)
+// are set by the page and fall back to the tokens.
+
+// code-style textarea inside a tcPane (the shared textarea rule is prose-sized)
+textarea.gaCode.gaCode.gaCode {
+  min-height: 320px;
+  padding: 6px 24px 20px;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.65;
+  white-space: pre;
+  overflow: auto;
+}
+
+// row of controls under an editor
+.gaBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border-top: 1px solid var(--border, color-mix(in srgb, var(--color-white) 12%, transparent));
+}
+
+.gaGrow {
+  margin-left: auto;
+}
+
+.gaBtn {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong, color-mix(in srgb, var(--color-white) 28%, transparent));
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text, var(--color-white));
+  background: transparent;
+  transition: background 0.2s ease, opacity 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--border, color-mix(in srgb, var(--color-white) 12%, transparent));
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+}
+
+.gaBtnPrimary {
+  border-color: transparent;
+  color: var(--color-black);
+  background: var(--green, var(--color-brand-green));
+
+  &:hover:not(:disabled) {
+    background: var(--green, var(--color-brand-green));
+    filter: brightness(1.08);
+  }
+}
+
+.gaField {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong, color-mix(in srgb, var(--color-white) 28%, transparent));
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text, var(--color-white));
+  background: transparent;
+
+  option {
+    color: var(--color-black);
+    background: var(--color-white);
+  }
+}
+
+.gaFieldLabel {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint, color-mix(in srgb, var(--color-white) 42%, transparent));
+}
+
+// result side body
+.gaBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 320px;
+  padding: 6px 24px 20px;
+  overflow-y: auto;
+}
+
+.gaEmpty {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--faint, color-mix(in srgb, var(--color-white) 42%, transparent));
+}
+
+// valid / invalid verdict
+.gaVerdict {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text, var(--color-white));
+  border: 1px solid color-mix(in srgb, var(--color-error) 45%, transparent);
+  background: color-mix(in srgb, var(--color-error) 12%, transparent);
+
+  &::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--color-error);
+  }
+
+  &[data-ok="true"] {
+    border-color: color-mix(in srgb, var(--green, var(--color-brand-green)) 45%, transparent);
+    background: var(--green-soft, color-mix(in srgb, var(--color-brand-green) 12%, transparent));
+
+    &::before {
+      background: var(--green, var(--color-brand-green));
+    }
+  }
+}
+
+.gaSection {
+  display: grid;
+  gap: 8px;
+}
+
+.gaSectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gaTitle {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted, color-mix(in srgb, var(--color-white) 66%, transparent));
+}
+
+.gaChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gaChip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text, var(--color-white));
+  border: 1px solid var(--border-strong, color-mix(in srgb, var(--color-white) 28%, transparent));
+
+  &[data-kind="error"] {
+    border-color: color-mix(in srgb, var(--color-error) 55%, transparent);
+    background: color-mix(in srgb, var(--color-error) 14%, transparent);
+  }
+
+  &[data-kind="warning"] {
+    background: var(--border, color-mix(in srgb, var(--color-white) 12%, transparent));
+  }
+}
+
+.gaList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gaIssue {
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: break-word;
+  color: var(--text, var(--color-white));
+  border: 1px solid var(--border-strong, color-mix(in srgb, var(--color-white) 28%, transparent));
+  background: var(--border, color-mix(in srgb, var(--color-white) 12%, transparent));
+
+  &[data-kind="error"] {
+    border-color: color-mix(in srgb, var(--color-error) 55%, transparent);
+    background: color-mix(in srgb, var(--color-error) 12%, transparent);
+  }
+
+  b {
+    margin-right: 8px;
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  small {
+    margin-left: 8px;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    color: var(--faint, color-mix(in srgb, var(--color-white) 42%, transparent));
+  }
+}
+
+.gaMono {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 13px;
+}
+
+.gaPre {
+  max-height: 260px;
+  margin: 0;
+  padding: 14px;
+  overflow: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border, color-mix(in srgb, var(--color-white) 12%, transparent));
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text, var(--color-white));
+  background: color-mix(in srgb, var(--text, var(--color-white)) 4%, transparent);
+}
+
+.gaStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.gaStat {
+  padding: 10px;
+  text-align: center;
+  border-radius: 12px;
+  border: 1px solid var(--border, color-mix(in srgb, var(--color-white) 12%, transparent));
+
+  b {
+    display: block;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--green, var(--color-brand-green));
+  }
+
+  span {
+    font-size: 12px;
+    color: var(--faint, color-mix(in srgb, var(--color-white) 42%, transparent));
+  }
+}
+
+// full-width area under the two panes (schema validation, diff output)
+.gaWide {
+  border-top: 1px solid var(--border, color-mix(in srgb, var(--color-white) 12%, transparent));
+}
+
+.gaDetails {
+  padding: 0 24px;
+
+  summary {
+    padding: 18px 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    color: var(--text, var(--color-white));
+  }
+
+  &[open] summary {
+    padding-bottom: 10px;
+  }
+}
+
+.gaSplit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  padding-bottom: 24px;
+
+  @media (max-width: 860px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gaCol {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.gaSchemaIn {
+  width: 100%;
+  min-height: 140px;
+  padding: 12px 14px;
+  resize: vertical;
+  border-radius: 12px;
+  outline: none;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text, var(--color-white));
+  border: 1px solid var(--border-strong, color-mix(in srgb, var(--color-white) 28%, transparent));
+  background: transparent;
+
+  &:focus {
+    border-color: var(--green, var(--color-brand-green));
+  }
+}
+
+// ───────── Code compare ─────────
+.gaDiffHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px 10px;
+}
+
+.gaDiff {
+  max-height: 420px;
+  margin: 0 24px 24px;
+  overflow: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border, color-mix(in srgb, var(--color-white) 12%, transparent));
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text, var(--color-white));
+}
+
+.gaDiffSide {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-height: 420px;
+  margin: 0 24px 24px;
+  border-radius: 12px;
+  border: 1px solid var(--border, color-mix(in srgb, var(--color-white) 12%, transparent));
+  overflow: hidden;
+
+  @media (max-width: 860px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gaDiffCol {
+  min-width: 0;
+  max-height: 420px;
+  overflow: auto;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text, var(--color-white));
+
+  & + & {
+    border-left: 1px solid var(--border, color-mix(in srgb, var(--color-white) 12%, transparent));
+
+    @media (max-width: 860px) {
+      border-left: 0;
+      border-top: 1px solid var(--border, color-mix(in srgb, var(--color-white) 12%, transparent));
+    }
+  }
+}
+
+.gaLine {
+  padding: 0 14px;
+  white-space: pre-wrap;
+  word-break: break-word;
+
+  &[data-op="insert"] {
+    background: color-mix(in srgb, var(--green, var(--color-brand-green)) 18%, transparent);
+  }
+
+  &[data-op="delete"] {
+    background: color-mix(in srgb, var(--color-error) 16%, transparent);
+  }
+
+  &[data-op="equal"] {
+    color: var(--muted, color-mix(in srgb, var(--color-white) 66%, transparent));
+  }
+}
+
+.gaSign {
+  display: inline-block;
+  width: 2ch;
+  color: var(--faint, color-mix(in srgb, var(--color-white) 42%, transparent));
+}
+
+.gaNote {
+  margin: 0 24px 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  color: var(--text, var(--color-white));
+  border: 1px solid var(--border-strong, color-mix(in srgb, var(--color-white) 28%, transparent));
+
+  &[data-kind="error"] {
+    border-color: color-mix(in srgb, var(--color-error) 55%, transparent);
+    background: color-mix(in srgb, var(--color-error) 12%, transparent);
+  }
+
+  b {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.gaAdded {
+  color: var(--green, var(--color-brand-green));
+}
+
+.gaRemoved {
+  color: var(--color-error);
+}

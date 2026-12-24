@@ -18,7 +18,7 @@ const ROW =
 const ROW_LABEL =
   'whitespace-nowrap text-[clamp(22px,min(3.6vw,5.6vh),56px)] font-semibold uppercase leading-none tracking-[-0.045em] text-[color-mix(in_srgb,var(--color-white)_28%,transparent)] [font-family:var(--font-heading),sans-serif] [transition:color_0.35s] group-data-[on=true]/row:text-[var(--paper)] max-[900px]:!text-[var(--paper)]';
 const ROW_CHIP =
-  'rounded-full border border-solid border-[color-mix(in_srgb,var(--color-white)_28%,transparent)] px-[10px] py-[3px] text-[12px] leading-none text-[rgba(236,255,245,0.7)] [font-family:var(--font-body),sans-serif] [transition:background_0.3s,color_0.3s,border-color_0.3s] group-data-[on=true]/row:border-[var(--green)] group-data-[on=true]/row:bg-[var(--green)] group-data-[on=true]/row:text-[var(--ink)]';
+  'rounded-full border border-solid border-[color-mix(in_srgb,var(--color-white)_28%,transparent)] px-[10px] py-[3px] text-[12px] leading-none text-[color-mix(in_srgb,var(--color-white)_70%,transparent)] [font-family:var(--font-body),sans-serif] [transition:background_0.3s,color_0.3s,border-color_0.3s] group-data-[on=true]/row:border-[var(--green)] group-data-[on=true]/row:bg-[var(--green)] group-data-[on=true]/row:text-[var(--ink)]';
 const ROW_GO =
   'ml-auto grid h-[clamp(34px,5vh,48px)] w-[clamp(34px,5vh,48px)] shrink-0 place-items-center rounded-full bg-white text-[var(--ink)] opacity-0 [transform:scale(0.6)_rotate(-45deg)] [transition:opacity_0.3s,transform_0.45s_cubic-bezier(0.16,1,0.3,1)] group-data-[on=true]/row:opacity-100 group-data-[on=true]/row:[transform:none] max-[900px]:hidden';
 const GLASS =
@@ -250,7 +250,7 @@ const HeaderComponent = () => {
                               key={item.label}
                               href={item.href}
                               tabIndex={menuOpen && on ? 0 : -1}
-                              className="py-2 text-[15px] text-[rgba(236,255,245,0.8)] no-underline [font-family:var(--font-body),sans-serif]"
+                              className="py-2 text-[15px] text-[color-mix(in_srgb,var(--color-white)_80%,transparent)] no-underline [font-family:var(--font-body),sans-serif]"
                               onClick={() => setMenuOpen(false)}
                             >
                               {item.label}
@@ -359,7 +359,7 @@ const HeaderComponent = () => {
           </div>
 
           <div className="relative flex shrink-0 items-center justify-between gap-4 border-t border-solid border-[color-mix(in_srgb,var(--color-white)_12%,transparent)] px-[max(var(--header-x),var(--gutter))] py-[clamp(10px,2vh,18px)] max-[700px]:flex-col max-[700px]:items-stretch">
-            <span className="text-[11px] uppercase tracking-[0.08em] text-[rgba(236,255,245,0.45)] [font-family:var(--font-body),sans-serif] max-[700px]:hidden">
+            <span className="text-[11px] uppercase tracking-[0.08em] text-[color-mix(in_srgb,var(--color-white)_45%,transparent)] [font-family:var(--font-body),sans-serif] max-[700px]:hidden">
               Bug reports, without the back-and-forth
             </span>
             <div className="flex gap-2 max-[700px]:flex-col">

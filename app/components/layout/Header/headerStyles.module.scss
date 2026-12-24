@@ -73,8 +73,8 @@
 
 .themeToggle {
   align-items: center;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: color-mix(in srgb, var(--color-white) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-white) 20%, transparent);
   border-radius: 999px;
   color: white;
   cursor: pointer;
@@ -85,27 +85,27 @@
   width: 36px;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.16);
+    background: color-mix(in srgb, var(--color-white) 16%, transparent);
   }
 }
 
 :global([data-theme="light"]) .themeToggle {
-  background: rgba(17, 24, 39, 0.06);
-  border-color: rgba(17, 24, 39, 0.2);
-  color: #111827;
+  background: color-mix(in srgb, var(--color-black) 6%, transparent);
+  border-color: color-mix(in srgb, var(--color-black) 20%, transparent);
+  color: var(--color-black);
 
   &:hover {
-    background: rgba(17, 24, 39, 0.12);
+    background: color-mix(in srgb, var(--color-black) 12%, transparent);
   }
 }
 
 :global([data-theme="light"]) .getStartedButton {
-  background: rgba(17, 24, 39, 0.88);
-  border-color: rgba(17, 24, 39, 0.88);
-  color: rgba(255, 255, 255, 0.9);
+  background: color-mix(in srgb, var(--color-black) 88%, transparent);
+  border-color: color-mix(in srgb, var(--color-black) 88%, transparent);
+  color: color-mix(in srgb, var(--color-white) 90%, transparent);
 
   &:not(:global(.scroll-gradient)) {
-    background: rgba(17, 24, 39, 0.88) !important;
-    color: rgba(255, 255, 255, 0.9) !important;
+    background: color-mix(in srgb, var(--color-black) 88%, transparent) !important;
+    color: color-mix(in srgb, var(--color-white) 90%, transparent) !important;
   }
 }

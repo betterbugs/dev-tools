@@ -57,8 +57,8 @@ const Analog = ({ ms, seconds }: { ms: number; seconds: boolean }) => {
       ))}
       <line x1="50" y1="50" x2="50" y2="28" stroke="currentColor" strokeWidth="4" strokeLinecap="round" transform={`rotate(${h * 30} 50 50)`} />
       <line x1="50" y1="50" x2="50" y2="17" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" transform={`rotate(${m * 6} 50 50)`} />
-      {seconds && <line x1="50" y1="56" x2="50" y2="14" stroke="var(--green, #00da92)" strokeWidth="1.4" strokeLinecap="round" transform={`rotate(${sec * 6} 50 50)`} />}
-      <circle cx="50" cy="50" r="3.2" fill="var(--green, #00da92)" />
+      {seconds && <line x1="50" y1="56" x2="50" y2="14" stroke="var(--green, var(--color-brand-green))" strokeWidth="1.4" strokeLinecap="round" transform={`rotate(${sec * 6} 50 50)`} />}
+      <circle cx="50" cy="50" r="3.2" fill="var(--green, var(--color-brand-green))" />
     </svg>
   );
 };

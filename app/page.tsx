@@ -31,7 +31,7 @@ const CATEGORY_META: Record<
     ),
   },
   'Code Forge': {
-    cvar: '[--c:#00da92]',
+    cvar: '[--c:var(--color-brand-green)]',
     icon: (
       <path
         d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"
@@ -121,8 +121,8 @@ const StarIcon = ({ filled }: { filled: boolean }) => (
   </svg>
 );
 
-const LANDING = "[--lp-green:#00da92] [--lp-text:#ffffff] [--lp-muted:rgba(255,255,255,0.62)] [--lp-faint:rgba(255,255,255,0.4)] [--lp-line:rgba(255,255,255,0.1)] [--lp-line-2:rgba(255,255,255,0.16)] [--lp-panel:#0b0b0b] [--lp-panel-2:#070707] [--lp-hover:#111111] [--lp-card-hover:#0e0e0e] [--lp-input-bg:rgba(0,0,0,0.55)] [--lp-input-focus-bg:rgba(0,0,0,0.75)] [--lp-gutter:clamp(16px,4vw,60px)] [--lp-page-bg:#000] [[data-theme=light]_&]:[--lp-text:#111827] [[data-theme=light]_&]:[--lp-muted:#4b5563] [[data-theme=light]_&]:[--lp-faint:#6b7280] [[data-theme=light]_&]:[--lp-line:#e5e7eb] [[data-theme=light]_&]:[--lp-line-2:#d1d5db] [[data-theme=light]_&]:[--lp-panel:#f9fafb] [[data-theme=light]_&]:[--lp-panel-2:#ffffff] [[data-theme=light]_&]:[--lp-hover:#f3f4f6] [[data-theme=light]_&]:[--lp-card-hover:#ffffff] [[data-theme=light]_&]:[--lp-input-bg:#ffffff] [[data-theme=light]_&]:[--lp-input-focus-bg:#ffffff] [[data-theme=light]_&]:[--lp-page-bg:#ffffff] text-[color:var(--lp-text)] [font-family:var(--font-body),'Inter_Tight',sans-serif]";
-const HERO = "relative isolate overflow-hidden bg-[#2a3b38] text-center text-white [--lp-text:#ffffff] [--lp-muted:rgba(255,255,255,0.78)] [--lp-line-2:rgba(255,255,255,0.16)] [--lp-input-bg:rgba(0,0,0,0.55)] [--lp-input-focus-bg:rgba(0,0,0,0.75)] after:absolute after:inset-0 after:z-[-1] after:content-[''] after:bg-[linear-gradient(180deg,rgba(0,0,0,0.45)_0%,rgba(0,0,0,0.08)_35%,rgba(0,0,0,0.25)_70%,var(--lp-page-bg)_100%)]";
+const LANDING = "[--lp-green:var(--color-brand-green)] [--lp-text:var(--color-white)] [--lp-muted:color-mix(in_srgb,var(--color-white)_62%,transparent)] [--lp-faint:color-mix(in_srgb,var(--color-white)_40%,transparent)] [--lp-line:color-mix(in_srgb,var(--color-white)_10%,transparent)] [--lp-line-2:color-mix(in_srgb,var(--color-white)_16%,transparent)] [--lp-panel:#0b0b0b] [--lp-panel-2:#070707] [--lp-hover:#111111] [--lp-card-hover:#0e0e0e] [--lp-input-bg:color-mix(in_srgb,var(--color-black)_55%,transparent)] [--lp-input-focus-bg:color-mix(in_srgb,var(--color-black)_75%,transparent)] [--lp-gutter:clamp(16px,4vw,60px)] [--lp-page-bg:var(--color-black)] [[data-theme=light]_&]:[--lp-text:#111827] [[data-theme=light]_&]:[--lp-muted:#4b5563] [[data-theme=light]_&]:[--lp-faint:#6b7280] [[data-theme=light]_&]:[--lp-line:#e5e7eb] [[data-theme=light]_&]:[--lp-line-2:#d1d5db] [[data-theme=light]_&]:[--lp-panel:#f9fafb] [[data-theme=light]_&]:[--lp-panel-2:var(--color-white)] [[data-theme=light]_&]:[--lp-hover:#f3f4f6] [[data-theme=light]_&]:[--lp-card-hover:var(--color-white)] [[data-theme=light]_&]:[--lp-input-bg:var(--color-white)] [[data-theme=light]_&]:[--lp-input-focus-bg:var(--color-white)] [[data-theme=light]_&]:[--lp-page-bg:var(--color-white)] text-[color:var(--lp-text)] [font-family:var(--font-body),'Inter_Tight',sans-serif]";
+const HERO = "relative isolate overflow-hidden bg-[#2a3b38] text-center text-white [--lp-text:var(--color-white)] [--lp-muted:color-mix(in_srgb,var(--color-white)_78%,transparent)] [--lp-line-2:color-mix(in_srgb,var(--color-white)_16%,transparent)] [--lp-input-bg:color-mix(in_srgb,var(--color-black)_55%,transparent)] [--lp-input-focus-bg:color-mix(in_srgb,var(--color-black)_75%,transparent)] after:absolute after:inset-0 after:z-[-1] after:content-[''] after:bg-[linear-gradient(180deg,color-mix(in_srgb,var(--color-black)_45%,transparent)_0%,color-mix(in_srgb,var(--color-black)_8%,transparent)_35%,color-mix(in_srgb,var(--color-black)_25%,transparent)_70%,var(--lp-page-bg)_100%)]";
 const CROSS = "absolute ml-[-4px] mt-[-4px] h-[9px] w-[9px] opacity-50 max-[700px]:hidden before:absolute before:left-1 before:top-0 before:h-[9px] before:w-px before:bg-white before:content-[''] after:absolute after:left-0 after:top-1 after:h-px after:w-[9px] after:bg-white after:content-['']";
 const RAILS = [
   'left-[calc(var(--lp-gutter)_+_(100%_-_2_*_var(--lp-gutter))_/_6_*_0)]',
@@ -145,13 +145,13 @@ const CROSSES = [
 const HEADING = "[font-family:var(--font-heading),'Manrope',sans-serif]";
 const RISE =
   'animate-[rise_0.8s_cubic-bezier(0.2,0.7,0.1,1)_both] motion-reduce:animate-none ';
-const SIDE = 'sticky top-[84px] max-h-[calc(100vh-100px)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-2xl border border-[color:var(--lp-line)] bg-[color:var(--lp-panel)] px-[18px] pb-5 pt-[22px] [scrollbar-width:thin] [scrollbar-color:rgba(128,128,128,0.35)_transparent] [scrollbar-gutter:stable] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-track]:my-3.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[rgba(128,128,128,0.35)] hover:[&::-webkit-scrollbar-thumb]:bg-[rgba(0,218,146,0.6)] max-[980px]:static max-[980px]:hidden max-[980px]:max-h-none';
+const SIDE = 'sticky top-[84px] max-h-[calc(100vh-100px)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-2xl border border-[color:var(--lp-line)] bg-[color:var(--lp-panel)] px-[18px] pb-5 pt-[22px] [scrollbar-width:thin] [scrollbar-color:color-mix(in_srgb,var(--lp-text)_17.5%,transparent)_transparent] [scrollbar-gutter:stable] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-track]:my-3.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[color-mix(in_srgb,var(--lp-text)_17.5%,transparent)] hover:[&::-webkit-scrollbar-thumb]:bg-[color-mix(in_srgb,var(--color-brand-green)_60%,transparent)] max-[980px]:static max-[980px]:hidden max-[980px]:max-h-none';
 const GROUP_LABEL =
   '!mb-3 !mt-0 text-xs font-medium uppercase tracking-[0.06em] text-[color:var(--lp-muted)]';
 const ROW = 'group/row mb-1.5 flex w-full cursor-pointer items-center gap-3 rounded-[10px] border border-[color:var(--lp-line)] bg-[color:var(--lp-panel-2)] px-3 py-[11px] text-left text-[15px] text-[color:var(--lp-text)] transition-colors duration-200 hover:border-[color:var(--lp-line-2)] hover:bg-[color:var(--lp-hover)] aria-pressed:border-[color:var(--c)] aria-pressed:bg-[color-mix(in_srgb,var(--c)_10%,var(--lp-panel-2))]';
 const ROW_ICON = 'grid h-[26px] w-[26px] flex-none place-items-center rounded-[7px] bg-[color-mix(in_srgb,var(--c)_12%,transparent)] text-[color:var(--c)]';
 const ROW_COUNT = 'text-xs tabular-nums text-[color:var(--lp-faint)] group-aria-pressed/row:text-[color:var(--lp-text)]';
-const TOOL_LINK = "group relative flex h-full min-h-[196px] flex-col overflow-hidden rounded-[14px] border border-[color:var(--lp-line)] bg-[color:var(--lp-panel)] pb-5 pl-6 pr-[22px] pt-[22px] text-inherit transition-[border-color,background,transform] duration-[250ms] ease-[cubic-bezier(0.2,0.7,0.1,1)] hover:-translate-y-[3px] hover:border-[rgba(0,218,146,0.45)] hover:bg-[color:var(--lp-card-hover)] hover:text-inherit before:pointer-events-none before:absolute before:inset-0 before:bg-[radial-gradient(380px_160px_at_var(--mx,50%)_-30px,rgba(0,218,146,0.12),transparent_70%)] before:opacity-0 before:transition-opacity before:duration-300 before:content-[''] group-hover:before:opacity-100 after:absolute after:bottom-[14px] after:left-0 after:top-[14px] after:w-0.5 after:rounded-r-sm after:bg-primary after:opacity-75 after:transition-all after:duration-300 after:content-[''] group-hover:after:bottom-0 group-hover:after:top-0 group-hover:after:opacity-100";
+const TOOL_LINK = "group relative flex h-full min-h-[196px] flex-col overflow-hidden rounded-[14px] border border-[color:var(--lp-line)] bg-[color:var(--lp-panel)] pb-5 pl-6 pr-[22px] pt-[22px] text-inherit transition-[border-color,background,transform] duration-[250ms] ease-[cubic-bezier(0.2,0.7,0.1,1)] hover:-translate-y-[3px] hover:border-[color-mix(in_srgb,var(--color-brand-green)_45%,transparent)] hover:bg-[color:var(--lp-card-hover)] hover:text-inherit before:pointer-events-none before:absolute before:inset-0 before:bg-[radial-gradient(380px_160px_at_var(--mx,50%)_-30px,color-mix(in_srgb,var(--color-brand-green)_12%,transparent),transparent_70%)] before:opacity-0 before:transition-opacity before:duration-300 before:content-[''] group-hover:before:opacity-100 after:absolute after:bottom-[14px] after:left-0 after:top-[14px] after:w-0.5 after:rounded-r-sm after:bg-primary after:opacity-75 after:transition-all after:duration-300 after:content-[''] group-hover:after:bottom-0 group-hover:after:top-0 group-hover:after:opacity-100";
 const STAGGER = [
   '[animation-delay:0ms]',
   '[animation-delay:22ms]',
@@ -385,7 +385,7 @@ const Page = () => {
           <div
             className={`inline-flex items-center gap-2.5 text-xs font-medium uppercase tracking-[0.06em] ${RISE}[animation-delay:50ms]`}
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_0_4px_rgba(0,218,146,0.18)]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-brand-green)_18%,transparent)]" />
             <span>{itemsWithMeta.length} free tools</span>
             <span className="rounded-full border border-white/20 bg-black/35 px-2.5 py-1 text-white">
               No sign-up
@@ -434,7 +434,7 @@ const Page = () => {
               value={searchTerm}
               placeholder="Search Tool..."
               autoComplete="off"
-              className="h-[60px] w-full rounded-full border border-white/[0.28] bg-[color:var(--lp-input-bg)] pl-[54px] pr-16 text-base font-medium text-[color:var(--lp-text)] outline-none backdrop-blur-[16px] transition-[border-color,background,box-shadow] duration-200 placeholder:text-[color:var(--lp-muted)] focus:border-primary focus:bg-[color:var(--lp-input-focus-bg)] focus:shadow-[0_0_0_4px_rgba(0,218,146,0.15)] [[data-theme=light]_&]:border-[color:var(--lp-line-2)]"
+              className="h-[60px] w-full rounded-full border border-white/[0.28] bg-[color:var(--lp-input-bg)] pl-[54px] pr-16 text-base font-medium text-[color:var(--lp-text)] outline-none backdrop-blur-[16px] transition-[border-color,background,box-shadow] duration-200 placeholder:text-[color:var(--lp-muted)] focus:border-primary focus:bg-[color:var(--lp-input-focus-bg)] focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-brand-green)_15%,transparent)] [[data-theme=light]_&]:border-[color:var(--lp-line-2)]"
               onChange={handleSearchChange}
               onKeyDown={e => {
                 if (e.key === 'Enter') {
@@ -446,7 +446,7 @@ const Page = () => {
             {searchTerm ? (
               <button
                 type="button"
-                className="absolute right-4 top-1/2 z-[1] grid h-7 w-7 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-[color:var(--lp-muted)] hover:bg-[rgba(128,128,128,0.2)]"
+                className="absolute right-4 top-1/2 z-[1] grid h-7 w-7 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-[color:var(--lp-muted)] hover:bg-[color-mix(in_srgb,var(--lp-text)_10%,transparent)]"
                 aria-label="Clear search"
                 onClick={() => {
                   setSearchTerm('');
@@ -529,7 +529,7 @@ const Page = () => {
                 aria-pressed={showFavoritesOnly}
                 onClick={() => setShowFavoritesOnly(v => !v)}
               >
-                <span className={`${ROW_ICON} [--c:#00da92]`}>
+                <span className={`${ROW_ICON} [--c:var(--color-brand-green)]`}>
                   <svg
                     className="h-[15px] w-[15px]"
                     viewBox="0 0 24 24"
@@ -667,7 +667,7 @@ const Page = () => {
                       </Link>
                       <button
                         type="button"
-                        className="absolute right-3.5 top-3.5 z-[2] grid h-[34px] w-[34px] cursor-pointer place-items-center rounded-full border-0 bg-transparent text-[color:var(--lp-faint)] transition-colors duration-200 hover:bg-[rgba(128,128,128,0.15)] hover:text-[color:var(--lp-text)] aria-pressed:text-primary aria-pressed:[&_svg]:animate-[pop_0.35s_cubic-bezier(0.2,0.7,0.1,1)]"
+                        className="absolute right-3.5 top-3.5 z-[2] grid h-[34px] w-[34px] cursor-pointer place-items-center rounded-full border-0 bg-transparent text-[color:var(--lp-faint)] transition-colors duration-200 hover:bg-[color-mix(in_srgb,var(--lp-text)_7.5%,transparent)] hover:text-[color:var(--lp-text)] aria-pressed:text-primary aria-pressed:[&_svg]:animate-[pop_0.35s_cubic-bezier(0.2,0.7,0.1,1)]"
                         aria-pressed={isFav}
                         aria-label={`${isFav ? 'Remove' : 'Add'} ${item.title} ${isFav ? 'from' : 'to'} favorites`}
                         onClick={e => toggleFavorite(e, item.url)}

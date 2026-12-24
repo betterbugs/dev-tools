@@ -161,7 +161,7 @@ const Logo = ({ brand, label }: { brand: string; label: string }) => {
     case "amex":
       return (
         <svg {...common}>
-          <rect x="22" y="4" width="76" height="36" rx="3" fill="#ffffff" />
+          <rect x="22" y="4" width="76" height="36" rx="3" fill="var(--color-white)" />
           <text x="60" y="20" textAnchor="middle" fontWeight="800" fontSize="12.5" fontFamily="Arial, Helvetica, sans-serif" fill="#016fd0">
             AMERICAN
           </text>
@@ -192,7 +192,7 @@ const Logo = ({ brand, label }: { brand: string; label: string }) => {
           ].map(b => (
             <g key={b.t}>
               <rect x={b.x} y="3" width="23" height="38" rx="6" fill={b.c} />
-              <text x={b.x + 11.5} y="29" textAnchor="middle" fontWeight="800" fontSize="20" fontFamily="Arial, Helvetica, sans-serif" fill="#ffffff">
+              <text x={b.x + 11.5} y="29" textAnchor="middle" fontWeight="800" fontSize="20" fontFamily="Arial, Helvetica, sans-serif" fill="var(--color-white)">
                 {b.t}
               </text>
             </g>
@@ -203,7 +203,7 @@ const Logo = ({ brand, label }: { brand: string; label: string }) => {
       return (
         <svg {...common}>
           <circle cx="60" cy="19" r="17" fill="#0079be" />
-          <circle cx="60" cy="19" r="12" fill="#ffffff" />
+          <circle cx="60" cy="19" r="12" fill="var(--color-white)" />
           <path d="M55 8.5v21a11.5 11.5 0 0 1 0-21zM65 8.5a11.5 11.5 0 0 1 0 21z" fill="#0079be" />
           <text x="60" y="42" textAnchor="middle" fontWeight="700" fontSize="7.5" fontFamily="Arial, Helvetica, sans-serif" fill="currentColor">
             Diners Club

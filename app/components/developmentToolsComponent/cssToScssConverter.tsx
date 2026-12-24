@@ -1,6 +1,10 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import Editor, { type BeforeMount } from "@monaco-editor/react";
+import { useTheme } from "@/app/contexts/themeContext";
+import styles from "../../developmentToolsStyles.module.scss";
+import { MONACO_THEME_COLORS } from "../../libs/brandColors";
 
 type VarMap = Record<string, string>;
 
@@ -109,69 +113,186 @@ const convertCssToScss = (css: string): string => {
   return [varBlock, nestedScss].filter(Boolean).join("\n\n");
 };
 
+const ArrowRight = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+);
+
+// Transparent editor background, so the editors sit flat on the tool surface.
+const defineThemes: BeforeMount = (monaco) => {
+  monaco.editor.defineTheme("bb-dark", { base: "vs-dark", inherit: true, rules: [], colors: MONACO_THEME_COLORS.dark });
+  monaco.editor.defineTheme("bb-light", { base: "vs", inherit: true, rules: [], colors: MONACO_THEME_COLORS.light });
+};
+
+const Loading = () => <div className={styles.cxLoading}>Loading editor…</div>;
+
+const SAMPLE = `:root {
+  --primary: teal;
+}
+.card {
+  color: var(--primary);
+}
+.card .title {
+  font-weight: 700;
+}`;
+
+const sizeOf = (text: string) => ({ lines: text ? text.split("\n").length : 0, chars: text.length });
+
 const CSSToSCSSConverter = () => {
+  const { isLightTheme } = useTheme();
   const [css, setCss] = useState("");
   const [scss, setScss] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const timer = useRef<number>(0);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const onConvert = () => setScss(convertCssToScss(css));
-  const onCopy = async () => { try { await navigator.clipboard.writeText(scss); } catch {} };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const run = (text: string) => {
+    if (!text.trim()) {
+      setScss("");
+      setError(null);
+      return;
+    }
+    try {
+      setScss(convertCssToScss(text));
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't convert this input.");
+    }
+  };
+
+  // Live mode: the result follows the input as you type.
+  useEffect(() => {
+    const t = window.setTimeout(() => run(css), 250);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [css]);
+
+  const onCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(scss);
+      setCopied(true);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
   const onDownload = () => {
     const blob = new Blob([scss], { type: "text/x-scss;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url; a.download = "styles.scss"; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    a.href = url;
+    a.download = "styles.scss";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   };
-  const onClear = () => { setCss(""); setScss(""); };
-  const onUploadClick = () => fileRef.current?.click();
+  const onClear = () => {
+    setCss("");
+    setScss("");
+    setError(null);
+  };
   const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
+    e.target.value = ""; // lets the same file be chosen again
     if (!f) return;
     const reader = new FileReader();
     reader.onload = (ev) => setCss(String(ev.target?.result ?? ""));
     reader.readAsText(f);
   };
 
+  const inSize = sizeOf(css);
+  const outSize = sizeOf(scss);
+  const theme = isLightTheme ? "bb-light" : "bb-dark";
+  const editorOptions = {
+    minimap: { enabled: false },
+    fontSize: 14,
+    lineHeight: 22,
+    scrollBeyondLastLine: false,
+    wordWrap: "on" as const,
+    automaticLayout: true,
+    padding: { top: 12, bottom: 12 },
+    overviewRulerLanes: 0,
+    renderLineHighlight: "none" as const,
+    scrollbar: { vertical: "auto" as const, horizontal: "auto" as const },
+  };
+
   return (
-    <div className="md:mt-8 mt-4 text-white">
-      <div className="flex-1 flex items-center justify-center">
-        <div className="w-full bg-[#FFFFFF1A] rounded-2xl shadow-lg p-8">
-          <div className="md:w-[850px] mx-auto space-y-8">
-            {/* Input */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <label className="font-medium">CSS Input</label>
-                <div className="flex items-center gap-2">
-                  <input type="file" accept=".css,text/css,text/plain" ref={fileRef} onChange={onFileChange} className="hidden" />
-                  <button onClick={onUploadClick} className="px-3 py-1 bg-primary hover:bg-primary/70 text-black font-bold rounded text-sm transition-colors">Upload</button>
-                  <button onClick={() => setCss("")} className="px-3 py-1 bg-red hover:bg-red/80 rounded text-sm transition-colors text-black font-bold">Clear</button>
-                </div>
-              </div>
-              <textarea value={css} onChange={(e) => setCss(e.target.value)} placeholder=":root { --primary: #0ea5e9; }\n.button { color: var(--primary); }" className="w-full h-48 p-4 bg-black/20 border border-white/20 rounded-lg text-white placeholder-gray-400 font-mono text-sm resize-none focus:outline-none focus:border-blue-500" />
-            </div>
-
-            {/* Convert */}
-            <div className="flex justify-center">
-              <button onClick={onConvert} className="px-5 py-2 bg-primary hover:bg-primary/80 rounded-lg transition-colors text-black font-bold">Convert</button>
-            </div>
-
-            {/* Output */}
-            <div className="space-y-3">
-              <label className="font-medium">SCSS Output</label>
-              <pre className="bg-black/20 p-4 rounded-lg overflow-auto text-sm font-mono border border-white/20 h-56">{scss}</pre>
-            </div>
-
-            {/* Actions */}
-            <div className="flex justify-center gap-3 pt-2">
-              <button onClick={onCopy} className="px-4 py-2 bg-primary hover:bg-primary/80 rounded-lg transition-colors text-black font-bold">Copy</button>
-              <button onClick={onDownload} className="px-4 py-2 bg-primary hover:bg-primary/80 rounded-lg transition-colors text-black font-bold">Download</button>
-              <button onClick={onClear} className="px-4 py-2 bg-red hover:bg-red/80 rounded-lg transition-colors text-black font-bold">Clear</button>
-            </div>
+    <div className={styles.tcTool} data-bleed="true">
+      <section className={styles.tcPane}>
+        <header className={styles.tcHead}>
+          <label>CSS input</label>
+          <div className={styles.tcActions}>
+            <button type="button" onClick={() => fileRef.current?.click()}>
+              Upload
+            </button>
+            <input ref={fileRef} type="file" accept=".css,text/css,text/plain" onChange={onFileChange} className={styles.cxHidden} tabIndex={-1} />
+            <button type="button" onClick={() => setCss(SAMPLE)}>
+              Sample
+            </button>
+            <button type="button" onClick={onClear} disabled={!css && !scss}>
+              Clear
+            </button>
+            <button type="button" className={styles.tcPrimary} onClick={() => run(css)} disabled={!css}>
+              Convert
+            </button>
           </div>
+        </header>
+        <div className={styles.cxEditor}>
+          <Editor height="100%" language="css" value={css} onChange={(value) => setCss(value ?? "")} theme={theme} beforeMount={defineThemes} loading={<Loading />} options={editorOptions} />
         </div>
+        <div className={styles.tcStatus}>
+          <span>
+            <b>{inSize.lines}</b> {inSize.lines === 1 ? "line" : "lines"}
+          </span>
+          <span>
+            <b>{inSize.chars}</b> {inSize.chars === 1 ? "char" : "chars"}
+          </span>
+          {error && (
+            <span className={styles.cxError} title={error}>
+              ⚠ {error}
+            </span>
+          )}
+        </div>
+      </section>
+
+      <div className={styles.tcDivider} aria-hidden="true">
+        <span>
+          <ArrowRight />
+        </span>
       </div>
+
+      <section className={styles.tcPane} data-out="true">
+        <header className={styles.tcHead}>
+          <label>SCSS output</label>
+          <div className={styles.tcActions}>
+            <button type="button" onClick={onDownload} disabled={!scss}>
+              Download
+            </button>
+            <button type="button" className={styles.tcPrimary} onClick={onCopy} disabled={!scss}>
+              {copied ? "Copied ✓" : "Copy"}
+            </button>
+          </div>
+        </header>
+        <div className={styles.cxEditor}>
+          <Editor height="100%" language="scss" value={scss} theme={theme} beforeMount={defineThemes} loading={<Loading />} options={{ ...editorOptions, readOnly: true, domReadOnly: true }} />
+        </div>
+        <div className={styles.tcStatus}>
+          <span>
+            <b>{outSize.lines}</b> {outSize.lines === 1 ? "line" : "lines"}
+          </span>
+          <span>
+            <b>{outSize.chars}</b> {outSize.chars === 1 ? "char" : "chars"}
+          </span>
+        </div>
+      </section>
     </div>
   );
 };
 
-export default CSSToSCSSConverter
+export default CSSToSCSSConverter;

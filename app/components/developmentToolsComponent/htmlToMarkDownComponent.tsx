@@ -6,6 +6,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { useTheme } from '@/app/contexts/themeContext';
 import TurndownService from "turndown";
 import styles from "../../developmentToolsStyles.module.scss";
+import { MONACO_THEME_COLORS } from '../../libs/brandColors';
 
 const SAMPLE = `<h1>Hello, BetterBugs</h1>
 <p>Turn <strong>HTML</strong> into <em>Markdown</em> in one click.</p>
@@ -76,28 +77,13 @@ const defineThemes: BeforeMount = monaco => {
     base: 'vs-dark',
     inherit: true,
     rules: [],
-    colors: {
-      'editor.background': '#00000000',
-      'editorGutter.background': '#00000000',
-      'editor.lineHighlightBackground': '#ffffff08',
-      'editorLineNumber.foreground': '#ffffff55',
-      'editorLineNumber.activeForeground': '#00da92',
-      'editorCursor.foreground': '#00da92',
-      'scrollbarSlider.background': '#ffffff22',
-    },
+    colors: MONACO_THEME_COLORS.dark,
   });
   monaco.editor.defineTheme('bb-light', {
     base: 'vs',
     inherit: true,
     rules: [],
-    colors: {
-      'editor.background': '#00000000',
-      'editorGutter.background': '#00000000',
-      'editor.lineHighlightBackground': '#11182708',
-      'editorLineNumber.foreground': '#6b7280',
-      'editorLineNumber.activeForeground': '#059669',
-      'editorCursor.foreground': '#059669',
-    },
+    colors: MONACO_THEME_COLORS.light,
   });
 };
 

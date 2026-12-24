@@ -1,7 +1,18 @@
 "use client";
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import styles from "../../developmentToolsStyles.module.scss";
+import ga from "./css/toolsGroupA.module.scss";
 
 type Issue = { type: "error" | "warning"; message: string; selector?: string };
+
+const SAMPLE =
+  "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Sample</title></head><body><h1>Hello</h1><img src=\"image.png\"><a href=\"#\">Link</a></body></html>";
+
+const ArrowRight = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+);
 
 const runValidation = (html: string): Issue[] => {
   const issues: Issue[] = [];
@@ -52,10 +63,14 @@ const runValidation = (html: string): Issue[] => {
 };
 
 const HTMLValidator: React.FC = () => {
-  const [html, setHtml] = useState<string>("<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Sample</title></head><body><h1>Hello</h1><img src=\"image.png\"><a href=\"#\">Link</a></body></html>");
+  const [html, setHtml] = useState<string>(SAMPLE);
   const [issues, setIssues] = useState<Issue[]>([]);
+  const [validated, setValidated] = useState(false);
   const [copied, setCopied] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const timer = useRef<number>(0);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const summary = useMemo(() => {
     const errors = issues.filter((i) => i.type === "error").length;
@@ -63,8 +78,12 @@ const HTMLValidator: React.FC = () => {
     return { errors, warnings };
   }, [issues]);
 
+  const reportText = () =>
+    issues.map((i) => `${i.type.toUpperCase()}: ${i.message}${i.selector ? ` (${i.selector})` : ""}`).join("\n");
+
   const onValidate = () => {
     setIssues(runValidation(html));
+    setValidated(true);
   };
 
   const onUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -77,15 +96,18 @@ const HTMLValidator: React.FC = () => {
   };
 
   const copyReport = async () => {
-    const text = issues.map((i) => `${i.type.toUpperCase()}: ${i.message}${i.selector ? ` (${i.selector})` : ""}`).join("\n");
-    await navigator.clipboard.writeText(text || "No issues found");
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1200);
+    try {
+      await navigator.clipboard.writeText(reportText() || "No issues found");
+      setCopied(true);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 1200);
+    } catch {
+      /* clipboard unavailable */
+    }
   };
 
   const downloadReport = () => {
-    const text = issues.map((i) => `${i.type.toUpperCase()}: ${i.message}${i.selector ? ` (${i.selector})` : ""}`).join("\n");
-    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const blob = new Blob([reportText()], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -94,49 +116,108 @@ const HTMLValidator: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
+  const lineCount = html ? html.split("\n").length : 0;
+
   return (
-    <section>
-      <div className="md:w-[950px] mx-auto p-8">
-        <div className="bg-white/5 rounded-2xl p-6 space-y-6">
-          <h2 className="text-xl font-semibold text-white">HTML Validator</h2>
-
-          <div className="flex items-center gap-2">
-            <input ref={fileRef} type="file" accept=".html,.htm,.txt" onChange={onUpload} className="hidden" />
-            <label htmlFor="html-upload" className="hidden" />
-            <button onClick={() => fileRef.current?.click()} className="px-3 py-2 bg-white/10 rounded-lg hover:bg-white/20 text-white text-sm font-bold">Upload HTML</button>
-            <button onClick={onValidate} className="px-3 py-2 bg-primary text-black rounded-lg text-sm font-bold">Validate</button>
-            <button onClick={copyReport} className={`px-3 py-2 bg-primary rounded-lg hover:bg-primary/80 text-black text-sm font-bold ${copied ? "w-28" : "w-28"}`}>{copied ? "Copied!" : "Copy Report"}</button>
-            <button onClick={downloadReport} className="px-3 py-2 bg-primary rounded-lg hover:bg-primary/80 text-black text-sm font-bold">Download Report</button>
+    <div className={styles.tcTool} data-bleed="true">
+      <section className={styles.tcPane}>
+        <header className={styles.tcHead}>
+          <label htmlFor="hv-input">HTML</label>
+          <div className={styles.tcActions}>
+            <input ref={fileRef} type="file" accept=".html,.htm,.txt" onChange={onUpload} className={styles.cxHidden} tabIndex={-1} />
+            <button type="button" onClick={() => fileRef.current?.click()}>
+              Upload
+            </button>
+            <button type="button" onClick={() => setHtml(SAMPLE)}>
+              Sample
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setHtml("");
+                setIssues([]);
+                setValidated(false);
+              }}
+              disabled={!html && !validated}
+            >
+              Clear
+            </button>
+            <button type="button" className={styles.tcPrimary} onClick={onValidate} disabled={!html.trim()}>
+              Validate
+            </button>
           </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-2 text-white/80">HTML</label>
-            <textarea value={html} onChange={(e) => setHtml(e.target.value)} rows={12} className="w-full bg-black border border-[#222222] rounded-lg p-4 text-white text-sm" placeholder="Paste HTML to validate..." />
-          </div>
-
-          <div>
-            <h3 className="text-lg font-semibold text-white mb-2">Results</h3>
-            <div className="flex items-center gap-3 text-sm mb-3">
-              <span className="px-2 py-1 rounded bg-[#FF5454] text-white">Errors: {summary.errors}</span>
-              <span className="px-2 py-1 rounded bg-[#FFD700] text-black">Warnings: {summary.warnings}</span>
-            </div>
-            {issues.length ? (
-              <ul className="space-y-2">
-                {issues.map((i, idx) => (
-                  <li key={idx} className={`px-3 py-2 rounded-lg border ${i.type === "error" ? "border-[#FF5454] bg-[#FF5454]/20" : "border-[#FFD700] bg-[#FFD700]/20"}`}>
-                    <span className="font-semibold mr-2 uppercase text-sm">{i.type}</span>
-                    <span>{i.message}</span>
-                    {i.selector && <span className="ml-2 text-white/80 text-sm">{i.selector}</span>}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-white/70 text-sm">No issues found yet. Paste HTML and run Validate.</p>
-            )}
-          </div>
+        </header>
+        <textarea
+          id="hv-input"
+          className={ga.gaCode}
+          value={html}
+          onChange={(e) => setHtml(e.target.value)}
+          placeholder="Paste HTML to validate..."
+          spellCheck={false}
+          wrap="off"
+        />
+        <div className={styles.tcStatus}>
+          <span>
+            <b>{lineCount}</b> {lineCount === 1 ? "line" : "lines"}
+          </span>
+          <span>
+            <b>{html.length}</b> {html.length === 1 ? "char" : "chars"}
+          </span>
         </div>
+      </section>
+
+      <div className={styles.tcDivider} aria-hidden="true">
+        <span>
+          <ArrowRight />
+        </span>
       </div>
-    </section>
+
+      <section className={styles.tcPane} data-out="true">
+        <header className={styles.tcHead}>
+          <label>Results</label>
+          <div className={styles.tcActions}>
+            <button type="button" onClick={downloadReport} disabled={!validated}>
+              Download report
+            </button>
+            <button type="button" className={styles.tcPrimary} onClick={copyReport} disabled={!validated}>
+              {copied ? "Copied ✓" : "Copy report"}
+            </button>
+          </div>
+        </header>
+        <div className={`${ga.gaBody} ${styles.scrollbar}`}>
+          <div className={ga.gaChips}>
+            <span className={ga.gaChip} data-kind="error">
+              Errors: {summary.errors}
+            </span>
+            <span className={ga.gaChip} data-kind="warning">
+              Warnings: {summary.warnings}
+            </span>
+          </div>
+          {issues.length ? (
+            <ul className={ga.gaList}>
+              {issues.map((i, idx) => (
+                <li key={idx} className={ga.gaIssue} data-kind={i.type}>
+                  <b>{i.type}</b>
+                  <span>{i.message}</span>
+                  {i.selector && <small>{i.selector}</small>}
+                </li>
+              ))}
+            </ul>
+          ) : validated ? (
+            <div className={ga.gaVerdict} data-ok="true">
+              No issues found
+            </div>
+          ) : (
+            <p className={ga.gaEmpty}>No issues found yet. Paste HTML and run Validate.</p>
+          )}
+        </div>
+        <div className={styles.tcStatus}>
+          <span>
+            <b>{issues.length}</b> {issues.length === 1 ? "issue" : "issues"}
+          </span>
+        </div>
+      </section>
+    </div>
   );
 };
 

@@ -3,7 +3,7 @@
 // article next to a sticky "other tools" rail.
 
 .page {
-  --green: #00da92;
+  --green: var(--color-brand-green);
   --hatch: linear-gradient(
     45deg,
     var(--green) 0 15%,
@@ -11,15 +11,15 @@
     var(--green) 50% 65%,
     transparent 65% 100%
   );
-  --canvas: #000000;
-  --text: #ffffff;
-  --muted: rgba(255, 255, 255, 0.66);
-  --faint: rgba(255, 255, 255, 0.42);
-  --surface: #0b0d0c;
-  --surface-2: rgba(255, 255, 255, 0.06);
-  --border: rgba(255, 255, 255, 0.12);
-  --border-strong: rgba(255, 255, 255, 0.28);
-  --green-soft: rgba(0, 218, 146, 0.12);
+  --canvas: var(--color-black);
+  --text: var(--color-white);
+  --muted: color-mix(in srgb, var(--color-white) 66%, transparent);
+  --faint: color-mix(in srgb, var(--color-white) 42%, transparent);
+  --surface: color-mix(in srgb, var(--color-white) 4%, var(--color-black));
+  --surface-2: color-mix(in srgb, var(--color-white) 6%, transparent);
+  --border: color-mix(in srgb, var(--color-white) 12%, transparent);
+  --border-strong: color-mix(in srgb, var(--color-white) 28%, transparent);
+  --green-soft: color-mix(in srgb, var(--color-brand-green) 12%, transparent);
 
   position: relative;
   overflow-x: clip;
@@ -28,16 +28,16 @@
 }
 
 :global([data-theme="light"]) .page {
-  --green: #059669;
-  --canvas: #ffffff;
-  --text: #111827;
-  --muted: #4b5563;
-  --faint: #6b7280;
-  --surface: #ffffff;
-  --surface-2: #f3f4f6;
-  --border: #e5e7eb;
-  --border-strong: #cbd5e1;
-  --green-soft: rgba(5, 150, 105, 0.1);
+  --green: color-mix(in srgb, var(--color-brand-green) 70%, var(--color-black));
+  --canvas: var(--color-white);
+  --text: var(--color-black);
+  --muted: color-mix(in srgb, var(--color-black) 70%, transparent);
+  --faint: color-mix(in srgb, var(--color-black) 55%, transparent);
+  --surface: var(--color-white);
+  --surface-2: color-mix(in srgb, var(--color-black) 5%, transparent);
+  --border: color-mix(in srgb, var(--color-black) 12%, transparent);
+  --border-strong: color-mix(in srgb, var(--color-black) 22%, transparent);
+  --green-soft: color-mix(in srgb, color-mix(in srgb, var(--color-brand-green) 70%, var(--color-black)) 10%, transparent);
 }
 
 .container {
@@ -70,7 +70,7 @@
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0) 32%, rgba(0, 0, 0, 0.5) 78%, #000 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-black) 20%, transparent) 0%, color-mix(in srgb, var(--color-black) 0%, transparent) 32%, color-mix(in srgb, var(--color-black) 50%, transparent) 78%, var(--color-black) 100%);
   pointer-events: none;
 }
 
@@ -84,10 +84,10 @@
 
   span {
     position: relative;
-    border-left: 1px solid rgba(255, 255, 255, 0.18);
+    border-left: 1px solid color-mix(in srgb, var(--color-white) 18%, transparent);
 
     &:last-child {
-      border-right: 1px solid rgba(255, 255, 255, 0.18);
+      border-right: 1px solid color-mix(in srgb, var(--color-white) 18%, transparent);
     }
 
     &::before {
@@ -98,7 +98,7 @@
       font-size: 11px;
       font-weight: 300;
       line-height: 1;
-      color: rgba(255, 255, 255, 0.55);
+      color: color-mix(in srgb, var(--color-white) 55%, transparent);
     }
   }
 
@@ -110,7 +110,7 @@
     }
 
     span:nth-child(3) {
-      border-right: 1px solid rgba(255, 255, 255, 0.18);
+      border-right: 1px solid color-mix(in srgb, var(--color-white) 18%, transparent);
     }
   }
 }
@@ -129,9 +129,9 @@
   padding: 7px 16px;
   border-radius: 999px;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.85);
-  background: rgba(0, 0, 0, 0.38);
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: color-mix(in srgb, var(--color-white) 85%, transparent);
+  background: color-mix(in srgb, var(--color-black) 38%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-white) 28%, transparent);
   backdrop-filter: blur(6px);
 
   a {
@@ -151,7 +151,7 @@
     min-width: 0;
     overflow: hidden;
     font-weight: 600;
-    color: #ffffff;
+    color: var(--color-white);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -165,8 +165,8 @@
   line-height: 0.98;
   letter-spacing: -0.045em;
   text-transform: uppercase;
-  color: #ffffff;
-  text-shadow: 0 2px 40px rgba(0, 0, 0, 0.2);
+  color: var(--color-white);
+  text-shadow: 0 2px 40px color-mix(in srgb, var(--color-black) 20%, transparent);
 
   mark {
     position: relative;
@@ -175,14 +175,14 @@
     padding: 0 0.12em;
     margin-left: -0.02em;
     font-weight: 600;
-    color: #04130d;
-    background-image: linear-gradient(90deg, var(--green), #5fe3b5);
+    color: var(--color-black);
+    background-image: linear-gradient(90deg, var(--green), color-mix(in srgb, var(--color-brand-green) 60%, var(--color-white)));
 
     &::after {
       content: "";
       position: absolute;
       inset: 0;
-      background-image: linear-gradient(45deg, rgba(0, 0, 0, 0.14) 0 15%, transparent 15% 50%, rgba(0, 0, 0, 0.14) 50% 65%, transparent 65% 100%);
+      background-image: linear-gradient(45deg, color-mix(in srgb, var(--color-black) 14%, transparent) 0 15%, transparent 15% 50%, color-mix(in srgb, var(--color-black) 14%, transparent) 50% 65%, transparent 65% 100%);
       background-size: 10px 10px;
       animation: hatch 1.8s linear infinite;
       pointer-events: none;
@@ -195,7 +195,7 @@
   margin: 0;
   font-size: clamp(15px, 1.35vw, 18px);
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.92);
+  color: color-mix(in srgb, var(--color-white) 92%, transparent);
 
   a {
     color: var(--green);
@@ -220,9 +220,9 @@
     border-radius: 999px;
     font-size: 12.5px;
     font-weight: 600;
-    color: #ffffff;
-    background: rgba(0, 0, 0, 0.38);
-    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: var(--color-white);
+    background: color-mix(in srgb, var(--color-black) 38%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-white) 28%, transparent);
     backdrop-filter: blur(6px);
 
     &::before {
@@ -247,7 +247,7 @@
   border-radius: 24px;
   background: var(--surface);
   border: 1px solid var(--border-strong);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 30px 80px color-mix(in srgb, var(--color-black) 35%, transparent);
 }
 
 .workspaceBar {
@@ -425,13 +425,13 @@
   &:hover,
   &:focus-visible {
     outline: none;
-    color: #04130d;
+    color: var(--color-black);
     background: var(--green);
 
     i {
       color: var(--green);
-      background: #04130d;
-      border-color: #04130d;
+      background: var(--color-black);
+      border-color: var(--color-black);
       transform: rotate(-6deg);
     }
 
@@ -458,7 +458,7 @@
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 
   &:hover {
-    color: #04130d;
+    color: var(--color-black);
     background: var(--green);
     border-color: var(--green);
   }
@@ -535,14 +535,14 @@
     padding: 18px 20px;
     overflow-x: auto;
     border-radius: 16px;
-    background: #050807;
+    background: color-mix(in srgb, var(--color-white) 2%, var(--color-black));
     border: 1px solid var(--border);
 
     code {
       font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
       font-size: 13px;
       line-height: 1.7;
-      color: rgba(255, 255, 255, 0.9);
+      color: color-mix(in srgb, var(--color-white) 90%, transparent);
     }
   }
 }
@@ -560,7 +560,7 @@
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 28%, rgba(0, 0, 0, 0.2) 70%, rgba(0, 0, 0, 0.5) 100%);
+  background: linear-gradient(180deg, var(--color-black) 0%, color-mix(in srgb, var(--color-black) 35%, transparent) 28%, color-mix(in srgb, var(--color-black) 20%, transparent) 70%, color-mix(in srgb, var(--color-black) 50%, transparent) 100%);
   pointer-events: none;
 }
 
@@ -582,10 +582,10 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.85);
+  color: color-mix(in srgb, var(--color-white) 85%, transparent);
 
   b {
-    color: #ffffff;
+    color: var(--color-white);
   }
 }
 
@@ -596,8 +596,8 @@
   line-height: 0.96;
   letter-spacing: -0.045em;
   text-transform: uppercase;
-  color: #ffffff;
-  text-shadow: 0 2px 40px rgba(0, 0, 0, 0.2);
+  color: var(--color-white);
+  text-shadow: 0 2px 40px color-mix(in srgb, var(--color-black) 20%, transparent);
 
   span {
     display: block;
@@ -606,8 +606,8 @@
   mark {
     padding: 0 0.12em;
     font-weight: 600;
-    color: #04130d;
-    background: linear-gradient(90deg, var(--green), #5fe3b5);
+    color: var(--color-black);
+    background: linear-gradient(90deg, var(--green), color-mix(in srgb, var(--color-brand-green) 60%, var(--color-white)));
   }
 }
 
@@ -616,7 +616,7 @@
   margin: 20px 0 0;
   font-size: clamp(15px, 1.35vw, 18px);
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.92);
+  color: color-mix(in srgb, var(--color-white) 92%, transparent);
 }
 
 .ctaActions {
@@ -645,7 +645,7 @@
 
 .btnGreen {
   padding-right: 8px;
-  color: #04130d;
+  color: var(--color-black);
   background: var(--green);
 
   span {
@@ -654,7 +654,7 @@
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: #000000;
+    background: var(--color-black);
     color: var(--green);
     transition: transform 0.3s ease;
   }
@@ -665,20 +665,20 @@
 }
 
 .btnGlass {
-  color: #ffffff;
-  background: rgba(0, 0, 0, 0.38);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: var(--color-white);
+  background: color-mix(in srgb, var(--color-black) 38%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-white) 30%, transparent);
   backdrop-filter: blur(6px);
 
   &:hover {
-    background: rgba(255, 255, 255, 0.14);
+    background: color-mix(in srgb, var(--color-white) 14%, transparent);
   }
 }
 
 .ctaNote {
   margin: 14px 0 0;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.8);
+  color: color-mix(in srgb, var(--color-white) 80%, transparent);
 }
 
 .ctaSide {
@@ -699,9 +699,9 @@
     border-radius: 18px;
     font-size: 14px;
     line-height: 1.4;
-    color: rgba(255, 255, 255, 0.9);
-    background: rgba(0, 0, 0, 0.4);
-    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: color-mix(in srgb, var(--color-white) 90%, transparent);
+    background: color-mix(in srgb, var(--color-black) 40%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-white) 24%, transparent);
     backdrop-filter: blur(8px);
 
     b {
@@ -722,7 +722,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  color: rgba(255, 255, 255, 0.85);
+  color: color-mix(in srgb, var(--color-white) 85%, transparent);
   font-size: 13px;
 
   a {
@@ -731,13 +731,13 @@
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
-    color: #ffffff;
-    background: rgba(0, 0, 0, 0.38);
-    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: var(--color-white);
+    background: color-mix(in srgb, var(--color-black) 38%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-white) 28%, transparent);
     transition: background 0.2s ease, color 0.2s ease;
 
     &:hover {
-      color: #04130d;
+      color: var(--color-black);
       background: var(--green);
       border-color: var(--green);
     }
@@ -859,7 +859,7 @@
   }
 
   button[class*="converterButton"] {
-    color: #04130d !important;
+    color: var(--color-black) !important;
     background: var(--green);
 
     &:hover:not(:disabled) {
@@ -873,8 +873,8 @@
     border: 1px solid var(--border-strong);
 
     &:hover:not(:disabled) {
-      color: #ff6b81 !important;
-      border-color: #ff6b81;
+      color: var(--color-error) !important;
+      border-color: var(--color-error);
     }
   }
 
