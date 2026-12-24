@@ -2,7 +2,6 @@
 import React, { useEffect, useState } from 'react';
 import { DEVELOPMENTTOOLS } from '@/app/libs/developmentToolsConstant';
 import Link from 'next/link';
-import { Button } from 'antd';
 import Image from 'next/image';
 import StarGardientIcon from '@/app/components/theme/Icon/starGradientIcon';
 import {
@@ -95,9 +94,7 @@ const PageClient = ({ slug }: { slug: string }) => {
                   </p>
                   <div className="flex items-center gap-3 mt-6 mb-4">
                     <Link target="_blank" href={Extension_URL}>
-                      <Button
-                        className={`btn-primary flex items-center z-20 justify-center gap-3 rounded-full px-4 ${DevelopmentToolsStyles.addToChromeButton}`}
-                      >
+                      <span className="inline-flex items-center justify-center gap-3 h-12 pl-4 pr-1.5 rounded-full bg-white text-[#1B2422] text-base font-semibold cursor-pointer transition-opacity hover:opacity-90">
                         {browser === 'edge' ? (
                           <EdgeIcon className="w-7 h-7" />
                         ) : (
@@ -113,7 +110,7 @@ const PageClient = ({ slug }: { slug: string }) => {
                         <span className="bg-black font-body text-sm font-normal py-2 px-3.5 text-white rounded-[30px]">
                           FREE
                         </span>
-                      </Button>
+                      </span>
                     </Link>
                   </div>
                   <p className="text-sm mt-2 text-white">
@@ -1077,9 +1074,7 @@ const PageClient = ({ slug }: { slug: string }) => {
                     </p>
                     <div className="flex items-center gap-3 mt-6 mb-4">
                       <Link target="_blank" href={Extension_URL}>
-                        <Button
-                          className={`btn-primary flex items-center z-20 justify-center gap-3 rounded-full px-4 ${DevelopmentToolsStyles.addToChromeButton}`}
-                        >
+                        <span className="inline-flex items-center justify-center gap-3 h-12 pl-4 pr-1.5 rounded-full bg-white text-[#1B2422] text-base font-semibold cursor-pointer transition-opacity hover:opacity-90">
                           {browser === 'edge' ? (
                             <EdgeIcon className="w-7 h-7" />
                           ) : (
@@ -1095,7 +1090,7 @@ const PageClient = ({ slug }: { slug: string }) => {
                           <span className="bg-black font-body text-sm font-normal py-2 px-3.5 text-white rounded-[30px]">
                             FREE
                           </span>
-                        </Button>
+                        </span>
                       </Link>
                       <Link
                         href={

@@ -196,6 +196,8 @@ import YAMLFormatterAndBeautifier from '../components/developmentToolsComponent/
 import EpochConverter from '../components/developmentToolsComponent/epochConverter';
 import TimeCalculator from '../components/developmentToolsComponent/timeCalculator';
 import HarFileViewer from '../components/developmentToolsComponent/harFileViewer';
+import TestDataGenerator from '../components/developmentToolsComponent/testDataGenerator';
+import TestFileGenerator from '../components/developmentToolsComponent/testFileGenerator';
 
 export const WEB_URL = 'https://www.betterbugs.io';
 
@@ -1679,6 +1681,20 @@ export const developmentToolsCategoryContent: any = {
     //     'Upload and inspect HAR (HTTP Archive) files to analyze network requests, responses, headers, payloads, and timings.',
     // },
   ],
+  Category181: [
+    {
+      url: '/test-data-generator',
+      title: 'Test Data Generator',
+      description:
+        'Create seeded fake user records with safe phone numbers and emails, then export as CSV, JSON, SQL or Markdown.',
+    },
+    {
+      url: '/test-file-generator',
+      title: 'Test File Generator',
+      description:
+        'Create PDF, image, CSV, JSON, audio, video and broken files at an exact size to test uploads.',
+    },
+  ],
 };
 
 export const PATHS = {
@@ -1869,6 +1885,8 @@ export const PATHS = {
   BASE64_TO_IMAGE_CONVERTER: '/base64-to-image-converter',
   TIME_CALCULATOR: '/time-calculator',
   HAR_FILE_VIEWER: '/har-file-viewer',
+  TEST_DATA_GENERATOR: '/test-data-generator',
+  TEST_FILE_GENERATOR: '/test-file-generator',
 };
 
 export const developmentToolsRoutes = [
@@ -2610,6 +2628,8 @@ export const developmentToolsRoutes = [
   },
   { path: PATHS.TIME_CALCULATOR, component: <TimeCalculator /> },
   { path: PATHS.HAR_FILE_VIEWER, component: <HarFileViewer /> },
+  { path: PATHS.TEST_DATA_GENERATOR, component: <TestDataGenerator /> },
+  { path: PATHS.TEST_FILE_GENERATOR, component: <TestFileGenerator /> },
 ];
 
 // lorem ipsum text

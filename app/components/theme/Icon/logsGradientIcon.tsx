@@ -22,8 +22,8 @@ const LogsGradientIcon = (props: React.SVGProps<SVGSVGElement>) => (
         y2="2.64671"
         gradientUnits="userSpaceOnUse"
       >
-        <stop stop-color="#16FCA9" />
-        <stop offset="1" stop-color="#00D1FF" />
+        <stop stopColor="#16FCA9" />
+        <stop offset="1" stopColor="#00D1FF" />
       </linearGradient>
     </defs>
   </svg>

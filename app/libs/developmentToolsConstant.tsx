@@ -19395,4 +19395,187 @@ SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c`,
       og_image: '/images/og-images/Cover.png',
     },
   },
+  [`test-data-generator`]: {
+    hero_section: {
+      title: 'Test Data Generator',
+      description:
+        'Create reproducible fake user records for six countries, with safe phone numbers and emails, and export them as CSV, JSON, SQL or Markdown.',
+    },
+    development_tools_list: [
+      { tool: 'Random CSV Generator', url: PATHS.RANDOM_CSV_GENERATOR },
+      { tool: 'JSON Generator', url: PATHS.RANDOM_JSON_DATA_GENERATOR },
+      { tool: 'Random Address Generator', url: PATHS.RANDOM_ADDRESS_GENERATOR },
+      { tool: 'Random GUID Generator', url: PATHS.RANDOM_GUID_GENERATOR },
+      { tool: 'Credit Card Generator', url: PATHS.CREDIT_CARD_GENERATOR },
+      { tool: 'CSV to TXT', url: PATHS.CSV_TO_TEXT_CONVERTER },
+    ],
+    development_tools_about_details: {
+      about_title: 'What is the Test Data Generator?',
+      about_description: [
+        {
+          description:
+            'The test data generator builds fake user records (names, emails, phone numbers, addresses and dates of birth) for India, the United States, the United Kingdom, Germany, France and Australia. Everything is generated in your browser.',
+        },
+        {
+          description:
+            'Phone numbers use ranges set aside for fiction wherever a country has one. India has no such range, so those numbers are clearly marked and should never be called or messaged. Emails only use example.com, example.org and example.net.',
+        },
+        {
+          description:
+            'The data includes cases that often break forms: umlauts, accents, apostrophes, postcodes starting with zero and addresses containing commas.',
+        },
+      ],
+    },
+    development_tools_steps_guide: {
+      guide_title: 'How to Use the Test Data Generator',
+      guide_description: 'Generate test records in a few steps:',
+      steps: [
+        {
+          step_key: 'Step 1:',
+          step_title: 'Choose country and rows:',
+          step_description:
+            'Pick a country and a data type, then enter between 1 and 500 rows.',
+        },
+        {
+          step_key: 'Step 2:',
+          step_title: 'Adjust if needed:',
+          step_description:
+            'Open More options to choose individual columns, the seed or the SQL table name.',
+        },
+        {
+          step_key: 'Step 3:',
+          step_title: 'Export:',
+          step_description:
+            'Choose CSV, JSON, SQL or Markdown, then copy or download the result.',
+        },
+        {
+          step_key: 'Step 4:',
+          step_title: 'Keep the seed:',
+          step_description:
+            'The same seed, country and row count always produce the same records, so you can share them in a bug report.',
+        },
+      ],
+    },
+    development_tools_how_use: {
+      how_use_title: 'How It’s Used',
+      how_use_description: 'Common use cases:',
+      point: [
+        {
+          title: 'Form testing',
+          description:
+            'Check sign-up and profile forms with accented names and varied address formats.',
+        },
+        {
+          title: 'Database seeding',
+          description:
+            'Export INSERT statements to fill a staging table with predictable rows.',
+        },
+        {
+          title: 'Import testing',
+          description:
+            'Download CSV or JSON files to test bulk upload and parsing.',
+        },
+      ],
+    },
+    meta_data: {
+      meta_title: 'Test Data Generator – Safe Fake User Data',
+      meta_description:
+        'Generate seeded fake names, emails, phones and addresses for six countries. Export to CSV, JSON, SQL or Markdown.',
+      og_title: 'Test Data Generator – Developer Utility',
+      og_description:
+        'Reproducible fake user data with safe phone numbers and emails.',
+      og_image: '/images/og-images/Cover.png',
+    },
+  },
+  [`test-file-generator`]: {
+    hero_section: {
+      title: 'Test File Generator',
+      description:
+        'Create real test files at an exact size, including broken and tricky ones, without uploading anything.',
+    },
+    development_tools_list: [
+      { tool: 'Test Data Generator', url: PATHS.TEST_DATA_GENERATOR },
+      { tool: 'Random CSV Generator', url: PATHS.RANDOM_CSV_GENERATOR },
+      { tool: 'JSON Generator', url: PATHS.RANDOM_JSON_DATA_GENERATOR },
+      { tool: 'Placeholder Image Generator', url: PATHS.PLACEHOLDER_IMAGE_GENERATOR },
+      { tool: 'Image Resizer', url: PATHS.IMAGE_RESIZER },
+      { tool: 'Image to Base64', url: PATHS.IMAGE_TO_BASE64_CONVERTER },
+    ],
+    development_tools_about_details: {
+      about_title: 'What is the Test File Generator?',
+      about_description: [
+        {
+          description:
+            'The test file generator builds PDF, PNG, JPG, CSV, JSON, text, WAV, video and binary files in your browser, so you can check how an application handles uploads.',
+        },
+        {
+          description:
+            'Sizes can be entered in decimal units (1 MB is 1,000,000 bytes) or binary units (1 MiB is 1,048,576 bytes). Mixing the two up is a common cause of size limit bugs.',
+        },
+        {
+          description:
+            'Video is recorded in real time, so it has an approximate length and no exact size. If you need a video file of an exact size for a limit test, choose Any file type with the extension mp4. That file will not play.',
+        },
+      ],
+    },
+    development_tools_steps_guide: {
+      guide_title: 'How to Use the Test File Generator',
+      guide_description: 'Create a file in a few steps:',
+      steps: [
+        {
+          step_key: 'Step 1:',
+          step_title: 'Choose a file type:',
+          step_description:
+            'Pick a document, image, data, audio, video or broken file.',
+        },
+        {
+          step_key: 'Step 2:',
+          step_title: 'Set the size:',
+          step_description:
+            'Type a size or pick a preset. Some types also have options such as pages or pixel dimensions.',
+        },
+        {
+          step_key: 'Step 3:',
+          step_title: 'Create:',
+          step_description:
+            'Click Create file and check the exact byte count shown.',
+        },
+        {
+          step_key: 'Step 4:',
+          step_title: 'Download:',
+          step_description:
+            'Save the file and upload it to the application you are testing.',
+        },
+      ],
+    },
+    development_tools_how_use: {
+      how_use_title: 'How It’s Used',
+      how_use_description: 'Common use cases:',
+      point: [
+        {
+          title: 'Size limits',
+          description:
+            'Create files one byte under, exactly at and one byte over an upload limit.',
+        },
+        {
+          title: 'File validation',
+          description:
+            'Check that renamed, truncated or empty files are rejected with a clear message.',
+        },
+        {
+          title: 'Performance testing',
+          description:
+            'Upload large files with random content, which proxies cannot compress.',
+        },
+      ],
+    },
+    meta_data: {
+      meta_title: 'Test File Generator – Files of Exact Size',
+      meta_description:
+        'Create PDF, image, CSV, JSON, audio, video and broken test files at an exact size in your browser.',
+      og_title: 'Test File Generator – Developer Utility',
+      og_description: 'Exact-size files for testing uploads.',
+      og_image: '/images/og-images/Cover.png',
+    },
+  },
 };
