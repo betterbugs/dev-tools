@@ -1,6 +1,6 @@
 import 'antd/dist/reset.css';
 import './styles/global.scss';
-import { Poppins } from 'next/font/google';
+import { Poppins, Inter_Tight, Manrope } from 'next/font/google';
 import { AntdRegistry } from '@ant-design/nextjs-registry';
 import Script from 'next/script';
 import ClientLayout from './ClientLayout';
@@ -10,9 +10,26 @@ const inter = Poppins({
   weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
 });
 
+// Brand type for the site chrome and landing page (matches betterbugs.io).
+const heroFont = Inter_Tight({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-hero',
+});
+const headingFont = Manrope({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-manrope',
+});
+
 const RootLayout = ({ children }: { children: React.ReactNode }) => {
   return (
-    <html lang="en" className="dark" data-theme="dark">
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`dark ${heroFont.variable} ${headingFont.variable}`}
+      data-theme="dark"
+    >
       <head>
         <meta
           name="google-site-verification"

@@ -33,6 +33,17 @@ module.exports = {
       height: {
         84: '22rem',
       },
+      keyframes: {
+        rise: {
+          from: { opacity: '0', transform: 'translateY(14px)' },
+          to: { opacity: '1', transform: 'none' },
+        },
+        pop: { '50%': { transform: 'scale(1.35)' } },
+        heroDrift: {
+          from: { transform: 'scale(1.08)' },
+          to: { transform: 'scale(1.16) translate3d(-1.5%, 1%, 0)' },
+        },
+      },
     },
     colors: {
       transparent: 'transparent',

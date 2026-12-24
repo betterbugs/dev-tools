@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { DEVELOPMENTTOOLS } from '@/app/libs/developmentToolsConstant';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -9,35 +9,150 @@ import {
   integrationTools,
 } from '@/app/libs/constants';
 import DevelopmentToolsStyles from '../developmentToolsStyles.module.scss';
-import styles from './detailStyles.module.scss';
 import { usePathname } from 'next/navigation';
 import SEOComponent from '@/app/components/theme/SEOComponent/SEOComponent';
 import { detectBrowser } from '@/app/libs/helpers';
 import EdgeIcon from '@/app/components/theme/Icon/edgeIcon';
-import { dmSans } from '@/app/libs/dmSans';
-import { PAINT, paintCanvas, type PaintOptions } from '@/app/libs/paintCanvas';
+import { useTheme } from '@/app/contexts/themeContext';
+import { classify, classifyBasis, type CategoryGroup } from '@/app/libs/toolClassify';
 
-// Same painted skies as the listing page, without the ridge lines
-const HERO_PAINT: PaintOptions = { ...PAINT.tall, tallK: 1, ridges: [], peak: undefined };
-const CTA_PAINT: PaintOptions = { ...PAINT.cta, ridges: [] };
+const LOOM_URL =
+  'https://www.loom.com/share/beb5310bed634e4783d10becd4a291f2?sid=7bcb9a6f-0290-4d5b-9eb0-12ed04e9167e';
 
-const toolInitials = (title: string = '') => {
-  const words = title.replace(/[^a-zA-Z0-9 ]/g, '').split(' ').filter(Boolean);
-  if (words.length === 0) return '·';
-  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
-  return (words[0][0] + words[1][0]).toUpperCase();
+
+const CROSS =
+  "absolute ml-[-4px] mt-[-4px] h-[9px] w-[9px] opacity-50 max-[700px]:hidden before:absolute before:left-1 before:top-0 before:h-[9px] before:w-px before:bg-white before:content-[''] after:absolute after:left-0 after:top-1 after:h-px after:w-[9px] after:bg-white after:content-['']";
+const RAILS = [
+  'left-[calc(var(--gutter)_+_(100%_-_2_*_var(--gutter))_/_6_*_0)]',
+  'left-[calc(var(--gutter)_+_(100%_-_2_*_var(--gutter))_/_6_*_1)] max-[700px]:hidden',
+  'left-[calc(var(--gutter)_+_(100%_-_2_*_var(--gutter))_/_6_*_2)] max-[700px]:hidden',
+  'left-[calc(var(--gutter)_+_(100%_-_2_*_var(--gutter))_/_6_*_3)]',
+  'left-[calc(var(--gutter)_+_(100%_-_2_*_var(--gutter))_/_6_*_4)] max-[700px]:hidden',
+  'left-[calc(var(--gutter)_+_(100%_-_2_*_var(--gutter))_/_6_*_5)] max-[700px]:hidden',
+  'right-[var(--gutter)]',
+];
+const CROSSES = [
+  'left-[calc(var(--gutter)_+_(100%_-_2_*_var(--gutter))_/_6_*_0)] top-[220px]',
+  'left-[calc(var(--gutter)_+_(100%_-_2_*_var(--gutter))_/_6_*_2)] top-[220px]',
+  'left-[calc(var(--gutter)_+_(100%_-_2_*_var(--gutter))_/_6_*_4)] top-[220px]',
+  'left-[calc(var(--gutter)_+_(100%_-_2_*_var(--gutter))_/_6_*_6)] top-[220px]',
+];
+
+const Rails = ({ crosses }: { crosses?: boolean }) => (
+  <div className="pointer-events-none absolute inset-0 z-[1]" aria-hidden="true">
+    {RAILS.map(cls => (
+      <i key={cls} className={`absolute bottom-0 top-0 w-px bg-white/[0.08] ${cls}`} />
+    ))}
+    {crosses && CROSSES.map(cls => <b key={cls} className={`${CROSS} ${cls}`} />)}
+  </div>
+);
+
+const CATEGORY_DOT: Record<CategoryGroup, string> = {
+  'Text Lab': 'bg-[#38bdf8]',
+  'Code Forge': 'bg-[#00da92]',
+  ConvertX: 'bg-[#f05d5d]',
+  'Genie Hub': 'bg-[#f5a524]',
+  'Dev Utils': 'bg-[#ec5fa8]',
 };
 
-const ArrowIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M7 17 17 7M8 7h9v9" />
-  </svg>
+const INTEGRATION_LOGOS = [
+  { name: 'Jira', logo: '/images/integrations/jira.png' },
+  { name: 'Linear', logo: '/images/integrations/linear.png' },
+  { name: 'Slack', logo: '/images/integrations/slack.png' },
+  { name: 'GitHub', logo: '/images/integrations/github.png' },
+  { name: 'ClickUp', logo: '/images/integrations/clickup.png' },
+  { name: 'Sentry', logo: '/images/integrations/sentry.png' },
+  { name: 'Azure Boards', logo: '/images/integrations/azure-boards.png' },
+  { name: 'Trello', logo: '' },
+  { name: 'Asana', logo: '' },
+  { name: 'MS Teams', logo: '' },
+];
+const integrationUrl = (name: string) =>
+  integrationTools.find(t => t.name === name)?.url ?? '#';
+
+const WRAP = 'mx-auto w-full max-w-[1380px] px-[clamp(16px,4vw,60px)]';
+const HEADING = "[font-family:var(--font-heading),'Manrope',sans-serif]";
+const RISE = 'animate-[rise_0.9s_cubic-bezier(0.2,0.7,0.1,1)_both]';
+const GLASS =
+  'border-white/15 !bg-[rgba(8,8,8,0.78)] shadow-[0_50px_140px_-50px_rgba(0,218,146,0.35)] backdrop-blur-[18px]';
+const PROMO =
+  'relative isolate grid grid-cols-1 gap-[clamp(24px,4vw,56px)] overflow-hidden rounded-[22px] border border-white/10 p-[clamp(26px,4vw,52px)] min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] before:absolute before:inset-0 before:-z-10 before:content-[""] before:[background:radial-gradient(600px_300px_at_0%_0%,rgba(0,218,146,0.14),transparent_60%),radial-gradient(500px_260px_at_100%_100%,rgba(0,218,146,0.08),transparent_60%)]';
+const CTA =
+  'inline-flex h-11 items-center gap-2.5 whitespace-nowrap rounded-full bg-primary pl-3.5 pr-[5px] text-[15px] font-semibold !text-black no-underline [&:hover_.arw]:rotate-45';
+const CTA_ARROW =
+  'arw grid h-[34px] w-[34px] place-items-center rounded-full bg-black text-white transition-transform duration-300';
+const B = 'font-semibold text-white';
+const FEATURES = [
+  {
+    icon: 'M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8zM19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z',
+    text: (
+      <>
+        Use <b className={B}>AI</b> to reproduce and fix bugs
+      </>
+    ),
+  },
+  {
+    icon: 'M4.5 6h9A2.5 2.5 0 0 1 16 8.5v7a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 2 15.5v-7A2.5 2.5 0 0 1 4.5 6zM17 10l5-3v10l-5-3z',
+    text: (
+      <>
+        <b className={B}>Screen Recording</b> with <b className={B}>Rewind</b> (up to 2-min)
+      </>
+    ),
+  },
+  {
+    icon: 'M5 4h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 9h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z',
+    text: (
+      <>
+        Capture <b className={B}>backend logs</b> with every bug report
+      </>
+    ),
+  },
+  {
+    icon: 'M18 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM6 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm12 7a3 3 0 1 1 0 6 3 3 0 0 1 0-6z',
+    text: (
+      <>
+        Assign bugs and <b className={B}>share</b> at single click
+      </>
+    ),
+  },
+];
+
+const FeatureGrid = ({ dim }: { dim?: boolean }) => (
+  <div className="relative grid grid-cols-1 content-center gap-3 min-[520px]:grid-cols-2">
+    {FEATURES.map((f, i) => (
+      <div
+        key={i}
+        className={`flex min-h-[120px] flex-col gap-3.5 rounded-[14px] border border-white/10 px-[18px] py-5 transition-colors duration-200 hover:border-primary/40 ${dim ? 'bg-[rgba(7,7,7,0.85)]' : 'bg-[#070707]'}`}
+      >
+        <span className="grid h-[34px] w-[34px] place-items-center rounded-[9px] bg-primary/10 text-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d={f.icon} />
+          </svg>
+        </span>
+        <span className="text-[15px] leading-[1.35] text-white/85">{f.text}</span>
+      </div>
+    ))}
+    <span
+      className="absolute left-1/2 top-1/2 z-[2] hidden h-[46px] w-[46px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black text-primary shadow-[0_0_0_6px_#0b0b0b] min-[520px]:grid"
+      aria-hidden="true"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
+      </svg>
+    </span>
+  </div>
 );
+
+// Restyles the (data-driven) article copy below without touching its logic.
+const ARTICLE =
+  "min-w-0 [&_h4]:!mb-4 [&_h4]:!mt-0 [&_h4]:!text-[clamp(26px,3vw,40px)] [&_h4]:!font-medium [&_h4]:!leading-[1.05] [&_h4]:!tracking-[-0.035em] [&_h4]:[font-family:var(--font-heading),'Manrope',sans-serif] [&_h5]:!mb-4 [&_h5]:!mt-0 [&_h5]:!text-[clamp(26px,3vw,40px)] [&_h5]:!font-medium [&_h5]:!leading-[1.05] [&_h5]:!tracking-[-0.035em] [&_h5]:[font-family:var(--font-heading),'Manrope',sans-serif] [&_p]:max-w-[72ch] [&_p]:!text-[17px] [&_p]:!leading-[1.65] [&_li]:!leading-[1.65] [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_img]:h-auto [&_img]:max-w-full [&_p]:break-words [&_li]:break-words [&_pre]:!rounded-xl [&_pre]:!border-white/10 [&_pre]:!bg-[#070707]";
 
 const PageClient = ({ slug }: { slug: string }) => {
   const [browser, setBrowser] = useState('chrome');
-  const heroPaintRef = useRef<HTMLCanvasElement>(null);
-  const ctaPaintRef = useRef<HTMLCanvasElement>(null);
+  const { isLightTheme } = useTheme();
+  const logoSrc = isLightTheme
+    ? '/images/bb-logo-light.svg'
+    : '/images/bb-logo.svg';
 
   useEffect(() => {
     setBrowser(detectBrowser());
@@ -61,35 +176,35 @@ const PageClient = ({ slug }: { slug: string }) => {
     (tool: any) => tool.path === pathname
   );
 
-  // Hero title: last word gets the green highlight
-  const heroTitle: string =
-    hero_section?.title || meta_data?.og_title || meta_data?.meta_title || slug;
-  const titleWords = heroTitle.trim().split(/\s+/);
-  const titleLast = titleWords.pop() ?? '';
-  const titleLead = titleWords.join(' ');
-
-  // Paint the hero and CTA skies after mount; repaint when they resize
-  useEffect(() => {
-    const hero = heroPaintRef.current;
-    const cta = ctaPaintRef.current;
-    if (!hero && !cta) return;
-    const paint = () => {
-      if (hero) paintCanvas(hero, HERO_PAINT);
-      if (cta) paintCanvas(cta, CTA_PAINT);
-    };
-    paint();
-    let timer = 0;
-    const ro = new ResizeObserver(() => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(paint, 150);
-    });
-    if (hero) ro.observe(hero);
-    if (cta) ro.observe(cta);
-    return () => {
-      window.clearTimeout(timer);
-      ro.disconnect();
-    };
-  }, []);
+  const heroWords = String(hero_section?.title ?? slug)
+    .split(' ')
+    .filter(Boolean);
+  const markIdx = heroWords.length >= 3 ? 2 : Math.max(heroWords.length - 1, 0);
+  const lineOne = heroWords.slice(0, markIdx).join(' ');
+  const lineTwo = heroWords.slice(markIdx + 1).join(' ');
+  const markWord = heroWords[markIdx] ?? '';
+  const category = classify(String(hero_section?.title ?? ''), pathname ?? '');
+  const basis = classifyBasis(String(hero_section?.title ?? ''), pathname ?? '');
+  const categoryLabel = `${category} · ${basis === 'All' ? 'Tools' : basis}`;
+  const frameless = pathname === '/text-lowercase-converter' || pathname === '/text-uppercase-converter';
+  const chromeLabel = browser === 'edge' ? 'Add to Edge' : 'Add to Chrome';
+  const BrowserIcon =
+    browser === 'edge' ? (
+      <EdgeIcon className="h-5 w-5" />
+    ) : (
+      <Image src="/images/chrome.svg" width={20} height={20} alt="" unoptimized />
+    );
+  const cta = (
+    <Link target="_blank" href={Extension_URL} className={CTA}>
+      {BrowserIcon}
+      {chromeLabel}
+      <span className={CTA_ARROW}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M7 17 17 7M8 7h9v9" />
+        </svg>
+      </span>
+    </Link>
+  );
 
   return (
     <>
@@ -100,104 +215,166 @@ const PageClient = ({ slug }: { slug: string }) => {
         ogDescription={meta_data?.og_description}
         ogImage={meta_data?.og_image}
       />
-      <div className={`${styles.page} ${dmSans.variable}`}>
-        {/* ───────── Hero ───────── */}
-        <section className={styles.hero}>
-          <canvas ref={heroPaintRef} className={styles.paint} aria-hidden="true" />
-          <div className={styles.veil} aria-hidden="true" />
-          <div className={styles.cols} aria-hidden="true">
-            {[0, 1, 2, 3, 4, 5].map(i => (
-              <span key={i} />
-            ))}
+      <div className={`overflow-x-clip text-white ${DevelopmentToolsStyles.pageContainer}`}>
+        {/* 1. Title + BetterBugs promo */}
+        <section
+          className="relative isolate -mt-[84px] overflow-hidden"
+          aria-labelledby="tool-h1"
+        >
+          <div className="absolute inset-0 -z-20 bg-[#2a3b38]" aria-hidden="true">
+            <Image
+              src="/images/hero-sky.webp"
+              alt=""
+              fill
+              priority
+              unoptimized
+              sizes="100vw"
+              className="scale-[1.08] object-cover object-[center_22%] animate-[heroDrift_30s_ease-in-out_infinite_alternate] motion-reduce:animate-none"
+            />
           </div>
-          <div className={styles.container}>
-            <div className={styles.heroInner}>
-              <nav className={styles.crumbs} aria-label="Breadcrumb">
-                <Link href="/">All tools</Link>
-                <span>/</span>
-                <b>{heroTitle}</b>
-              </nav>
-              <h1 className={styles.title}>
-                {titleLead}
-                {titleLead ? ' ' : ''}
-                <mark>{titleLast}</mark>
+          <div
+            className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,0.5)_0%,rgba(0,0,0,0.1)_28%,rgba(0,0,0,0.35)_55%,#000_88%)]"
+            aria-hidden="true"
+          />
+          <Rails crosses />
+          <div
+            className={`${WRAP} relative z-[2] pb-[clamp(56px,7vw,90px)] pt-[clamp(110px,14vh,140px)] text-center`}
+          >
+            <nav
+              aria-label="Breadcrumb"
+              className={`inline-flex flex-wrap items-center justify-center gap-2 text-xs font-medium uppercase tracking-[0.06em] text-white/80 ${RISE}`}
+            >
+              <Link href="/" className="!text-white/80 hover:!text-primary">
+                Dev tools
+              </Link>
+              <span className="opacity-50">/</span>
+              <span className="inline-flex items-center gap-[7px] rounded-full border border-white/20 bg-black/35 px-2.5 py-1">
+                <i className={`h-1.5 w-1.5 rounded-[1px] ${CATEGORY_DOT[category]}`} />
+                {categoryLabel}
+              </span>
+            </nav>
+            {hero_section && (
+              <h1
+                id="tool-h1"
+                className={`${HEADING} ${RISE} !mb-0 !mt-[22px] !text-[clamp(40px,5.4vw,82px)] !font-medium uppercase break-words !leading-[1.08] tracking-[-0.01em] text-white min-[700px]:!leading-[0.95]`}
+              >
+                {lineOne && <span className="block">{lineOne}</span>}
+                <span className="block">
+                  <mark className="my-[0.06em] inline-block bg-primary px-[0.12em] pb-[0.02em] pt-[0.06em] leading-none text-black min-[700px]:my-0">
+                    {markWord}
+                  </mark>
+                  {lineTwo && <> {lineTwo}</>}
+                </span>
               </h1>
-              {hero_section?.description && (
-                <p className={styles.desc}>
-                  {hero_section.description
-                    .split('BetterBugs.io')
-                    .map((part: any, index: any, arr: any) => (
-                      <React.Fragment key={index}>
-                        {part}
-                        {index !== arr.length - 1 && (
-                          <a
-                            href="https://BetterBugs.io"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            BetterBugs.io
-                          </a>
-                        )}
-                      </React.Fragment>
-                    ))}
+            )}
+
+            <div
+              className={`${PROMO} ${GLASS} mx-auto mt-[clamp(36px,4.5vw,56px)] max-w-[1180px] text-left ${RISE}`}
+            >
+              <div>
+                <Image
+                  src={logoSrc}
+                  alt="BetterBugs Logo"
+                  width={130}
+                  height={22}
+                  className="h-[26px] w-auto"
+                  unoptimized
+                />
+                <h2
+                  className={`${HEADING} !mb-3 !mt-[22px] text-[clamp(30px,3.6vw,46px)] !font-medium !leading-[1.04] tracking-[-0.035em]`}
+                >
+                  The essential <span className="text-primary">AI</span> companion every QA needs
+                </h2>
+                <p className="!mb-[26px] text-base text-white/60">
+                  Swiftly document and share bugs like never before.
                 </p>
-              )}
-              <div className={styles.badges}>
-                <span>Free forever</span>
-                <span>No sign-up</span>
-                <span>Runs in your browser</span>
+                {cta}
+                <p className="!mb-0 !mt-3.5 text-[13px] text-white/40">
+                  Free Forever. No Credit Card Required.
+                </p>
               </div>
+              <FeatureGrid dim />
             </div>
           </div>
         </section>
 
-        {/* ───────── The tool, in its own window ───────── */}
-        <section className={styles.workspaceSection}>
-          <div className={styles.container}>
-            <div className={styles.workspace}>
-              <div className={styles.workspaceBar}>
-                <i />
-                <i />
-                <i />
-                <code>dev-tools / {slug}</code>
-                <em>Runs locally</em>
+        {/* 2. Tool */}
+        <section className="pt-[clamp(40px,5vw,64px)]">
+          <div className={WRAP}>
+            {frameless ? (
+              currentTool?.component
+            ) : (
+              <div
+                role="region"
+                aria-label="Tool"
+                className="mx-auto max-w-[1180px] overflow-hidden rounded-[20px] border border-white/15 bg-[#0a0a0a] shadow-[0_50px_140px_-50px_rgba(0,218,146,0.35)]"
+              >
+                <div className="flex items-center gap-2.5 border-b border-white/10 px-4 py-3 text-[13px] text-white/60">
+                  <span className="flex gap-1.5" aria-hidden="true">
+                    <i className="h-[9px] w-[9px] rounded-full bg-[#2c2c2c]" />
+                    <i className="h-[9px] w-[9px] rounded-full bg-[#2c2c2c]" />
+                    <i className="h-[9px] w-[9px] rounded-full bg-[#2c2c2c]" />
+                  </span>
+                  <span className="ml-1.5 min-w-0 truncate font-mono text-xs text-white/75">{slug}</span>
+                </div>
+                <div className="overflow-x-auto p-3 md:p-6">{currentTool ? currentTool?.component : null}</div>
               </div>
-              <div className={styles.workspaceBody}>
-                {currentTool ? currentTool?.component : null}
-              </div>
-            </div>
+            )}
           </div>
         </section>
 
-        <div className={styles.container}>
-          {/* ───────── Write-up ───────── */}
-            {/* Tool description section */}
-            <section className={styles.docSection}>
-              <div className={styles.docLayout}>
-                {development_tools_list?.length > 0 && (
-                  <aside className={styles.rail} aria-label="Other tools">
-                    <div className={styles.railHead}>
-                      <span>Keep going</span>
-                      <b>Other tools</b>
-                    </div>
-                    <nav className={styles.railList}>
-                      {development_tools_list?.map((tool: any, index: any) => (
-                        <Link key={index} href={tool?.url} className={styles.railItem}>
-                          <i aria-hidden="true">{toolInitials(tool?.tool)}</i>
-                          <span>{tool?.tool}</span>
-                          <ArrowIcon />
-                        </Link>
-                      ))}
-                    </nav>
-                    <Link href="/" className={styles.railAll}>
-                      Browse all tools
-                      <ArrowIcon />
-                    </Link>
-                  </aside>
-                )}
+        {/* 3. Other tools + article */}
+        <section className="py-[clamp(72px,9vw,120px)]">
+          <div
+            className={`${WRAP} grid items-start gap-[clamp(28px,4vw,64px)] min-[980px]:grid-cols-[280px_minmax(0,1fr)]`}
+          >
+            {development_tools_list?.length > 0 && (
+              <aside
+                aria-label="Other tools"
+                className="order-2 rounded-2xl border border-white/10 bg-[#0b0b0b] px-4 py-5 min-[980px]:sticky min-[980px]:top-[104px] min-[980px]:order-none"
+              >
+                <h2
+                  className={`${HEADING} !mb-3.5 !mt-0 px-1 text-xl !font-medium tracking-[-0.03em]`}
+                >
+                  Other Tools
+                </h2>
+                <ul className="m-0 grid list-none gap-1.5 p-0">
+                  {development_tools_list?.map((tool: any, index: any) => (
+                    <li key={index}>
+                      <Link
+                        href={tool?.url}
+                        className="group flex items-center justify-between gap-2.5 rounded-[10px] border border-white/10 bg-[#070707] p-3 text-[15px] !text-white transition-colors duration-200 hover:border-primary/45 hover:bg-[#0e0e0e]"
+                      >
+                        {tool?.tool}
+                        <svg
+                          className="shrink-0 text-white/40 transition-transform duration-300 group-hover:rotate-45 group-hover:text-primary"
+                          width="13"
+                          height="13"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.4"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M7 17 17 7M8 7h9v9" />
+                        </svg>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href="/"
+                  className="mt-3.5 flex justify-center text-sm !text-primary hover:underline"
+                >
+                  Browse all tools →
+                </Link>
+              </aside>
+            )}
 
-                {/* Q&A Panel - 80% width, scrollable */}
-                <div className={styles.article}>
+            <article className={ARTICLE}>
+              <div>
                   {/* about section */}
                   <div>
                     {development_tools_about_details?.about_title && (
@@ -998,80 +1175,121 @@ const PageClient = ({ slug }: { slug: string }) => {
                         )}
                     </div>
                   )}
-                </div>
               </div>
-            </section>
+            </article>
+          </div>
+        </section>
 
-        </div>
-
-        {/* ───────── Closing CTA ───────── */}
-        <section className={styles.cta}>
-          <canvas ref={ctaPaintRef} className={styles.paint} aria-hidden="true" />
-          <div className={styles.ctaVeil} aria-hidden="true" />
-          <div className={styles.container}>
-            <div className={styles.ctaGrid}>
+        {/* 4. BetterBugs promo */}
+        <section className="pb-[clamp(28px,3vw,40px)]">
+          <div className={WRAP}>
+            <div className={`${PROMO} bg-[#0b0b0b]`}>
               <div>
-                <span className={styles.ctaTag}>
-                  <b>02</b> / BetterBugs
-                </span>
-                <h2 className={styles.ctaTitle}>
-                  The AI companion
-                  <span>
-                    every QA <mark>needs</mark>
-                  </span>
+                <Image
+                  src={logoSrc}
+                  alt="BetterBugs Logo"
+                  width={130}
+                  height={22}
+                  className="h-[26px] w-auto"
+                  unoptimized
+                />
+                <h2
+                  className={`${HEADING} !mb-3 !mt-[22px] text-[clamp(28px,3vw,42px)] !font-medium !leading-[1.04] tracking-[-0.035em]`}
+                >
+                  The essential <span className="text-primary">AI</span> companion every QA needs
                 </h2>
-                <p className={styles.ctaCopy}>
-                  Swiftly document and share bugs like never before: screen,
-                  console and network logs captured in one click.
+                <p className="!mb-6 text-base text-white/60">
+                  Swiftly document and share bugs like never before.
                 </p>
-                <div className={styles.ctaActions}>
-                  <Link target="_blank" href={Extension_URL} className={styles.btnGreen}>
-                    {browser === 'edge' ? (
-                      <EdgeIcon className="w-6 h-6" />
-                    ) : (
-                      <Image src="/images/chrome.svg" width={24} height={24} alt="" />
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {cta}
+                  <Link
+                    href={LOOM_URL}
+                    target="_blank"
+                    aria-label="Watch the BetterBugs demo video"
+                    className="grid h-12 w-12 place-items-center rounded-full bg-white !text-black transition-transform duration-300 hover:scale-[1.08]"
+                  >
+                    <svg className="ml-[3px]" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M6 4l14 8-14 8z" />
+                    </svg>
+                  </Link>
+                  <span className="text-[13px] text-white/60">Watch demo</span>
+                </div>
+                <p className="!mb-0 !mt-4 text-[13px] text-white/40">
+                  Free Forever. No Credit Card Required.
+                </p>
+              </div>
+              <FeatureGrid />
+            </div>
+          </div>
+        </section>
+
+        {/* 5. Integrations */}
+        <section className="relative isolate overflow-hidden border-b border-white/10" aria-labelledby="integ-h">
+          <div className="absolute inset-0 -z-20 bg-[#5a463d]" aria-hidden="true">
+            <Image
+              src="/images/hero-sky.webp"
+              alt=""
+              fill
+              unoptimized
+              sizes="100vw"
+              className="object-cover object-[center_86%]"
+            />
+          </div>
+          <div
+            className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#000_0%,rgba(0,0,0,0.25)_14%,rgba(0,0,0,0.18)_78%,#000_100%)]"
+            aria-hidden="true"
+          />
+          <Rails />
+          <div
+            className={`${WRAP} pb-[clamp(110px,12vw,170px)] pt-[clamp(64px,7vw,96px)]`}
+          >
+            <div className="grid items-end gap-x-12 gap-y-5 min-[860px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+              <div>
+                <p className="!m-0 pb-2 text-xs font-medium uppercase tracking-[0.06em] text-white/80">
+                  Integrations
+                </p>
+                <h2
+                  id="integ-h"
+                  className={`${HEADING} !m-0 text-[clamp(34px,4.6vw,56px)] !font-medium !leading-[1.02] tracking-[-0.035em]`}
+                >
+                  Two-way sync<br /> with <span className="text-primary">popular tools.</span>
+                </h2>
+              </div>
+              <p className="!m-0 max-w-[40ch] text-[17px] text-white/85 min-[860px]:justify-self-end">
+                When a bug needs more than a converter, BetterBugs sends the full report to the
+                tracker your team already uses.
+              </p>
+            </div>
+            <ul
+              className="mt-[clamp(40px,5vw,72px)] grid list-none grid-cols-2 items-center justify-items-center gap-x-4 gap-y-[clamp(36px,5vw,64px)] p-0 min-[860px]:grid-cols-5"
+              aria-label="Integrations"
+            >
+              {INTEGRATION_LOGOS.map(item => (
+                <li key={item.name}>
+                  <Link
+                    href={integrationUrl(item.name)}
+                    className="flex items-center gap-3 !text-white opacity-90 transition duration-300 hover:-translate-y-[3px] hover:opacity-100"
+                  >
+                    {item.logo && (
+                      <Image
+                        src={item.logo}
+                        alt=""
+                        width={34}
+                        height={34}
+                        unoptimized
+                        className="h-[clamp(26px,2.4vw,34px)] w-auto"
+                      />
                     )}
-                    {browser === 'edge' ? 'Add to Edge' : 'Add to Chrome'}
-                    <span aria-hidden="true">
-                      <ArrowIcon />
+                    <span
+                      className={`${HEADING} whitespace-nowrap font-semibold tracking-[-0.03em] ${item.logo ? 'text-[clamp(20px,2vw,28px)]' : 'text-[clamp(22px,2.2vw,31px)] font-bold tracking-[-0.04em]'}`}
+                    >
+                      {item.name}
                     </span>
                   </Link>
-                  <Link href="/" className={styles.btnGlass}>
-                    More free tools
-                  </Link>
-                </div>
-                <p className={styles.ctaNote}>Free forever. No credit card required.</p>
-              </div>
-
-              <div className={styles.ctaSide}>
-                <div className={styles.perks}>
-                  <div>
-                    <b>AI</b>
-                    Reproduce and fix bugs faster
-                  </div>
-                  <div>
-                    <b>2 min</b>
-                    Screen recording with Rewind
-                  </div>
-                  <div>
-                    <b>Logs</b>
-                    Backend logs with every report
-                  </div>
-                  <div>
-                    <b>1 click</b>
-                    Assign and share with your team
-                  </div>
-                </div>
-                <div className={styles.integrations}>
-                  <span>Syncs with</span>
-                  {integrationTools?.map((tool, index) => (
-                    <Link key={index} href={tool?.url}>
-                      {tool?.name}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       </div>

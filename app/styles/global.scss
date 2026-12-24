@@ -1165,3 +1165,37 @@ p {
 .jcb {
   background: #2b4a74;
 }
+
+/* ---------- site chrome tokens (pill header, fullscreen menu, footer; ported from betterbugs.io) ---------- */
+:root {
+  --color-brand-green: #00da92;
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --ink: var(--color-black);
+  --paper: var(--color-white);
+  --green: var(--color-brand-green);
+  --muted: color-mix(in srgb, var(--color-white) 62%, transparent);
+  --gutter: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+  --font-heading: var(--font-manrope), "Manrope", sans-serif;
+  --font-body: var(--font-hero), "Inter Tight", sans-serif;
+}
+
+@keyframes footer-hatch {
+  to {
+    background-position: 10px 0;
+  }
+}
+
+@keyframes footer-sway {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(-1.4deg);
+  }
+  60% {
+    transform: rotate(0.9deg);
+  }
+}

@@ -1,197 +1,85 @@
 'use client';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import styles from './listingStyles.module.scss';
-import { dmSans } from './libs/dmSans';
-import markAsset from './assets/bb-mark.svg';
-import { PAINT, paintCanvas, type PaintOptions } from './libs/paintCanvas';
+import Image from 'next/image';
 import SEOComponent from './components/theme/SEOComponent/SEOComponent';
-import { developmentToolsCategoryContent, SEO_META } from './libs/constants';
 import NoDataIcon from './components/theme/Icon/noDataIcon';
-import TextLabIcon from './components/theme/Icon/textLabIcon';
-import CodeForgeIcon from './components/theme/Icon/codeForgeIcon';
-import ConvertXIcon from './components/theme/Icon/convertXIcon';
-import GenieIcon from './components/theme/Icon/genieIcon';
-import DevUtilsIcon from './components/theme/Icon/devUtilsIcon';
+import { developmentToolsCategoryContent, SEO_META } from './libs/constants';
+import {
+  CATEGORY_GROUPS,
+  BASIS,
+  classify,
+  classifyBasis,
+  type CategoryGroup,
+  type BasisType,
+} from './libs/toolClassify';
 
-
-const CATEGORY_GROUPS = [
-  'Text Lab',
-  'Code Forge',
-  'ConvertX',
-  'Genie Hub',
-  'Dev Utils',
-] as const;
-
-type CategoryGroup = (typeof CATEGORY_GROUPS)[number];
-
-// Basis (type) filters
-const BASIS = [
-  'All',
-  'Formatters/Beautifiers',
-  'Converters',
-  'Encoding/Decoding',
-  'Generators',
-  'Color/Image',
-  'Minifiers/Compressors',
-  'Validators/Checkers',
-  'Date/Time',
-] as const;
-
-type BasisType = (typeof BASIS)[number];
-
-const classify = (title: string, url: string): CategoryGroup => {
-  const t = `${title} ${url}`.toLowerCase();
-  if (
-    t.includes('generator') ||
-    t.includes('random') ||
-    t.includes('lorem') ||
-    t.includes('placeholder')
-  )
-    return 'Genie Hub';
-
-  if (
-    t.includes('convert') ||
-    t.includes('converter') ||
-    t.includes('to ') ||
-    t.includes('px-to') ||
-    t.includes('rem-to') ||
-    t.includes('-to-')
-  )
-    return 'ConvertX';
-
-  if (
-    t.includes('minify') ||
-    t.includes('prettify') ||
-    t.includes('formatter') ||
-    t.includes('beautifier') ||
-    t.includes('obfuscator') ||
-    t.includes('html') ||
-    t.includes('css') ||
-    t.includes('xml') ||
-    t.includes('json') ||
-    t.includes('sql') ||
-    t.includes('js')
-  )
-    return 'Code Forge';
-
-  if (
-    t.includes('text') ||
-    t.includes('word') ||
-    t.includes('sentence') ||
-    t.includes('character') ||
-    t.includes('case')
-  )
-    return 'Text Lab';
-
-  return 'Dev Utils';
-};
-
-const classifyBasis = (title: string, url: string): BasisType => {
-  const t = `${title} ${url}`.toLowerCase();
-  if (
-    t.includes('convert') ||
-    t.includes('converter') ||
-    t.includes('-to-') ||
-    /\w+\s+to\s+\w+/.test(t)
-  )
-    return 'Converters';
-
-  if (t.includes('generator') || t.includes('random')) return 'Generators';
-
-  if (t.includes('color') || t.includes('image')) return 'Color/Image';
-
-  if (
-    t.includes('format') ||
-    t.includes('prettify') ||
-    t.includes('beautifier')
-  )
-    return 'Formatters/Beautifiers';
-
-  if (t.includes('minify') || t.includes('compress'))
-    return 'Minifiers/Compressors';
-
-  if (t.includes('validator') || t.includes('validate') || t.includes('check'))
-    return 'Validators/Checkers';
-
-  if (t.includes('base64') || t.includes('encode') || t.includes('decode'))
-    return 'Encoding/Decoding';
-
-  if (t.includes('date') || t.includes('time')) return 'Date/Time';
-
-  return 'All';
-};
-
-const CATEGORY_ICONS: Record<
+const CATEGORY_META: Record<
   CategoryGroup,
-  React.ComponentType<{ className?: string }>
+  { cvar: string; icon: React.ReactNode }
 > = {
-  'Text Lab': TextLabIcon,
-  'Code Forge': CodeForgeIcon,
-  ConvertX: ConvertXIcon,
-  'Genie Hub': GenieIcon,
-  'Dev Utils': DevUtilsIcon,
-};
-
-type SortKey = 'default' | 'az' | 'za';
-type ViewMode = 'grid' | 'list';
-
-const QUICK_SEARCHES = ['JSON', 'Base64', 'Color', 'Case', 'Timestamp', 'URL'];
-const FAVORITES_KEY = 'favoriteTools';
-const RECENT_KEY = 'recentTools';
-const MAX_RECENT = 8;
-const SIGNUP_URL = 'https://app.betterbugs.io/login';
-
-// Same painted sky as the betterbugs.io hero, without the ridge line
-const HERO_PAINT: PaintOptions = { ...PAINT.tall, tallK: 1, ridges: [], peak: undefined };
-
-// Warm dusk sky for the closing call to action
-const CTA_PAINT: PaintOptions = { ...PAINT.cta, ridges: [] };
-
-const initials = (title: string) => {
-  const words = title.replace(/[^a-zA-Z0-9 ]/g, '').split(' ').filter(Boolean);
-  if (words.length === 0) return '·';
-  if (words.length === 1) return words[0].slice(0, 2);
-  return (words[0][0] + words[1][0]).toUpperCase();
-};
-
-const plainText = (text: string, max: number) =>
-  text.length > max ? `${text.slice(0, max).trimEnd()}…` : text;
-
-const readList = (key: string): string[] => {
-  try {
-    const raw = localStorage.getItem(key);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed)
-      ? parsed.filter((x: unknown) => typeof x === 'string')
-      : [];
-  } catch {
-    return [];
-  }
-};
-
-const writeList = (key: string, list: string[]) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(list));
-  } catch (error) {
-    console.error(`Failed to save ${key} to localStorage:`, error);
-  }
-};
-
-const useCountUp = (target: number, duration = 1200) => {
-  const [value, setValue] = useState(0);
-  useEffect(() => {
-    let frame = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const progress = Math.min((now - start) / duration, 1);
-      setValue(Math.round(target * (1 - Math.pow(1 - progress, 3))));
-      if (progress < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [target, duration]);
-  return value;
+  'Text Lab': {
+    cvar: '[--c:#38bdf8]',
+    icon: (
+      <path
+        d="M5 5h14v3M12 5v14M9 19h6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    ),
+  },
+  'Code Forge': {
+    cvar: '[--c:#00da92]',
+    icon: (
+      <path
+        d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    ),
+  },
+  ConvertX: {
+    cvar: '[--c:#f05d5d]',
+    icon: (
+      <path
+        d="M4 8h13l-3-3M20 16H7l3 3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    ),
+  },
+  'Genie Hub': {
+    cvar: '[--c:#f5a524]',
+    icon: (
+      <path
+        d="m5 19 9-9M14 4v3M19 9h-3M17.5 5.5l-2 2M12 2.8l.6 1.4M21.2 12l-1.4-.6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    ),
+  },
+  'Dev Utils': {
+    cvar: '[--c:#ec5fa8]',
+    icon: (
+      <path
+        d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-2.5 2.5-2.5z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+    ),
+  },
 };
 
 interface ToolItem {
@@ -203,138 +91,166 @@ interface ToolItem {
 }
 
 const ArrowIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.4"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <path d="M7 17 17 7M8 7h9v9" />
   </svg>
 );
 
 const StarIcon = ({ filled }: { filled: boolean }) => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    width="17"
+    height="17"
+    viewBox="0 0 24 24"
+    fill={filled ? 'currentColor' : 'none'}
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
   </svg>
 );
 
+const LANDING = "[--lp-green:#00da92] [--lp-text:#ffffff] [--lp-muted:rgba(255,255,255,0.62)] [--lp-faint:rgba(255,255,255,0.4)] [--lp-line:rgba(255,255,255,0.1)] [--lp-line-2:rgba(255,255,255,0.16)] [--lp-panel:#0b0b0b] [--lp-panel-2:#070707] [--lp-hover:#111111] [--lp-card-hover:#0e0e0e] [--lp-input-bg:rgba(0,0,0,0.55)] [--lp-input-focus-bg:rgba(0,0,0,0.75)] [--lp-gutter:clamp(16px,4vw,60px)] [--lp-page-bg:#000] [[data-theme=light]_&]:[--lp-text:#111827] [[data-theme=light]_&]:[--lp-muted:#4b5563] [[data-theme=light]_&]:[--lp-faint:#6b7280] [[data-theme=light]_&]:[--lp-line:#e5e7eb] [[data-theme=light]_&]:[--lp-line-2:#d1d5db] [[data-theme=light]_&]:[--lp-panel:#f9fafb] [[data-theme=light]_&]:[--lp-panel-2:#ffffff] [[data-theme=light]_&]:[--lp-hover:#f3f4f6] [[data-theme=light]_&]:[--lp-card-hover:#ffffff] [[data-theme=light]_&]:[--lp-input-bg:#ffffff] [[data-theme=light]_&]:[--lp-input-focus-bg:#ffffff] [[data-theme=light]_&]:[--lp-page-bg:#ffffff] text-[color:var(--lp-text)] [font-family:var(--font-body),'Inter_Tight',sans-serif]";
+const HERO = "relative isolate overflow-hidden bg-[#2a3b38] text-center text-white [--lp-text:#ffffff] [--lp-muted:rgba(255,255,255,0.78)] [--lp-line-2:rgba(255,255,255,0.16)] [--lp-input-bg:rgba(0,0,0,0.55)] [--lp-input-focus-bg:rgba(0,0,0,0.75)] after:absolute after:inset-0 after:z-[-1] after:content-[''] after:bg-[linear-gradient(180deg,rgba(0,0,0,0.45)_0%,rgba(0,0,0,0.08)_35%,rgba(0,0,0,0.25)_70%,var(--lp-page-bg)_100%)]";
+const CROSS = "absolute ml-[-4px] mt-[-4px] h-[9px] w-[9px] opacity-50 max-[700px]:hidden before:absolute before:left-1 before:top-0 before:h-[9px] before:w-px before:bg-white before:content-[''] after:absolute after:left-0 after:top-1 after:h-px after:w-[9px] after:bg-white after:content-['']";
+const RAILS = [
+  'left-[calc(var(--lp-gutter)_+_(100%_-_2_*_var(--lp-gutter))_/_6_*_0)]',
+  'left-[calc(var(--lp-gutter)_+_(100%_-_2_*_var(--lp-gutter))_/_6_*_1)] max-[700px]:hidden',
+  'left-[calc(var(--lp-gutter)_+_(100%_-_2_*_var(--lp-gutter))_/_6_*_2)] max-[700px]:hidden',
+  'left-[calc(var(--lp-gutter)_+_(100%_-_2_*_var(--lp-gutter))_/_6_*_3)]',
+  'left-[calc(var(--lp-gutter)_+_(100%_-_2_*_var(--lp-gutter))_/_6_*_4)] max-[700px]:hidden',
+  'left-[calc(var(--lp-gutter)_+_(100%_-_2_*_var(--lp-gutter))_/_6_*_5)] max-[700px]:hidden',
+  'right-[var(--lp-gutter)]',
+];
+const CROSSES = [
+  'left-[calc(var(--lp-gutter)_+_(100%_-_2_*_var(--lp-gutter))_/_6_*_0)] top-[34%]',
+  'left-[calc(var(--lp-gutter)_+_(100%_-_2_*_var(--lp-gutter))_/_6_*_2)] top-[34%]',
+  'left-[calc(var(--lp-gutter)_+_(100%_-_2_*_var(--lp-gutter))_/_6_*_4)] top-[34%]',
+  'left-[calc(var(--lp-gutter)_+_(100%_-_2_*_var(--lp-gutter))_/_6_*_6)] top-[34%]',
+  'left-[calc(var(--lp-gutter)_+_(100%_-_2_*_var(--lp-gutter))_/_6_*_1)] top-[76%]',
+  'left-[calc(var(--lp-gutter)_+_(100%_-_2_*_var(--lp-gutter))_/_6_*_3)] top-[76%]',
+  'left-[calc(var(--lp-gutter)_+_(100%_-_2_*_var(--lp-gutter))_/_6_*_5)] top-[76%]',
+];
+const HEADING = "[font-family:var(--font-heading),'Manrope',sans-serif]";
+const RISE =
+  'animate-[rise_0.8s_cubic-bezier(0.2,0.7,0.1,1)_both] motion-reduce:animate-none ';
+const SIDE = 'sticky top-[84px] max-h-[calc(100vh-100px)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-2xl border border-[color:var(--lp-line)] bg-[color:var(--lp-panel)] px-[18px] pb-5 pt-[22px] [scrollbar-width:thin] [scrollbar-color:rgba(128,128,128,0.35)_transparent] [scrollbar-gutter:stable] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-track]:my-3.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[rgba(128,128,128,0.35)] hover:[&::-webkit-scrollbar-thumb]:bg-[rgba(0,218,146,0.6)] max-[980px]:static max-[980px]:hidden max-[980px]:max-h-none';
+const GROUP_LABEL =
+  '!mb-3 !mt-0 text-xs font-medium uppercase tracking-[0.06em] text-[color:var(--lp-muted)]';
+const ROW = 'group/row mb-1.5 flex w-full cursor-pointer items-center gap-3 rounded-[10px] border border-[color:var(--lp-line)] bg-[color:var(--lp-panel-2)] px-3 py-[11px] text-left text-[15px] text-[color:var(--lp-text)] transition-colors duration-200 hover:border-[color:var(--lp-line-2)] hover:bg-[color:var(--lp-hover)] aria-pressed:border-[color:var(--c)] aria-pressed:bg-[color-mix(in_srgb,var(--c)_10%,var(--lp-panel-2))]';
+const ROW_ICON = 'grid h-[26px] w-[26px] flex-none place-items-center rounded-[7px] bg-[color-mix(in_srgb,var(--c)_12%,transparent)] text-[color:var(--c)]';
+const ROW_COUNT = 'text-xs tabular-nums text-[color:var(--lp-faint)] group-aria-pressed/row:text-[color:var(--lp-text)]';
+const TOOL_LINK = "group relative flex h-full min-h-[196px] flex-col overflow-hidden rounded-[14px] border border-[color:var(--lp-line)] bg-[color:var(--lp-panel)] pb-5 pl-6 pr-[22px] pt-[22px] text-inherit transition-[border-color,background,transform] duration-[250ms] ease-[cubic-bezier(0.2,0.7,0.1,1)] hover:-translate-y-[3px] hover:border-[rgba(0,218,146,0.45)] hover:bg-[color:var(--lp-card-hover)] hover:text-inherit before:pointer-events-none before:absolute before:inset-0 before:bg-[radial-gradient(380px_160px_at_var(--mx,50%)_-30px,rgba(0,218,146,0.12),transparent_70%)] before:opacity-0 before:transition-opacity before:duration-300 before:content-[''] group-hover:before:opacity-100 after:absolute after:bottom-[14px] after:left-0 after:top-[14px] after:w-0.5 after:rounded-r-sm after:bg-primary after:opacity-75 after:transition-all after:duration-300 after:content-[''] group-hover:after:bottom-0 group-hover:after:top-0 group-hover:after:opacity-100";
+const STAGGER = [
+  '[animation-delay:0ms]',
+  '[animation-delay:22ms]',
+  '[animation-delay:44ms]',
+  '[animation-delay:66ms]',
+  '[animation-delay:88ms]',
+  '[animation-delay:110ms]',
+  '[animation-delay:132ms]',
+  '[animation-delay:154ms]',
+  '[animation-delay:176ms]',
+  '[animation-delay:198ms]',
+  '[animation-delay:220ms]',
+  '[animation-delay:242ms]',
+  '[animation-delay:264ms]',
+  '[animation-delay:286ms]',
+  '[animation-delay:308ms]',
+  '[animation-delay:330ms]',
+  '[animation-delay:352ms]',
+  '[animation-delay:374ms]',
+  '[animation-delay:396ms]',
+];
+
 const Page = () => {
-  const searchRef = useRef<HTMLInputElement>(null);
-  const paintRef = useRef<HTMLCanvasElement>(null);
-  const ctaPaintRef = useRef<HTMLCanvasElement>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] =
     useState<CategoryGroup | null>(null);
   const [selectedBasis, setSelectedBasis] = useState<BasisType>('All');
   const [favorites, setFavorites] = useState<string[]>([]);
-  const [recent, setRecent] = useState<string[]>([]);
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
-  const [sort, setSort] = useState<SortKey>('default');
-  const [view, setView] = useState<ViewMode>('grid');
-  const [placeholderIdx, setPlaceholderIdx] = useState(0);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
-  // Hydrate persisted state after mount (static export → avoid SSR mismatch)
+  const searchRef = useRef<HTMLInputElement>(null);
+  const toolsRef = useRef<HTMLElement>(null);
+  const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   useEffect(() => {
-    setFavorites(readList(FAVORITES_KEY));
-    setRecent(readList(RECENT_KEY));
     try {
-      const savedView = localStorage.getItem('toolsView');
-      if (savedView === 'grid' || savedView === 'list') setView(savedView);
-    } catch {
-      /* ignore */
+      const storedFavorites = localStorage.getItem('favoriteTools');
+      if (storedFavorites) {
+        const parsed = JSON.parse(storedFavorites);
+        setFavorites(
+          Array.isArray(parsed)
+            ? parsed.filter(item => typeof item === 'string')
+            : []
+        );
+      }
+    } catch (error) {
+      console.error('Failed to parse favorites from localStorage:', error);
+      setFavorites([]);
     }
-  }, []);
-
-  // Paint the hero backdrop after mount and repaint when the hero is resized
-  useEffect(() => {
-    const cv = paintRef.current;
-    const cta = ctaPaintRef.current;
-    if (!cv) return;
-    const paint = () => {
-      paintCanvas(cv, HERO_PAINT);
-      if (cta) paintCanvas(cta, CTA_PAINT);
-    };
-    paint();
-    let timer = 0;
-    const ro = new ResizeObserver(() => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(paint, 150);
-    });
-    ro.observe(cv);
-    if (cta) ro.observe(cta);
-    return () => {
-      window.clearTimeout(timer);
-      ro.disconnect();
-    };
   }, []);
 
   // "/" focuses the search box
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement | null;
-      const typing =
-        el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
-      if (e.key === '/' && !typing) {
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      if (e.key === '/' && tag !== 'input' && tag !== 'textarea') {
         e.preventDefault();
-        searchRef.current?.focus();
-      }
-      if (e.key === 'Escape' && document.activeElement === searchRef.current) {
-        searchRef.current?.blur();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        searchRef.current?.focus({ preventScroll: true });
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
   }, []);
 
-  const itemsWithMeta: ToolItem[] = useMemo(() => {
-    // The source data lists some tools (e.g. /url-encode) in more than one
-    // category, so keep only the first occurrence of each URL.
-    const seen = new Set<string>();
-    return Object.values(developmentToolsCategoryContent || {})
-      .flatMap(arr => (arr as any[]) || [])
-      .filter((item: any) => {
-        const url = item?.url || '';
-        if (!url || seen.has(url)) return false;
-        seen.add(url);
-        return true;
-      })
-      .map((item: any) => ({
-        url: item.url as string,
-        title: item?.title || '',
-        description: item?.description || '',
-        __group: classify(item?.title || '', item.url),
-        __basis: classifyBasis(item?.title || '', item.url),
-      }));
-  }, []);
-
-  const byUrl = useMemo(() => {
-    const map = new Map<string, ToolItem>();
-    itemsWithMeta.forEach(i => map.set(i.url, i));
-    return map;
-  }, [itemsWithMeta]);
+  useEffect(
+    () => () => {
+      if (scrollTimer.current) clearTimeout(scrollTimer.current);
+    },
+    []
+  );
 
   const toggleFavorite = (e: React.MouseEvent, url: string) => {
     e.preventDefault();
     e.stopPropagation();
-    const next = favorites.includes(url)
-      ? favorites.filter(f => f !== url)
+    const updatedFavorites = favorites.includes(url)
+      ? favorites.filter(fav => fav !== url)
       : [...favorites, url];
-    setFavorites(next);
-    writeList(FAVORITES_KEY, next);
+    setFavorites(updatedFavorites);
+
+    try {
+      localStorage.setItem('favoriteTools', JSON.stringify(updatedFavorites));
+    } catch (error) {
+      console.error('Failed to save favorites to localStorage:', error);
+    }
   };
 
-  const trackRecent = useCallback(
-    (url: string) => {
-      const next = [url, ...recent.filter(r => r !== url)].slice(0, MAX_RECENT);
-      setRecent(next);
-      writeList(RECENT_KEY, next);
-    },
-    [recent]
-  );
+  const scrollToTools = () => {
+    const el = toolsRef.current;
+    if (!el) return;
+    const y = el.getBoundingClientRect().top + window.scrollY - 70;
+    if (window.scrollY < y) window.scrollTo({ top: y, behavior: 'smooth' });
+  };
 
-  const changeView = (mode: ViewMode) => {
-    setView(mode);
-    try {
-      localStorage.setItem('toolsView', mode);
-    } catch {
-      /* ignore */
-    }
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(e.target.value);
+    if (scrollTimer.current) clearTimeout(scrollTimer.current);
+    scrollTimer.current = setTimeout(scrollToTools, 700);
   };
 
   const resetFilters = () => {
@@ -344,105 +260,90 @@ const Page = () => {
     setShowFavoritesOnly(false);
   };
 
-  const activeCount =
-    Number(!!searchTerm) +
-    Number(!!selectedCategory) +
-    Number(selectedBasis !== 'All') +
-    Number(showFavoritesOnly);
-
-  const hasFilters =
-    !!searchTerm || !!selectedCategory || selectedBasis !== 'All' || showFavoritesOnly;
+  const itemsWithMeta: ToolItem[] = useMemo(
+    () =>
+      Object.values(developmentToolsCategoryContent || {})
+        .flatMap(arr => (arr as any[]) || [])
+        .map((item: any) => ({
+          url: item?.url || '',
+          title: item?.title || '',
+          description: item?.description || '',
+          __group: classify(item?.title || '', item?.url || ''),
+          __basis: classifyBasis(item?.title || '', item?.url || ''),
+        })),
+    []
+  );
 
   const filteredItems = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
-    let list = itemsWithMeta.filter(
+    const list = itemsWithMeta.filter(
       item =>
-        (!q || item.title.toLowerCase().includes(q)) &&
+        (!q || `${item.title} ${item.description}`.toLowerCase().includes(q)) &&
         (!selectedCategory || item.__group === selectedCategory) &&
         (selectedBasis === 'All' || item.__basis === selectedBasis) &&
         (!showFavoritesOnly || favorites.includes(item.url))
     );
-
-    if (sort === 'az') {
-      list = [...list].sort((a, b) => a.title.localeCompare(b.title));
-    } else if (sort === 'za') {
-      list = [...list].sort((a, b) => b.title.localeCompare(a.title));
-    } else if (!showFavoritesOnly) {
-      list = [...list].sort(
+    if (!showFavoritesOnly) {
+      // favorites first, otherwise keep original order (stable sort)
+      list.sort(
         (a, b) =>
           Number(favorites.includes(b.url)) - Number(favorites.includes(a.url))
       );
     }
     return list;
-  }, [itemsWithMeta, searchTerm, selectedCategory, selectedBasis, showFavoritesOnly, favorites, sort]);
+  }, [
+    itemsWithMeta,
+    searchTerm,
+    selectedCategory,
+    selectedBasis,
+    showFavoritesOnly,
+    favorites,
+  ]);
 
-  const countsByGroup = useMemo(
-    () =>
-      CATEGORY_GROUPS.reduce(
-        (acc, g) => ({ ...acc, [g]: itemsWithMeta.filter(i => i.__group === g).length }),
-        {} as Record<CategoryGroup, number>
-      ),
-    [itemsWithMeta]
-  );
+  const countsByGroup = useMemo(() => {
+    const counts = {} as Record<CategoryGroup, number>;
+    CATEGORY_GROUPS.forEach(g => {
+      counts[g] = itemsWithMeta.filter(i => i.__group === g).length;
+    });
+    return counts;
+  }, [itemsWithMeta]);
 
-  const countsByBasis = useMemo(
-    () =>
-      (BASIS as readonly BasisType[]).reduce(
-        (acc, b) => ({
-          ...acc,
-          [b]: b === 'All' ? itemsWithMeta.length : itemsWithMeta.filter(i => i.__basis === b).length,
-        }),
-        {} as Record<BasisType, number>
-      ),
-    [itemsWithMeta]
-  );
-
-  // Rotating placeholder with real tool names
-  const sampleTitles = useMemo(
-    () => itemsWithMeta.filter((_, i) => i % 17 === 0).map(i => i.title).slice(0, 8),
-    [itemsWithMeta]
-  );
-  useEffect(() => {
-    if (sampleTitles.length === 0) return;
-    const id = setInterval(
-      () => setPlaceholderIdx(i => (i + 1) % sampleTitles.length),
-      2400
+  const isBasisAvailable = (b: BasisType) =>
+    b === 'All' ||
+    itemsWithMeta.some(
+      i => (!selectedCategory || i.__group === selectedCategory) && i.__basis === b
     );
-    return () => clearInterval(id);
-  }, [sampleTitles]);
 
-  const totalTools = useCountUp(itemsWithMeta.length);
-  const totalCategories = useCountUp(CATEGORY_GROUPS.length, 800);
-  const totalTypes = useCountUp(BASIS.length - 1, 900);
+  const activeFilters = [
+    showFavoritesOnly ? 'Favorites' : '',
+    selectedCategory || '',
+    selectedBasis !== 'All' ? selectedBasis : '',
+    searchTerm ? `“${searchTerm}”` : '',
+  ].filter(Boolean);
 
-  const favoriteItems = favorites.map(u => byUrl.get(u)).filter(Boolean) as ToolItem[];
-  const recentItems = recent.map(u => byUrl.get(u)).filter(Boolean) as ToolItem[];
-  const showStrips = !hasFilters;
+  const selectCategory = (cat: CategoryGroup) => {
+    const next = selectedCategory === cat ? null : cat;
+    setSelectedCategory(next);
+    if (
+      next &&
+      selectedBasis !== 'All' &&
+      !itemsWithMeta.some(i => i.__group === next && i.__basis === selectedBasis)
+    ) {
+      setSelectedBasis('All');
+    }
+  };
 
-  const tickerRows = useMemo(
-    () => [
-      itemsWithMeta.filter((_, i) => i % 2 === 0).slice(0, 22),
-      itemsWithMeta.filter((_, i) => i % 2 === 1).slice(0, 22),
-    ],
-    [itemsWithMeta]
-  );
-
-  const renderMini = (item: ToolItem) => (
-    <Link
-      key={item.url}
-      href={item.url}
-      className={styles.mini}
-      onClick={() => trackRecent(item.url)}
-    >
-      <span className={styles.tile} style={{ width: 36, height: 36, borderRadius: 10, fontSize: 12 }}>
-        {initials(item.title)}
-      </span>
-      <span>{item.title}</span>
-    </Link>
-  );
+  const onGridPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const a = (e.target as HTMLElement).closest('a');
+    if (!a) return;
+    a.style.setProperty(
+      '--mx',
+      `${e.clientX - a.getBoundingClientRect().left}px`
+    );
+  };
 
   return (
-    <>
+    <div className={LANDING}>
       <SEOComponent
         title={SEO_META?.developmentTools?.title}
         description={SEO_META?.developmentTools?.description}
@@ -450,574 +351,338 @@ const Page = () => {
         ogDescription={SEO_META?.developmentTools?.description}
         ogImage={SEO_META?.developmentTools?.ogImage}
       />
-      <div
-        className={`${styles.root} ${dmSans.variable}`}
-        style={{ ['--mark' as string]: `url(${markAsset.src})` } as React.CSSProperties}
-      >
-        {/* ───────── Hero ───────── */}
-        <section className={styles.hero}>
-          <canvas ref={paintRef} className={styles.paint} aria-hidden="true" />
-          <div className={styles.heroVeil} aria-hidden="true" />
-          <div className={styles.heroCols} aria-hidden="true">
-            {[0, 1, 2, 3, 4, 5].map(i => (
-              <span key={i} />
-            ))}
+
+      {/* ============ HERO ============ */}
+      <section className={HERO} aria-labelledby="landing-h1">
+        <div
+          className="absolute inset-0 z-[-2] overflow-hidden"
+          aria-hidden="true"
+        >
+          <Image
+            src="/images/hero-sky.webp"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="scale-[1.08] object-cover object-[center_22%] animate-[heroDrift_30s_ease-in-out_infinite_alternate] motion-reduce:animate-none"
+          />
+        </div>
+        <div
+          className="pointer-events-none absolute inset-0 z-[1]"
+          aria-hidden="true"
+        >
+          {RAILS.map(cls => (
+            <i
+              key={cls}
+              className={`absolute bottom-0 top-0 w-px bg-white/[0.08] ${cls}`}
+            />
+          ))}
+          {CROSSES.map(cls => (
+            <b key={cls} className={`${CROSS} ${cls}`} />
+          ))}
+        </div>
+        <div className="relative z-[2] mx-auto flex max-w-[1440px] flex-col items-center px-[var(--lp-gutter)] pb-[clamp(56px,8vh,90px)] pt-[clamp(104px,14vh,140px)]">
+          <div
+            className={`inline-flex items-center gap-2.5 text-xs font-medium uppercase tracking-[0.06em] ${RISE}[animation-delay:50ms]`}
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_0_4px_rgba(0,218,146,0.18)]" />
+            <span>{itemsWithMeta.length} free tools</span>
+            <span className="rounded-full border border-white/20 bg-black/35 px-2.5 py-1 text-white">
+              No sign-up
+            </span>
           </div>
-
-          <div className={styles.heroInner}>
-            <div className={styles.heroCopy}>
-              <span className={styles.promo}>
-                <b>FREE</b>
-                No sign-up · Runs in your browser
-              </span>
-              <h1 className={styles.headline}>
-                <span>Developer</span>
-                <span className={styles.hOutline}>Utility</span>
-                <span className={styles.hHl}>
-                  <mark>Tools</mark>
-                  <i aria-hidden="true">.</i>
-                </span>
-              </h1>
-              <p className={styles.subtitle}>
-                Format JSON, convert text cases, encode &amp; decode, generate
-                UUIDs and knock out countless other everyday tasks — all in one
-                place.
-              </p>
-
-              <div className={styles.searchWrap}>
-                <label className={styles.searchBox}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="7" />
-                    <path d="m20 20-3.5-3.5" />
-                  </svg>
-                  <input
-                    ref={searchRef}
-                    type="text"
-                    value={searchTerm}
-                    onChange={e => setSearchTerm(e.target.value)}
-                    placeholder={
-                      sampleTitles[placeholderIdx]
-                        ? `Try "${sampleTitles[placeholderIdx]}"`
-                        : 'Search tools...'
-                    }
-                    autoComplete="off"
-                    aria-label="Search tools"
-                  />
-                  {searchTerm ? (
-                    <button
-                      type="button"
-                      className={styles.clearBtn}
-                      onClick={() => {
-                        setSearchTerm('');
-                        searchRef.current?.focus();
-                      }}
-                      aria-label="Clear search"
-                    >
-                      ✕
-                    </button>
-                  ) : (
-                    <kbd className={styles.kbd}>/</kbd>
-                  )}
-                </label>
-              </div>
-
-              <div className={styles.quickTags}>
-                <span>Popular:</span>
-                {QUICK_SEARCHES.map(tag => (
-                  <button key={tag} type="button" onClick={() => setSearchTerm(tag)}>
-                    {tag}
-                  </button>
-                ))}
-              </div>
-
-              <div className={styles.heroActions}>
-                <a href="#tools" className={styles.btnGreen}>
-                  Browse all tools
-                  <span aria-hidden="true">
-                    <ArrowIcon />
-                  </span>
-                </a>
-                <a
-                  href={SIGNUP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.btnGlass}
-                >
-                  Report bugs faster →
-                </a>
-              </div>
-            </div>
-
-            {/* A tiny live "tool window": messy JSON gets formatted line by line, on a loop */}
-            <div className={styles.stage} aria-hidden="true">
-              <div className={styles.win}>
-                <div className={styles.winBar}>
-                  <i /><i /><i />
-                  <span>json-formatter</span>
-                </div>
-                <div className={styles.winBody}>
-                  <div className={styles.rawLine}>
-                    {`{"name":"BetterBugs","tools":${itemsWithMeta.length},"free":true}`}
-                  </div>
-                  <div className={styles.codeBlock}>
-                    {[
-                      { n: 1, node: <>{'{'}</> },
-                      { n: 24, node: <>{'  '}<span className={styles.ck}>&quot;name&quot;</span>: <span className={styles.cs}>&quot;BetterBugs&quot;</span>,</> },
-                      { n: 22, node: <>{'  '}<span className={styles.ck}>&quot;tools&quot;</span>: <span className={styles.cn}>{itemsWithMeta.length}</span>,</> },
-                      { n: 16, node: <>{'  '}<span className={styles.ck}>&quot;free&quot;</span>: <span className={styles.cn}>true</span>,</> },
-                      { n: 18, node: <>{'  '}<span className={styles.ck}>&quot;signup&quot;</span>: <span className={styles.cn}>null</span></> },
-                      { n: 1, node: <>{'}'}</> },
-                    ].map((line, i) => (
-                      <span
-                        key={i}
-                        className={styles.codeLine}
-                        style={{ ['--n' as string]: line.n, ['--i' as string]: i } as React.CSSProperties}
-                      >
-                        {line.node}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.winFoot}>
-                  <b>✓ Valid JSON</b>
-                  <span>runs locally · 0 uploads</span>
-                </div>
-              </div>
-
-              <div className={styles.stamp}>
-                <svg viewBox="0 0 116 116">
-                  <defs>
-                    <path id="stampPath" d="M58,58 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
-                  </defs>
-                  <text>
-                    <textPath href="#stampPath" textLength="272" lengthAdjust="spacing">
-                      FREE FOREVER · NO SIGN-UP ·{' '}
-                    </textPath>
-                  </text>
-                </svg>
-                <b>$0</b>
-              </div>
-
-              <div className={`${styles.tile3} ${styles.t1}`}>
-                <small>Base64</small>
-                <code>aGVsbG8gZGV2</code>
-              </div>
-              <div className={`${styles.tile3} ${styles.t2}`}>
-                <small>Color</small>
-                <code><em />#00DA92</code>
-              </div>
-              <div className={`${styles.tile3} ${styles.t3}`}>
-                <small>UUID</small>
-                <code>f47ac10b-58cc</code>
-              </div>
-            </div>
-          </div>
-
-          <div className={styles.container}>
-            <div className={styles.stats}>
-              <div className={styles.stat}>
-                <b>{totalTools}+</b>
-                <span>Free tools</span>
-              </div>
-              <div className={styles.stat}>
-                <b>{totalCategories}</b>
-                <span>Categories</span>
-              </div>
-              <div className={styles.stat}>
-                <b>{totalTypes}</b>
-                <span>Tool types</span>
-              </div>
-              <div className={styles.stat}>
-                <b>100%</b>
-                <span>Free, no sign-up</span>
-              </div>
-            </div>
-          </div>
-
-          <div className={styles.ticker} aria-label="Popular tools">
-            {tickerRows.map((row, r) => (
-              <div
-                key={r}
-                className={styles.tickerTrack}
-                data-reverse={r === 1}
-              >
-                {[0, 1].map(copy =>
-                  row.map(item => (
-                    <Link
-                      key={`${copy}-${item.url}`}
-                      href={item.url}
-                      className={styles.tickerItem}
-                      aria-hidden={copy === 1}
-                      tabIndex={copy === 1 ? -1 : undefined}
-                      onClick={() => trackRecent(item.url)}
-                    >
-                      <i />
-                      {item.title}
-                    </Link>
-                  ))
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ───────── Browse ───────── */}
-        <section id="tools" className={`${styles.container} ${styles.browse}`}>
-          <div className={styles.browseHead}>
-            <div>
-              <span className={styles.eyebrow}>
-                <b>01</b> / Browse
-              </span>
-              <h2 className={styles.browseTitle}>All tools</h2>
-            </div>
-            <p className={styles.browseSub}>
-              {itemsWithMeta.length} free utilities. Filter by category or type, and star the ones you use most.
-            </p>
-          </div>
-
-          {showStrips && favoriteItems.length > 0 && (
-            <div className={styles.strip}>
-              <div className={styles.stripTitle}>
-                <b>★</b>Your favorites
-              </div>
-              <div className={styles.stripScroll}>{favoriteItems.map(renderMini)}</div>
-            </div>
-          )}
-          {showStrips && recentItems.length > 0 && (
-            <div className={styles.strip}>
-              <div className={styles.stripTitle}>
-                <b>↺</b>Recently used
-              </div>
-              <div className={styles.stripScroll}>{recentItems.map(renderMini)}</div>
-            </div>
-          )}
-
-          <div className={styles.layout}>
-          <aside className={styles.sidebar} aria-label="Filters and sorting">
-            {/* pinned: stays at the top of the sidebar while the filters scroll beneath it */}
-            <div className={styles.sidePin}>
-              <div className={styles.sideHead}>
-                <b>
-                  Filters
-                  {activeCount > 0 && <em>{activeCount}</em>}
-                </b>
-                {hasFilters && (
-                  <button type="button" className={styles.clearAll} onClick={resetFilters}>
-                    Reset
-                  </button>
-                )}
-              </div>
-
-              <label className={styles.miniSearch}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="m20 20-3.5-3.5" />
-                </svg>
-                <input
-                  type="text"
-                  value={searchTerm}
-                  onChange={e => setSearchTerm(e.target.value)}
-                  placeholder="Search tools..."
-                  autoComplete="off"
-                  aria-label="Search tools"
-                />
-                {searchTerm ? (
-                  <button type="button" onClick={() => setSearchTerm('')} aria-label="Clear search">
-                    ✕
-                  </button>
-                ) : (
-                  <kbd className={styles.kbd}>/</kbd>
-                )}
-              </label>
-
-              <div className={styles.meter} aria-live="polite">
-                <span>
-                  <b>{filteredItems.length}</b> / {itemsWithMeta.length} match
-                </span>
-                <span className={styles.meterBar}>
-                  <i style={{ width: `${(filteredItems.length / Math.max(1, itemsWithMeta.length)) * 100}%` }} />
-                </span>
-              </div>
-            </div>
-
-            <div className={styles.sideBody}>
-              {hasFilters && (
-                <div className={styles.activeChips}>
-                  {searchTerm && (
-                    <button type="button" onClick={() => setSearchTerm('')}>
-                      “{searchTerm}” ✕
-                    </button>
-                  )}
-                  {selectedCategory && (
-                    <button type="button" onClick={() => setSelectedCategory(null)}>
-                      {selectedCategory} ✕
-                    </button>
-                  )}
-                  {selectedBasis !== 'All' && (
-                    <button type="button" onClick={() => setSelectedBasis('All')}>
-                      {selectedBasis} ✕
-                    </button>
-                  )}
-                  {showFavoritesOnly && (
-                    <button type="button" onClick={() => setShowFavoritesOnly(false)}>
-                      ★ Favorites ✕
-                    </button>
-                  )}
-                </div>
-              )}
-
-              <div className={styles.sideGroup} role="group" aria-label="Categories">
-                <div className={styles.sideLabel}>Category</div>
-                <div className={styles.dials}>
-                  <button
-                    type="button"
-                    className={`${styles.dial} ${styles.dialAll}`}
-                    data-active={selectedCategory === null}
-                    onClick={() => setSelectedCategory(null)}
-                  >
-                    <span className={styles.dialTop}>
-                      <span className={styles.dialIcon}>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                          <rect x="3" y="3" width="7" height="7" rx="1.5" />
-                          <rect x="14" y="3" width="7" height="7" rx="1.5" />
-                          <rect x="3" y="14" width="7" height="7" rx="1.5" />
-                          <rect x="14" y="14" width="7" height="7" rx="1.5" />
-                        </svg>
-                      </span>
-                      <span className={styles.dialName}>All tools</span>
-                      <b className={styles.dialNum}>{itemsWithMeta.length}</b>
-                    </span>
-                  </button>
-                  {CATEGORY_GROUPS.map(cat => {
-                    const Icon = CATEGORY_ICONS[cat];
-                    const count = countsByGroup[cat] || 0;
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        className={styles.dial}
-                        data-active={selectedCategory === cat}
-                        onClick={() => setSelectedCategory(prev => (prev === cat ? null : cat))}
-                      >
-                        <span className={styles.dialTop}>
-                          <span className={styles.dialIcon}>
-                            <Icon className="h-4 w-4" />
-                          </span>
-                          <b className={styles.dialNum}>{count}</b>
-                        </span>
-                        <span className={styles.dialName}>{cat}</span>
-                        <span className={styles.dialFill}>
-                          <i style={{ width: `${Math.max(6, (count / Math.max(1, itemsWithMeta.length)) * 100)}%` }} />
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-            <div className={styles.sideGroup} role="group" aria-label="Tool type">
-              <div className={styles.sideLabel}>Type</div>
-              <div className={styles.pills}>
-                {BASIS.map(b => (
-                  <button
-                    key={b}
-                    type="button"
-                    className={styles.pill}
-                    data-active={selectedBasis === b}
-                    onClick={() => setSelectedBasis(b)}
-                  >
-                    {b}
-                    <small>{countsByBasis[b] || 0}</small>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className={styles.sideGroup} role="group" aria-label="Sort">
-              <div className={styles.sideLabel}>Sort</div>
-              <div className={styles.seg}>
-                {(
-                  [
-                    ['default', 'Default'],
-                    ['az', 'A–Z'],
-                    ['za', 'Z–A'],
-                  ] as Array<[SortKey, string]>
-                ).map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    data-active={sort === key}
-                    onClick={() => setSort(key)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className={styles.sideGroup}>
-              <div className={styles.sideLabel}>Show</div>
+          <h1
+            id="landing-h1"
+            className={`mt-5 text-[length:clamp(40px,7vw,104px)] font-normal uppercase leading-[1.05] tracking-[-0.01em] ${HEADING} animate-[rise_0.9s_cubic-bezier(0.2,0.7,0.1,1)_both] [animation-delay:100ms] motion-reduce:animate-none`}
+          >
+            Developer
+            <br />
+            <mark className="inline-block bg-primary px-[0.1em] pt-[0.02em] leading-[0.98] text-black">
+              Utility
+            </mark>{' '}
+            Tools
+          </h1>
+          <p
+            className={`mx-auto mt-[26px] max-w-[46ch] text-[length:clamp(16px,1.35vw,19px)] leading-[1.45] text-[color:var(--lp-muted)] ${RISE}[animation-delay:200ms]`}
+          >
+            A comprehensive suite of handy tools designed for developers. Format
+            JSON, convert text cases, encode/decode, generate UUIDs, and perform
+            countless other everyday tasks.
+          </p>
+          <label
+            className={`relative mt-[clamp(44px,6vw,68px)] block w-[min(100%,600px)] ${RISE}[animation-delay:280ms]`}
+          >
+            <span className="sr-only">Search tools</span>
+            <svg
+              className="pointer-events-none absolute left-[22px] top-1/2 z-[1] -translate-y-1/2 text-[color:var(--lp-muted)]"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              ref={searchRef}
+              type="text"
+              id="txtSearch"
+              value={searchTerm}
+              placeholder="Search Tool..."
+              autoComplete="off"
+              className="h-[60px] w-full rounded-full border border-white/[0.28] bg-[color:var(--lp-input-bg)] pl-[54px] pr-16 text-base font-medium text-[color:var(--lp-text)] outline-none backdrop-blur-[16px] transition-[border-color,background,box-shadow] duration-200 placeholder:text-[color:var(--lp-muted)] focus:border-primary focus:bg-[color:var(--lp-input-focus-bg)] focus:shadow-[0_0_0_4px_rgba(0,218,146,0.15)] [[data-theme=light]_&]:border-[color:var(--lp-line-2)]"
+              onChange={handleSearchChange}
+              onKeyDown={e => {
+                if (e.key === 'Enter') {
+                  if (scrollTimer.current) clearTimeout(scrollTimer.current);
+                  scrollToTools();
+                }
+              }}
+            />
+            {searchTerm ? (
               <button
                 type="button"
-                className={styles.sideRow}
-                data-plain="true"
-                data-active={showFavoritesOnly}
-                onClick={() => setShowFavoritesOnly(v => !v)}
-                aria-pressed={showFavoritesOnly}
+                className="absolute right-4 top-1/2 z-[1] grid h-7 w-7 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-[color:var(--lp-muted)] hover:bg-[rgba(128,128,128,0.2)]"
+                aria-label="Clear search"
+                onClick={() => {
+                  setSearchTerm('');
+                  searchRef.current?.focus();
+                }}
               >
-                <span className={styles.sideDot} aria-hidden="true" />
-                <span className={styles.sideName}>★ Favorites only</span>
-                <small>{favorites.length}</small>
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
               </button>
-              <div className={styles.sideView} role="group" aria-label="View mode">
-                <button type="button" data-active={view === 'grid'} onClick={() => changeView('grid')} aria-label="Grid view" title="Grid view">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <rect x="3" y="3" width="7" height="7" rx="1.5" />
-                    <rect x="14" y="3" width="7" height="7" rx="1.5" />
-                    <rect x="3" y="14" width="7" height="7" rx="1.5" />
-                    <rect x="14" y="14" width="7" height="7" rx="1.5" />
-                  </svg>
-                  Grid
+            ) : (
+              <kbd className="absolute right-[18px] top-1/2 -translate-y-1/2 rounded-md border border-[color:var(--lp-line-2)] bg-white/[0.06] px-2 py-[3px] text-xs font-medium text-[color:var(--lp-muted)]">
+                /
+              </kbd>
+            )}
+          </label>
+        </div>
+      </section>
+
+      {/* ============ FILTERS + TOOLS ============ */}
+      <section
+        className="mx-auto max-w-[1440px] px-[var(--lp-gutter)] pb-[clamp(70px,8vw,120px)] pt-[clamp(28px,4vw,48px)]"
+        id="tools"
+        ref={toolsRef}
+      >
+        <div className="grid grid-cols-[280px_minmax(0,1fr)] items-start gap-[clamp(20px,2.4vw,36px)] max-[980px]:grid-cols-1">
+          <button
+            type="button"
+            className="hidden h-[50px] w-full cursor-pointer items-center justify-between gap-3 rounded-[14px] border border-[color:var(--lp-line-2)] bg-[color:var(--lp-panel)] px-[18px] text-[15px] text-[color:var(--lp-text)] max-[980px]:flex"
+            aria-expanded={filtersOpen}
+            aria-controls="tool-filters"
+            onClick={() => setFiltersOpen(o => !o)}
+          >
+            Filters
+            <b className="max-w-[60%] truncate font-medium text-primary">
+              {activeFilters.length ? activeFilters.join(' · ') : 'All tools'}
+            </b>
+          </button>
+
+          <aside
+            id="tool-filters"
+            className={`${SIDE} ${
+              filtersOpen
+                ? 'max-[980px]:!block max-[980px]:animate-[rise_0.35s_cubic-bezier(0.2,0.7,0.1,1)]'
+                : ''
+            }`}
+            aria-label="Filters"
+          >
+            <div className="mb-[18px] flex items-center justify-between">
+              <h2
+                className={`m-0 text-[22px] font-medium tracking-[-0.03em] ${HEADING}`}
+              >
+                Filters
+              </h2>
+              {activeFilters.length > 0 && (
+                <button
+                  type="button"
+                  className="cursor-pointer border-0 bg-transparent text-[13px] text-primary [[data-theme=light]_&]:text-[#059669]"
+                  onClick={resetFilters}
+                >
+                  Reset
                 </button>
-                <button type="button" data-active={view === 'list'} onClick={() => changeView('list')} aria-label="List view" title="List view">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <rect x="3" y="4" width="18" height="4" rx="1.5" />
-                    <rect x="3" y="10" width="18" height="4" rx="1.5" />
-                    <rect x="3" y="16" width="18" height="4" rx="1.5" />
-                  </svg>
-                  List
-                </button>
-              </div>
+              )}
             </div>
+
+            <div>
+              <p className={GROUP_LABEL}>Your Tools</p>
+              <button
+                type="button"
+                className={ROW}
+                aria-pressed={showFavoritesOnly}
+                onClick={() => setShowFavoritesOnly(v => !v)}
+              >
+                <span className={`${ROW_ICON} [--c:#00da92]`}>
+                  <svg
+                    className="h-[15px] w-[15px]"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                  </svg>
+                </span>
+                <span className="flex-1">Favorites</span>
+                <span className={ROW_COUNT}>{favorites.length}</span>
+              </button>
+            </div>
+
+            <div className="mt-[18px]">
+              <p className={GROUP_LABEL}>Categories</p>
+              {CATEGORY_GROUPS.map(cat => (
+                <button
+                  key={cat}
+                  type="button"
+                  className={`${ROW} ${CATEGORY_META[cat].cvar}`}
+                  aria-pressed={selectedCategory === cat}
+                  onClick={() => selectCategory(cat)}
+                >
+                  <span className={ROW_ICON}>
+                    <svg
+                      className="h-[15px] w-[15px]"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      {CATEGORY_META[cat].icon}
+                    </svg>
+                  </span>
+                  <span className="flex-1">{cat}</span>
+                  <span className={ROW_COUNT}>{countsByGroup[cat] || 0}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-[18px]">
+              <p className={GROUP_LABEL}>Filter by Type</p>
+              <div className="flex flex-wrap gap-[7px]">
+                {BASIS.map(b => {
+                  const available = isBasisAvailable(b);
+                  return (
+                    <button
+                      key={b}
+                      type="button"
+                      className="h-8 cursor-pointer whitespace-nowrap rounded-full border border-[color:var(--lp-line)] bg-transparent px-3 text-[13px] text-[color:var(--lp-muted)] transition-all duration-200 hover:border-[color:var(--lp-line-2)] hover:text-[color:var(--lp-text)] disabled:cursor-default disabled:opacity-30 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:font-medium aria-pressed:text-black"
+                      aria-pressed={selectedBasis === b}
+                      disabled={!available && selectedBasis !== b}
+                      onClick={() => setSelectedBasis(b)}
+                    >
+                      {b}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </aside>
 
-          <div className={styles.results}>
-          <p className={styles.count}>
-            Showing <b>{filteredItems.length}</b> of {itemsWithMeta.length} tools
-          </p>
-
-          {filteredItems.length === 0 ? (
-            <div className={styles.empty}>
-              <NoDataIcon />
-              <b>No tools found</b>
-              <span>Try a different keyword or clear your filters.</span>
-              <button type="button" className={styles.btnPrimary} onClick={resetFilters}>
-                Reset filters
-              </button>
+          <div>
+            <div className="mb-4 mt-0.5 flex flex-wrap items-baseline justify-between gap-3 text-sm text-[color:var(--lp-muted)]">
+              <p className="m-0" aria-live="polite">
+                Showing{' '}
+                <b className="font-medium text-[color:var(--lp-text)]">
+                  {filteredItems.length}
+                </b>{' '}
+                {filteredItems.length === 1 ? 'tool' : 'tools'}
+              </p>
+              {activeFilters.length > 0 && (
+                <span className="text-[13px]">
+                  Filtered by{' '}
+                  <span className="text-primary">
+                    {activeFilters.join(' · ')}
+                  </span>
+                </span>
+              )}
             </div>
-          ) : (
-            <div className={styles.grid} data-view={view}>
-              {filteredItems.map((item, index) => {
-                const isFav = favorites.includes(item.url);
-                const num = String(index + 1).padStart(3, '0');
-                const wide = false;
-                return (
-                  <div
-                    key={item.url}
-                    className={styles.cardWrap}
-                    data-wide={wide}
-                    style={{ ['--i' as string]: Math.min(index, 14) }}
-                  >
-                    <Link
-                      href={item.url}
-                      className={styles.card}
-                      data-view={view}
-                      data-wide={wide}
-                      onClick={() => trackRecent(item.url)}
+
+            {filteredItems.length === 0 ? (
+              <div className="flex flex-col items-center rounded-[14px] border border-dashed border-[color:var(--lp-line-2)] px-4 py-[70px] text-center">
+                <NoDataIcon />
+                <h3
+                  className={`mb-2 mt-3 text-[28px] font-medium tracking-[-0.03em] ${HEADING}`}
+                >
+                  No tools found.
+                </h3>
+                <p className="m-0 mb-5 text-[color:var(--lp-muted)]">
+                  Try a different keyword or clear your filters.
+                </p>
+                <button
+                  type="button"
+                  className="h-11 cursor-pointer rounded-full border border-[color:var(--lp-line-2)] bg-transparent px-5 text-[color:var(--lp-text)] hover:bg-[color:var(--lp-hover)]"
+                  onClick={resetFilters}
+                >
+                  Reset filters
+                </button>
+              </div>
+            ) : (
+              <div
+                className="grid grid-cols-3 gap-3.5 max-[1180px]:grid-cols-2 max-[560px]:grid-cols-1 [&>*]:min-w-0"
+                onPointerMove={onGridPointerMove}
+              >
+                {filteredItems.map((item, index) => {
+                  const isFav = favorites.includes(item.url);
+                  return (
+                    <div
+                      key={`${item.url}-${index}`}
+                      className={`relative animate-[rise_0.5s_cubic-bezier(0.2,0.7,0.1,1)_both] motion-reduce:animate-none ${CATEGORY_META[item.__group].cvar} ${STAGGER[Math.min(index, STAGGER.length - 1)]}`}
                     >
-                      {view === 'grid' ? (
-                        <>
-                          <div className={styles.cardHead}>
-                            <span className={styles.tile}>{initials(item.title)}</span>
-                            <span className={styles.num}>
-                              <b>{num}</b> / {filteredItems.length}
+                      <Link href={item.url} className={TOOL_LINK}>
+                        <h3
+                          className={`relative !mb-3 mr-[34px] text-xl font-medium leading-[1.2] tracking-[-0.025em] ${HEADING}`}
+                        >
+                          {item.title}
+                        </h3>
+                        <p className="relative m-0 line-clamp-3 text-sm leading-normal text-[color:var(--lp-muted)]">
+                          {item.description}
+                        </p>
+                        <span className="relative mt-auto flex items-center justify-between gap-2.5 pt-5">
+                          <span className="inline-flex flex-wrap items-center gap-2 text-xs text-[color:var(--lp-faint)]">
+                            <i className="h-1.5 w-1.5 rounded-[1px] bg-[color:var(--c)]" />
+                            <span>
+                              <b className="font-medium text-[color:var(--lp-muted)]">
+                                {item.__group}
+                              </b>{' '}
+                              • {item.__basis}
                             </span>
-                          </div>
-                          <div className={styles.cardBody}>
-                            <h3 className={styles.cardTitle}>{item.title}</h3>
-                            <p className={styles.cardDesc}>{plainText(item.description, 110)}</p>
-                          </div>
-                          <div className={styles.cardFoot}>
-                            <span className={styles.tag}>{item.__group}</span>
-                            <span className={styles.arrow}>
-                              <ArrowIcon />
-                            </span>
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          <span className={styles.tile}>{initials(item.title)}</span>
-                          <div className={styles.cardBody}>
-                            <h3 className={styles.cardTitle}>{item.title}</h3>
-                            <p className={styles.cardDesc}>{plainText(item.description, 140)}</p>
-                          </div>
-                          <span className={styles.tag}>{item.__group}</span>
-                          <span className={styles.arrow} style={{ marginRight: 36 }}>
+                          </span>
+                          <span className="grid h-8 w-8 flex-none place-items-center rounded-full border border-[color:var(--lp-line-2)] transition-all duration-300 ease-[cubic-bezier(0.2,0.7,0.1,1)] group-hover:rotate-45 group-hover:border-primary group-hover:bg-primary group-hover:text-black">
                             <ArrowIcon />
                           </span>
-                        </>
-                      )}
-                    </Link>
-                    <button
-                      type="button"
-                      className={styles.star}
-                      data-active={isFav}
-                      onClick={e => toggleFavorite(e, item.url)}
-                      title={isFav ? 'Remove from favorites' : 'Add to favorites'}
-                      aria-label={isFav ? 'Remove from favorites' : 'Add to favorites'}
-                      aria-pressed={isFav}
-                      style={view === 'list' ? { top: '50%', marginTop: -16 } : undefined}
-                    >
-                      <StarIcon filled={isFav} />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+                        </span>
+                      </Link>
+                      <button
+                        type="button"
+                        className="absolute right-3.5 top-3.5 z-[2] grid h-[34px] w-[34px] cursor-pointer place-items-center rounded-full border-0 bg-transparent text-[color:var(--lp-faint)] transition-colors duration-200 hover:bg-[rgba(128,128,128,0.15)] hover:text-[color:var(--lp-text)] aria-pressed:text-primary aria-pressed:[&_svg]:animate-[pop_0.35s_cubic-bezier(0.2,0.7,0.1,1)]"
+                        aria-pressed={isFav}
+                        aria-label={`${isFav ? 'Remove' : 'Add'} ${item.title} ${isFav ? 'from' : 'to'} favorites`}
+                        onClick={e => toggleFavorite(e, item.url)}
+                      >
+                        <StarIcon filled={isFav} />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
-          </div>
-        </section>
-
-        {/* ───────── Closing CTA ───────── */}
-        <section className={styles.ctaSection}>
-          <canvas ref={ctaPaintRef} className={styles.paint} aria-hidden="true" />
-          <div className={styles.ctaVeil} aria-hidden="true" />
-          <div className={styles.ctaInner}>
-            <span className={styles.ctaTag}>
-              <b>02</b> / BetterBugs
-            </span>
-            <h2 className={styles.ctaTitle}>
-              Precise bug reports.
-              <span>
-                <mark>One click</mark> away.
-              </span>
-            </h2>
-            <p className={styles.ctaCopy}>
-              Love these tools? Capture screen, console and network logs in one
-              click and share a complete bug report with your team.
-            </p>
-            <div className={styles.heroActions}>
-              <a
-                href={SIGNUP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.btnGreen}
-              >
-                Get started
-                <span aria-hidden="true">
-                  <ArrowIcon />
-                </span>
-              </a>
-              <a href="#tools" className={styles.btnGlass}>
-                Explore tools
-              </a>
-            </div>
-          </div>
-        </section>
-      </div>
-    </>
+        </div>
+      </section>
+    </div>
   );
 };
 

@@ -12,7 +12,7 @@ import FooterComponent from './components/layout/footer/footerComponent';
 import CanonicalLink from './components/theme/canonicalLink/canonicalLink';
 import { useMediaQuery } from 'react-responsive';
 import dynamic from 'next/dynamic';
-import { dmSans } from './libs/dmSans';
+import { usePathname } from 'next/navigation';
 
 const AnimatedCursor = dynamic(() => import('react-animated-cursor'), {
   ssr: false,
@@ -21,9 +21,10 @@ const AnimatedCursor = dynamic(() => import('react-animated-cursor'), {
 const InnerContent = ({ children }: { children: React.ReactNode }) => {
   const { isClient }: LayoutContextModel = useContext(LayoutContext);
   const isDesktopOrLaptop = useMediaQuery({ query: '(min-width: 1024px)' });
+  const pathname = usePathname();
 
   return (
-    <div className={`relative ${dmSans.variable}`}>
+    <div className="relative">
       {isClient && isDesktopOrLaptop && (
         <AnimatedCursor
           innerSize={8}
@@ -52,6 +53,8 @@ const InnerContent = ({ children }: { children: React.ReactNode }) => {
       <Suspense>
         <HeaderComponent />
       </Suspense>
+      {/* the header floats over the landing hero; tool pages need room beneath it */}
+      {pathname !== '/' && <div className="h-[84px]" aria-hidden="true" />}
       {children}
       <FooterComponent />
     </div>
