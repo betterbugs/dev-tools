@@ -1,0 +1,30 @@
+app/[slug]/PageClient.tsx
+  s_6e7a024fe7c8b5::t_28793b7eadab72 58-113,139,342-347
+  s_6e7a024fe7c8b5::t_0993d0a4bef075 1204-1210,1217-1218,1222,1224-1256
+  s_6e7a024fe7c8b5::t_df12a3d53f9d89 191,207,557,901,1299,1315
+  s_6e7a024fe7c8b5::t_b49640fd3330f9 116-117,1211-1216,1219-1221,1223,1257-1262
+  s_6e7a024fe7c8b5::t_c633a9490701cd 25-57,137-138,284-288,544-556,718-725,878-900,1192-1203
+app/developmentToolsStyles.module.scss
+  s_6e7a024fe7c8b5::t_0993d0a4bef075 325-414
+app/components/layout/Header/headerComponent.tsx
+  s_6e7a024fe7c8b5::t_704175d7de7ae3 2,458-460,462,509,511,568,586
+app/libs/developmentToolsConstant.tsx
+  s_6e7a024fe7c8b5::t_c633a9490701cd 1546-1547,1549,1560,1564,1568,1572,1579-1590,1593,1598-1608,1615,1619,1627,1631-1645,1647-1648,1651,1653,1656,1658,1661,1666,1671,1673-1752,1757,1759-1760,1762,11775-11776,11780-11781
+  s_6e7a024fe7c8b5::t_28793b7eadab72 11496-11497,11499,11509-11735,11737-11739,11742-11744,11747-11749,11752-11754,11757-11759,11762-11764,11767-11769,11772-11774,11777-11779,11782-11784,11789,11791-11792,11794
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "20ebea6bd1cf062af9dc6584a0599faf68bc13f9",
+  "prompts": {},
+  "sessions": {
+    "s_6e7a024fe7c8b5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7265326e-5d98-42ee-be5f-bb1a64efbd0e",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "Zeel Mistry <zeel@linearloop.io>"
+    }
+  }
+}
