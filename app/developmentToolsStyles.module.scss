@@ -323,3 +323,92 @@
   background-color: rgba(255, 255, 255, 0.05);
   border-radius: 10px;
 }
+
+// FAQ accordion, the 1px padding shows as a gradient border on the open card
+.faqItem {
+  padding: 1px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.1);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    background: rgba(0, 218, 146, 0.45);
+  }
+}
+
+.faqOpen,
+.faqOpen:hover {
+  background: linear-gradient(91.92deg, #34a0ff 25.25%, #00da92 100%);
+  box-shadow: 0 8px 28px rgba(0, 218, 146, 0.16);
+}
+
+.faqCard {
+  border-radius: 13px;
+  background: #0c0f0f;
+}
+
+// a plus that turns into a minus
+.faqToggle {
+  position: relative;
+  flex: 0 0 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: #00da92;
+  transition: transform 0.3s ease;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: 15px;
+    left: 10px;
+    width: 12px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 0.3s ease;
+  }
+
+  &::after {
+    transform: rotate(90deg);
+  }
+}
+
+.faqOpen .faqToggle {
+  background: linear-gradient(91.92deg, #34a0ff 0%, #00da92 100%);
+  color: #000000;
+  transform: rotate(180deg);
+
+  &::after {
+    transform: rotate(0deg);
+  }
+}
+
+.faqAnswer {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.3s ease, visibility 0.3s;
+
+  > div {
+    overflow: hidden;
+  }
+}
+
+.faqOpen .faqAnswer {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+:global([data-theme="light"]) .faqItem {
+  background: #e5e7eb;
+}
+
+:global([data-theme="light"]) .faqOpen {
+  background: linear-gradient(91.92deg, #34a0ff 25.25%, #00da92 100%);
+}
+
+:global([data-theme="light"]) .faqCard {
+  background: #ffffff;
+}
