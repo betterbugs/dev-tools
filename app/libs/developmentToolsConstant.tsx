@@ -15562,7 +15562,7 @@ console.log(base64Json);  // "eyJuYW1lIjoiVGVuZ28gS2F3YW5hIiwiYWdlIjozMCwiY291bn
               steps_points_description:
                 'Upload the token file using the Upload button (located just above the input box)',
             },
-          ]
+          ],
         },
         {
           step_description:
@@ -17266,18 +17266,21 @@ SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c`,
           list: [
             {
               title: 'Scripts: ',
-              description: 'Script tags can run code in some contexts and should be removed.',
+              description:
+                'Script tags can run code in some contexts and should be removed.',
             },
             {
               title: 'Event handlers: ',
-              description: 'Attributes like onload/onclick can execute JavaScript and should be stripped.',
+              description:
+                'Attributes like onload/onclick can execute JavaScript and should be stripped.',
             },
             {
               title: 'foreignObject: ',
-              description: 'foreignObject can embed HTML inside SVG, which increases XSS risk when rendering untrusted content.',
+              description:
+                'foreignObject can embed HTML inside SVG, which increases XSS risk when rendering untrusted content.',
             },
-          ]
-        }
+          ],
+        },
       ],
     },
     development_tools_steps_guide: {
@@ -17312,7 +17315,8 @@ SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c`,
     },
     development_tools_how_use: {
       how_use_title: 'What are the use cases for the SVG Viewer tool?',
-      how_use_description: 'You can use the SVG Viewer tool for various purposes while developing websites, designing UI assets, or managing vector graphics, such as:',
+      how_use_description:
+        'You can use the SVG Viewer tool for various purposes while developing websites, designing UI assets, or managing vector graphics, such as:',
       point: [
         {
           title: 'Debugging SVG Markup',
