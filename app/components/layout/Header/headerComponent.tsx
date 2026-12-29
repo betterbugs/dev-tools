@@ -1,5 +1,5 @@
 'use client';
-import { Button, Collapse, Drawer, Dropdown } from 'antd';
+import { Collapse, Drawer, Dropdown } from 'antd';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -236,7 +236,9 @@ const HeaderComponent = () => {
   const searchParams = useSearchParams();
   const utmSource = searchParams.get('utm_source');
   const { isLightTheme, setIsLightTheme } = useTheme();
-  const logoSrc = isLightTheme ? '/images/bb-logo-light.svg' : '/images/bb-logo.svg';
+  const logoSrc = isLightTheme
+    ? '/images/bb-logo-light.svg'
+    : '/images/bb-logo.svg';
   const { collapsed, setCollapsed }: LayoutContextModel =
     useContext(LayoutContext);
 
@@ -257,7 +259,10 @@ const HeaderComponent = () => {
       dropdown: [
         {
           label: (
-            <ProductMenuComponent {...{ setCollapsed }} sectionName="Products" />
+            <ProductMenuComponent
+              {...{ setCollapsed }}
+              sectionName="Products"
+            />
           ),
         },
       ],
@@ -517,15 +522,11 @@ const HeaderComponent = () => {
                     })
                   }
                 >
-                  <Button
-                    className={`${hederStyles.getStartedButton} font-medium flex items-center rounded-full border !border-light-primary btn-gradient ${
-                      isScrolled
-                        ? 'scroll-gradient !text-base py-5 px-6'
-                        : 'bg-[#FFFFFF0D] !text-white/80 !text-base py-5 px-6'
-                    }`}
-                  >
+                  <span className={`${hederStyles.getStartedButton} inline-flex items-center h-10 px-6 rounded-full border border-solid border-light-primary text-base font-medium btn-gradient ${
+                      isScrolled ? 'scroll-gradient text-black' : 'bg-[#FFFFFF0D] text-white/80'
+                    }`}>
                     Get started
-                  </Button>
+                  </span>
                 </Link>
               </div>
             </div>
@@ -586,11 +587,9 @@ const HeaderComponent = () => {
                   })
                 }
               >
-                <Button
-                  className={`${hederStyles.getStartedButton} btn-primary font-medium flex items-center rounded-full border !border-light-primary text-[#FFFFFF0D] hover:bg-primary scroll-gradient !text-base px-4 !h-10`}
-                >
+                <span className={`${hederStyles.getStartedButton} inline-flex items-center h-10 px-4 rounded-full border border-solid border-light-primary text-base font-medium text-black scroll-gradient`}>
                   Get started
-                </Button>
+                </span>
               </Link>
             </div>
           </div>
@@ -622,16 +621,18 @@ const HeaderComponent = () => {
                   <Collapse
                     accordion
                     ghost
-                    items={responsiveContentHeader?.map((item: any, index: number) => ({
-                      key: index,
-                      className: hederStyles.accordion,
-                      label: (
-                        <p className="text-white text-lg font-medium py-3">
-                          {item.header}
-                        </p>
-                      ),
-                      children: item.content && <p>{item.content}</p>,
-                    }))}
+                    items={responsiveContentHeader?.map(
+                      (item: any, index: number) => ({
+                        key: index,
+                        className: hederStyles.accordion,
+                        label: (
+                          <p className="text-white text-lg font-medium py-3">
+                            {item.header}
+                          </p>
+                        ),
+                        children: item.content && <p>{item.content}</p>,
+                      })
+                    )}
                   />
                   {responsiveHeader?.map((data: any, index: any) => (
                     <Link href={data.url} key={index}>
@@ -661,11 +662,12 @@ const HeaderComponent = () => {
                       page_type: PAGE_TYPE,
                       platform: PLATFORM.mobile,
                       section_name: 'Hamburger Menu',
-                      cta_text: browser === 'edge' ? 'Add to Edge' : 'Add to Chrome',
+                      cta_text:
+                        browser === 'edge' ? 'Add to Edge' : 'Add to Chrome',
                     })
                   }
                 >
-                  <Button className="btn-primary text-sm flex items-center justify-center gap-1 rounded-full px-4">
+                  <span className="inline-flex items-center justify-center gap-3 h-12 pl-4 pr-1.5 rounded-full bg-white text-[#1B2422] text-base font-semibold cursor-pointer transition-opacity hover:opacity-90">
                     {browser === 'edge' ? (
                       <EdgeIcon className="w-7 h-7" />
                     ) : (
@@ -683,7 +685,7 @@ const HeaderComponent = () => {
                     <span className="bg-black font-body text-xs font-normal py-1.5 px-3 text-white rounded-[30px]">
                       FREE
                     </span>
-                  </Button>
+                  </span>
                 </Link>
               </div>
             </div>
