@@ -2,7 +2,6 @@
 import React, { useEffect, useState } from 'react';
 import { DEVELOPMENTTOOLS } from '@/app/libs/developmentToolsConstant';
 import Link from 'next/link';
-import { Button } from 'antd';
 import Image from 'next/image';
 import StarGardientIcon from '@/app/components/theme/Icon/starGradientIcon';
 import {
@@ -23,8 +22,99 @@ import { detectBrowser } from '@/app/libs/helpers';
 import EdgeIcon from '@/app/components/theme/Icon/edgeIcon';
 import { useTheme } from '@/app/contexts/themeContext';
 
+const ContentTable = ({
+  headers,
+  rows,
+}: {
+  headers: string[];
+  rows: string[][];
+}) => (
+  <div className="overflow-x-auto mt-4 rounded-lg border border-white/10">
+    <table className="w-full text-left text-base">
+      <thead className="bg-white/5">
+        <tr>
+          {headers.map((header) => (
+            <th key={header} className="px-4 py-2 font-semibold text-white">
+              {header}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row[0]} className="border-t border-white/10">
+            {row.map((cell, index) => (
+              <td key={index} className="px-4 py-2 text-white/70">
+                {cell}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+);
+
+const linkBrand = (text: string) =>
+  text.split('BetterBugs.io').map((part, index) => (
+    <React.Fragment key={index}>
+      {index > 0 && (
+        <a
+          href="https://BetterBugs.io"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary hover:underline"
+        >
+          BetterBugs.io
+        </a>
+      )}
+      {part}
+    </React.Fragment>
+  ));
+
+// page content written as headings, text, lists and tables in reading order
+const ContentBlock = ({ block }: { block: any }) => {
+  if (block.type === 'h2') {
+    return (
+      <h4 className="text-2xl font-semibold text-white mt-10 first:mt-0">
+        {block.text}
+      </h4>
+    );
+  }
+  if (block.type === 'h3') {
+    return <h5 className="text-lg font-semibold text-white mt-6">{block.text}</h5>;
+  }
+  if (block.type === 'table') {
+    return <ContentTable headers={block.headers} rows={block.rows} />;
+  }
+  if (block.type === 'list') {
+    return (
+      <ul className="list-disc pl-6 mt-3 flex flex-col gap-2 text-base text-white/70">
+        {block.items.map((item: any) => (
+          <li key={item.title || item.text}>
+            {item.title && (
+              <span className="font-semibold text-white">{item.title} </span>
+            )}
+            {item.text}
+            {item.children && (
+              <ul className="list-[circle] pl-6 mt-2">
+                {item.children.map((child: string) => (
+                  <li key={child}>{child}</li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  return <p className="text-base text-white/70 mt-3">{linkBrand(block.text)}</p>;
+};
+
 const PageClient = ({ slug }: { slug: string }) => {
   const [browser, setBrowser] = useState('chrome');
+  // one FAQ answer is open at a time
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
   const { isLightTheme } = useTheme();
   const logoSrc = isLightTheme
     ? '/images/bb-logo-light.svg'
@@ -44,6 +134,9 @@ const PageClient = ({ slug }: { slug: string }) => {
     development_tools_how_use,
     development_tools_Comparison,
     development_tool_example,
+    development_tools_explainer,
+    development_tools_faq,
+    development_tools_sections,
     meta_data,
   } = toolsData;
   const pathname = usePathname();
@@ -95,9 +188,7 @@ const PageClient = ({ slug }: { slug: string }) => {
                   </p>
                   <div className="flex items-center gap-3 mt-6 mb-4">
                     <Link target="_blank" href={Extension_URL}>
-                      <Button
-                        className={`btn-primary flex items-center z-20 justify-center gap-3 rounded-full px-4 ${DevelopmentToolsStyles.addToChromeButton}`}
-                      >
+                      <span className="inline-flex items-center justify-center gap-3 h-12 pl-4 pr-1.5 rounded-full bg-white text-[#1B2422] text-base font-semibold cursor-pointer transition-opacity hover:opacity-90">
                         {browser === 'edge' ? (
                           <EdgeIcon className="w-7 h-7" />
                         ) : (
@@ -113,7 +204,7 @@ const PageClient = ({ slug }: { slug: string }) => {
                         <span className="bg-black font-body text-sm font-normal py-2 px-3.5 text-white rounded-[30px]">
                           FREE
                         </span>
-                      </Button>
+                      </span>
                     </Link>
                   </div>
                   <p className="text-sm mt-2 text-white">
@@ -190,6 +281,11 @@ const PageClient = ({ slug }: { slug: string }) => {
                   <h1 className="md:text-[62px] text-[32px] font-black text-white text-center pb-4 md:leading-[70px] leading-[50px] md:pt-5">
                     {hero_section?.title}
                   </h1>
+                  {hero_section?.category && (
+                    <p className="text-sm font-semibold text-primary mb-3">
+                      {hero_section.category}
+                    </p>
+                  )}
                   <p className="text-lg font-normal text-white/70 md:mt-1 mt-[26px] md:w-[50%] text-center">
                     {hero_section?.description
                       ?.split('BetterBugs.io')
@@ -243,6 +339,12 @@ const PageClient = ({ slug }: { slug: string }) => {
 
                 {/* Q&A Panel - 80% width, scrollable */}
                 <div className="md:w-4/5 md:ml-5 md:px-8 px-4 overflow-y-auto md:mt-0 mt-6">
+                  {development_tools_sections?.map(
+                    (block: any, index: number) => (
+                      <ContentBlock key={index} block={block} />
+                    )
+                  )}
+
                   {/* about section */}
                   <div>
                     {development_tools_about_details?.about_title && (
@@ -439,6 +541,20 @@ const PageClient = ({ slug }: { slug: string }) => {
                         )}
                       </ul>
                     )}
+                    {development_tools_about_details?.table && (
+                      <div className="mt-8">
+                        <h4 className="text-xl font-semibold text-white">
+                          {development_tools_about_details.table.title}
+                        </h4>
+                        <ContentTable
+                          headers={development_tools_about_details.table.headers}
+                          rows={development_tools_about_details.table.rows}
+                        />
+                        <p className="text-base text-white/70 mt-3">
+                          {development_tools_about_details.table.note}
+                        </p>
+                      </div>
+                    )}
                   </div>
 
                   {/* user agent info section */}
@@ -599,6 +715,14 @@ const PageClient = ({ slug }: { slug: string }) => {
                                   </div>
                                 )}
 
+                                {guide?.steps_numbered?.length > 0 && (
+                                  <ol className="pl-12 list-decimal mt-2 text-base text-white/70">
+                                    {guide.steps_numbered.map((item: string) => (
+                                      <li key={item}>{item}</li>
+                                    ))}
+                                  </ol>
+                                )}
+
                                 {guide?.steps_points?.length > 0 && (
                                   <ul className="pl-12 list-disc mt-2">
                                     {guide?.steps_points?.map(
@@ -750,6 +874,30 @@ const PageClient = ({ slug }: { slug: string }) => {
                       </div>
                     )}
                   </div>
+
+                  {/* explainer section */}
+                  {development_tools_explainer && (
+                    <div className="my-10">
+                      <h4 className="text-2xl font-semibold text-white mb-2">
+                        {development_tools_explainer.title}
+                      </h4>
+                      <p className="text-base text-white/70 mt-4">
+                        {development_tools_explainer.intro}
+                      </p>
+                      <ol className="pl-6 list-decimal mt-3 text-base text-white/70">
+                        {development_tools_explainer.list.map(
+                          (item: string) => (
+                            <li key={item}>{item}</li>
+                          )
+                        )}
+                      </ol>
+                      {development_tools_explainer.outro.map((text: string) => (
+                        <p key={text} className="text-base text-white/70 mt-3">
+                          {text}
+                        </p>
+                      ))}
+                    </div>
+                  )}
 
                   {/* example section */}
                   {development_tool_example && (
@@ -1041,6 +1189,77 @@ const PageClient = ({ slug }: { slug: string }) => {
                             </p>
                           )
                         )}
+                      {development_tools_Comparison?.table && (
+                        <ContentTable
+                          headers={development_tools_Comparison.table.headers}
+                          rows={development_tools_Comparison.table.rows}
+                        />
+                      )}
+                    </div>
+                  )}
+
+                  {/* FAQ section */}
+                  {development_tools_faq && (
+                    <div className="mt-10">
+                      <div className="flex items-center gap-2 mb-5">
+                        <h4 className="text-2xl font-semibold text-white">
+                          {development_tools_faq.title}
+                        </h4>
+                        <StarGardientIcon />
+                      </div>
+                      <div className="flex flex-col gap-3">
+                        {development_tools_faq.items.map(
+                          (item: any, index: number) => {
+                            const isOpen = openFaq === index;
+                            return (
+                              <div
+                                key={item.question}
+                                className={`${DevelopmentToolsStyles.faqItem} ${
+                                  isOpen ? DevelopmentToolsStyles.faqOpen : ''
+                                }`}
+                              >
+                                <div
+                                  className={DevelopmentToolsStyles.faqCard}
+                                >
+                                  <h5>
+                                    <button
+                                      type="button"
+                                      id={`faq-question-${index}`}
+                                      aria-expanded={isOpen}
+                                      aria-controls={`faq-answer-${index}`}
+                                      onClick={() =>
+                                        setOpenFaq(isOpen ? null : index)
+                                      }
+                                      className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left text-base font-semibold text-white cursor-pointer"
+                                    >
+                                      {item.question}
+                                      <span
+                                        aria-hidden="true"
+                                        className={
+                                          DevelopmentToolsStyles.faqToggle
+                                        }
+                                      />
+                                    </button>
+                                  </h5>
+                                  {/* kept in the page when closed so search engines can read it */}
+                                  <div
+                                    id={`faq-answer-${index}`}
+                                    role="region"
+                                    aria-labelledby={`faq-question-${index}`}
+                                    className={DevelopmentToolsStyles.faqAnswer}
+                                  >
+                                    <div>
+                                      <p className="text-base text-white/70 px-5 pb-5">
+                                        {item.answer}
+                                      </p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          }
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -1077,9 +1296,7 @@ const PageClient = ({ slug }: { slug: string }) => {
                     </p>
                     <div className="flex items-center gap-3 mt-6 mb-4">
                       <Link target="_blank" href={Extension_URL}>
-                        <Button
-                          className={`btn-primary flex items-center z-20 justify-center gap-3 rounded-full px-4 ${DevelopmentToolsStyles.addToChromeButton}`}
-                        >
+                        <span className="inline-flex items-center justify-center gap-3 h-12 pl-4 pr-1.5 rounded-full bg-white text-[#1B2422] text-base font-semibold cursor-pointer transition-opacity hover:opacity-90">
                           {browser === 'edge' ? (
                             <EdgeIcon className="w-7 h-7" />
                           ) : (
@@ -1095,7 +1312,7 @@ const PageClient = ({ slug }: { slug: string }) => {
                           <span className="bg-black font-body text-sm font-normal py-2 px-3.5 text-white rounded-[30px]">
                             FREE
                           </span>
-                        </Button>
+                        </span>
                       </Link>
                       <Link
                         href={
