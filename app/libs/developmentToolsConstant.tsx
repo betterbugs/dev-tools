@@ -1544,7 +1544,6 @@ export const DEVELOPMENTTOOLS: any = {
   [`credit-card-generator`]: {
     hero_section: {
       title: 'Credit Card Generator Tool Online',
-      category: 'Category: Random Data Generator',
       description:
         'The credit card number generator is a free-to-use online credit card generator on BetterBugs.io that gives you dummy credit card information for development and testing purposes.',
     },
@@ -11494,7 +11493,6 @@ console.log(base64Json);  // "eyJuYW1lIjoiVGVuZ28gS2F3YW5hIiwiYWdlIjozMCwiY291bn
   [`text-repeater`]: {
     hero_section: {
       title: 'Text Repeater Tool Online',
-      category: 'Category: TextLab',
       description:
         'Text Repeater is a free online tool on BetterBugs.io that repeats a word, message or emoji as many times as you need. It is handy for birthday wishes, fun chats, social captions, study practice and test data.',
     },
@@ -19710,6 +19708,746 @@ SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c`,
       og_title: 'URL Parser & Query String Editor — BetterBugs.io',
       og_description:
         'The ultimate tool for parsing URLs and editing query strings visually.',
+      og_image: '/images/og-images/Cover.png',
+    },
+  },
+  [`test-data-generator`]: {
+    // real h2/h3 headings, and no heading tag in the CTA banner above the h1
+    semantic_headings: true,
+    structured_data: true,
+    hero_section: {
+      title: 'Test Data Generator',
+      description:
+        'The test data generator on BetterBugs.io is a free online tool that creates realistic fake names, emails, phone numbers, addresses and more for testing. Export it as CSV, JSON or SQL in one click.',
+    },
+    development_tools_list: [
+      { tool: 'Credit Card Generator', url: PATHS.CREDIT_CARD_GENERATOR },
+      { tool: 'UUID Generator', url: PATHS.RANDOM_GUID_GENERATOR },
+      { tool: 'Random Number Generator', url: PATHS.RANDOM_NUMBER_GENERATOR },
+      { tool: 'SQL to JSON Converter', url: PATHS.SQL_TO_JSON },
+      { tool: 'JSON Formatter', url: PATHS.JSON_PRETTIFIER },
+      { tool: 'Unix Timestamp Converter', url: PATHS.UNIX_TIMESTAMP_CONVERTER },
+    ],
+    development_tools_sections: [
+      {
+        "type": "h2",
+        "text": "What is a test data generator?"
+      },
+      {
+        "type": "p",
+        "text": "A test data generator is a tool that creates sample data you can use in place of real user data while building and testing software. Instead of copying production records or typing \"test123\" into every form, you get hundreds of believable rows in one click."
+      },
+      {
+        "type": "p",
+        "text": "QA engineers use it to fill forms, seed databases and run automated tests. Developers use it to build UI with realistic content, mock API responses and set up test environments. Because the data is fake, you can share it, log it and attach it to bug reports without any privacy risk."
+      },
+      {
+        "type": "h2",
+        "text": "How to use the test data generator"
+      },
+      {
+        "type": "h3",
+        "text": "Step 1: Pick your fields"
+      },
+      {
+        "type": "p",
+        "text": "Choose a preset like \"Sign-up form\" or \"Customer record\", or tick the exact fields you need."
+      },
+      {
+        "type": "h3",
+        "text": "Step 2: Set rows, country and format"
+      },
+      {
+        "type": "p",
+        "text": "Enter how many rows you want (up to 1,000), pick a country for local names, phones and addresses, and choose CSV, JSON, SQL, XML or Markdown."
+      },
+      {
+        "type": "h3",
+        "text": "Step 3: Generate and copy"
+      },
+      {
+        "type": "p",
+        "text": "Hit \"Generate\". Then copy the result or download it as a file. Use \"Clear\" to start again, and keep the seed if you need the exact same data later."
+      },
+      {
+        "type": "h2",
+        "text": "What data can you generate?"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Category",
+          "Fields"
+        ],
+        "rows": [
+          [
+            "Personal",
+            "First name, last name, full name, username, gender, date of birth, age"
+          ],
+          [
+            "Contact",
+            "Email, phone (local format), phone (E.164 format)"
+          ],
+          [
+            "Address",
+            "Street, city, state/region, postcode, country, full address"
+          ],
+          [
+            "Business",
+            "Company name, job title, department"
+          ],
+          [
+            "Technical",
+            "UUID, IPv4, IPv6, MAC address, URL, user agent, hex color"
+          ],
+          [
+            "Values",
+            "Integer, decimal, boolean, date, time, timestamp, status"
+          ],
+          [
+            "E-commerce",
+            "Order ID, product name, price, currency, quantity"
+          ],
+          [
+            "Text",
+            "Word, sentence, paragraph"
+          ]
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Why use a fake test data generator instead of real data?"
+      },
+      {
+        "type": "p",
+        "text": "Testing with real customer data is risky. It can break privacy laws like GDPR and India's DPDP Act, leak into logs and screenshots, and end up in bug reports shared across tools. A fake test data generator removes that risk and still gives you data that looks and behaves like the real thing."
+      },
+      {
+        "type": "list",
+        "items": [
+          {
+            "title": "Safe emails:",
+            "text": "every address uses example.com or a similar reserved domain, so nothing ever reaches a real inbox."
+          },
+          {
+            "title": "Safe phone numbers:",
+            "text": "where a country has a range reserved for fiction or testing, numbers come from it, so nobody gets a call or SMS from your test run."
+          },
+          {
+            "title": "No real identities:",
+            "text": "names and addresses are randomly combined, and no real ID numbers are created."
+          },
+          {
+            "title": "Private by design:",
+            "text": "data is generated in your browser and never sent to our servers."
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Random test data vs realistic test data"
+      },
+      {
+        "type": "p",
+        "text": "A basic random test data generator outputs strings like \"xK9#pQ\". That's fine for stress testing, but it won't catch the bugs real users trigger. Realistic data looks like what your users actually type: names with apostrophes, long addresses, international phone formats and local postcodes."
+      },
+      {
+        "type": "p",
+        "text": "This tool gives you both. Use realistic data for functional and UI testing, and turn on edge cases when you want to push your app to its limits. With a fixed seed, your \"random\" data becomes repeatable, so a teammate can generate the exact same rows and reproduce a failing test."
+      },
+      {
+        "type": "h2",
+        "text": "Test data that actually finds bugs"
+      },
+      {
+        "type": "p",
+        "text": "Most bugs hide in the data nobody thought to try. Turn on \"Include edge cases\" to mix these into your output:"
+      },
+      {
+        "type": "list",
+        "items": [
+          {
+            "title": "Names:",
+            "text": "O'Brien, José, 李明, a single letter, a 60-character name"
+          },
+          {
+            "title": "Emails:",
+            "text": "plus signs (user+test@example.com), subdomains, upper case"
+          },
+          {
+            "title": "Text:",
+            "text": "emoji, right-to-left text, leading and trailing spaces, very long strings"
+          },
+          {
+            "title": "Numbers:",
+            "text": "0, negative values, very large values, decimals with many places"
+          },
+          {
+            "title": "Dates:",
+            "text": "29 February, 31 December, dates far in the past or future, different time zones"
+          },
+          {
+            "title": "Empty values:",
+            "text": "blank fields and nulls, to test required-field validation"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "text": "When something breaks, you already have the exact input that caused it."
+      },
+      {
+        "type": "h2",
+        "text": "Here's how it's used"
+      },
+      {
+        "type": "h3",
+        "text": "Form and validation testing"
+      },
+      {
+        "type": "p",
+        "text": "Fill sign-up, checkout and profile forms with valid and invalid inputs to check every validation rule."
+      },
+      {
+        "type": "h3",
+        "text": "Database seeding"
+      },
+      {
+        "type": "p",
+        "text": "Generate SQL INSERT statements to fill a local, staging or demo database in seconds."
+      },
+      {
+        "type": "h3",
+        "text": "API and mock data"
+      },
+      {
+        "type": "p",
+        "text": "Export JSON to mock API responses, build Postman collections or see how your frontend handles real-looking payloads."
+      },
+      {
+        "type": "h3",
+        "text": "Automated testing"
+      },
+      {
+        "type": "p",
+        "text": "Feed CSV or JSON into Selenium, Cypress or Playwright for data-driven test runs."
+      },
+      {
+        "type": "h3",
+        "text": "UI and design reviews"
+      },
+      {
+        "type": "p",
+        "text": "Replace \"Lorem ipsum\" with realistic names and addresses so layouts are tested with real lengths and characters."
+      },
+      {
+        "type": "h3",
+        "text": "Bug reproduction"
+      },
+      {
+        "type": "p",
+        "text": "Share the seed so developers can recreate the exact data that triggered a bug, with no guesswork."
+      },
+      {
+        "type": "h2",
+        "text": "Test data generation tools: which one fits?"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Type",
+          "Best for",
+          "Example"
+        ],
+        "rows": [
+          [
+            "Online generators (like this one)",
+            "Quick datasets, manual testing, sharing with non-developers",
+            "BetterBugs Test Data Generator"
+          ],
+          [
+            "Code libraries",
+            "Generating data inside automated test suites",
+            "Faker (JS, Python), Bogus (.NET)"
+          ],
+          [
+            "Enterprise TDM platforms",
+            "Masking and subsetting large production databases",
+            "Dedicated test data management tools"
+          ]
+        ]
+      },
+      {
+        "type": "p",
+        "text": "For most day-to-day QA and development work, an online test data generator is the fastest of the test data generation tools. Nothing to install, nothing to configure."
+      }
+    ],
+    development_tools_faq: {
+      "title": "Frequently asked questions",
+      "items": [
+        {
+          "question": "Is this test data generator free?",
+          "answer": "Yes. It's completely free, with no signup and no usage limits."
+        },
+        {
+          "question": "Are the phone numbers and emails real?",
+          "answer": "No. Emails use reserved domains like example.com that can never deliver. Phone numbers come from ranges reserved for testing or fiction where a country has one, and the output flags which ones are reserved."
+        },
+        {
+          "question": "Is my data stored or sent anywhere?",
+          "answer": "No. Everything is generated in your browser. Nothing is uploaded or saved."
+        },
+        {
+          "question": "Can I generate the same data again?",
+          "answer": "Yes. Enter the same seed with the same settings and you'll get identical rows, which is useful for repeatable tests and bug reproduction."
+        },
+        {
+          "question": "How many rows can I generate?",
+          "answer": "Up to 1,000 rows at a time. For bigger datasets, generate several batches or use a library like Faker in your test suite."
+        },
+        {
+          "question": "What formats can I export?",
+          "answer": "CSV, JSON, SQL INSERT, XML and Markdown. You can copy the output or download it as a file."
+        },
+        {
+          "question": "What's the difference between a random and a fake test data generator?",
+          "answer": "A random test data generator creates arbitrary values, often meaningless strings. A fake test data generator creates realistic values, such as real-looking names, emails and addresses, that behave like real user data. This tool does both."
+        },
+        {
+          "question": "Can I use this data in production?",
+          "answer": "No. It's for development, testing, demos and training only. Don't use it to create real accounts or submit real forms."
+        }
+      ]
+    },
+    meta_data: {
+      meta_title: 'Test Data Generator – Free Fake & Random Data | BetterBugs',
+      meta_description:
+        'Generate realistic fake test data free: names, emails, phones, addresses, UUIDs and more. Export random test data as CSV, JSON or SQL in one click.',
+      og_title: 'Free Test Data Generator for QA & Developers | BetterBugs',
+      og_description:
+        'Create safe, realistic test data in seconds. No signup, nothing stored. Built for QA engineers and developers.',
+      og_image: '/images/og-images/Cover.png',
+    },
+  },
+  [`test-file-generator`]: {
+    semantic_headings: true,
+    structured_data: true,
+    how_to: {
+      "name": "How to use the test file generator",
+      "steps": [
+        {
+          "name": "Choose a file type",
+          "text": "Pick PDF, MP4, CSV or any other format, or type your own extension."
+        },
+        {
+          "name": "Set the size",
+          "text": "Click a quick size like 10 MB, or enter an exact size in bytes, KB, MB or GB."
+        },
+        {
+          "name": "Generate and download",
+          "text": "Click Generate, check the exact byte count and file type, then click Download."
+        }
+      ]
+    },
+    hero_section: {
+      title: 'Test File Generator: Create Dummy Files of Any Size',
+      description:
+        'The test file generator on BetterBugs.io creates dummy files of an exact size and type, from 1 KB to 1 GB. Pick a format and size, and the file downloads straight from your browser.',
+    },
+    development_tools_list: [
+      { tool: 'Test Data Generator', url: PATHS.TEST_DATA_GENERATOR },
+      { tool: 'Credit Card Generator', url: PATHS.CREDIT_CARD_GENERATOR },
+      { tool: 'Image Resizer', url: PATHS.IMAGE_RESIZER },
+      { tool: 'SVG Converter', url: PATHS.SVG_CONVERTER },
+      { tool: 'SQL to JSON Converter', url: PATHS.SQL_TO_JSON },
+      { tool: 'Character Count Tool', url: PATHS.CHARACTER_COUNT_TOOL },
+    ],
+    development_tools_sections: [
+      {
+        "type": "h2",
+        "text": "What is a test file generator?"
+      },
+      {
+        "type": "p",
+        "text": "A test file generator creates dummy files of a set size and type, so you can test file uploads, storage, downloads and network speed. Instead of hunting for a PDF that is exactly 10 MB, you choose the size and get the file in seconds."
+      },
+      {
+        "type": "p",
+        "text": "QA engineers use dummy files to test upload limits, file type checks and error messages. Developers use them to test upload APIs, storage buckets, progress bars and timeouts. Each file is made fresh in your browser, so no real document or private image ever ends up in a test."
+      },
+      {
+        "type": "h2",
+        "text": "How to use the test file generator"
+      },
+      {
+        "type": "h3",
+        "text": "Step 1: Choose a file type"
+      },
+      {
+        "type": "p",
+        "text": "Pick PDF, MP4, CSV or any other format, or type your own extension."
+      },
+      {
+        "type": "h3",
+        "text": "Step 2: Set the size"
+      },
+      {
+        "type": "p",
+        "text": "Click a quick size like 10 MB, or enter an exact size in bytes, KB, MB or GB. To check a limit, use \"Test my limit\"."
+      },
+      {
+        "type": "h3",
+        "text": "Step 3: Generate and download"
+      },
+      {
+        "type": "p",
+        "text": "Click \"Generate\". The tool shows the exact byte count and file type, then click \"Download\"."
+      },
+      {
+        "type": "h2",
+        "text": "Download test files by size"
+      },
+      {
+        "type": "p",
+        "text": "Need a 10MB test file or a 1GB test file? Each size below opens the generator with that size set. The file is created on your device, so it downloads at disk speed, not internet speed."
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Test file",
+          "Exact size (MB)",
+          "Common use"
+        ],
+        "rows": [
+          [
+            {
+              "text": "1MB test file",
+              "href": "/test-file-generator?size=1MB"
+            },
+            "1,000,000 bytes",
+            "Avatar and attachment uploads, email limits"
+          ],
+          [
+            {
+              "text": "5MB test file",
+              "href": "/test-file-generator?size=5MB"
+            },
+            "5,000,000 bytes",
+            "Common form upload limit"
+          ],
+          [
+            {
+              "text": "10MB test file",
+              "href": "/test-file-generator?size=10MB"
+            },
+            "10,000,000 bytes",
+            "Document uploads, API payload limits"
+          ],
+          [
+            {
+              "text": "25MB test file",
+              "href": "/test-file-generator?size=25MB"
+            },
+            "25,000,000 bytes",
+            "Email attachment limits (Gmail, Outlook)"
+          ],
+          [
+            {
+              "text": "50MB test file",
+              "href": "/test-file-generator?size=50MB"
+            },
+            "50,000,000 bytes",
+            "Chat and messaging app uploads"
+          ],
+          [
+            {
+              "text": "100MB test file",
+              "href": "/test-file-generator?size=100MB"
+            },
+            "100,000,000 bytes",
+            "Video uploads, server body-size limits"
+          ],
+          [
+            {
+              "text": "500MB test file",
+              "href": "/test-file-generator?size=500MB"
+            },
+            "500,000,000 bytes",
+            "Multipart and resumable uploads"
+          ],
+          [
+            {
+              "text": "1GB test file",
+              "href": "/test-file-generator?size=1GB"
+            },
+            "1,000,000,000 bytes",
+            "Network speed, storage quota and timeout tests"
+          ]
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Sample files by type"
+      },
+      {
+        "type": "p",
+        "text": "Looking for a sample PDF file for testing or a sample MP4? Generate one at the size you need instead of downloading a random file from an unknown site."
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Sample file",
+          "What you get",
+          "Test it on"
+        ],
+        "rows": [
+          [
+            "Sample PDF file",
+            "A valid, openable PDF padded to your size, A4 or US Letter",
+            "Resume, invoice and document uploads"
+          ],
+          [
+            "Sample DOCX and XLSX",
+            "Valid Word and Excel files",
+            "Office file imports and previews"
+          ],
+          [
+            "Sample image (PNG, JPG, GIF, WebP)",
+            "A real image at the size you set",
+            "Avatars, galleries, compression"
+          ],
+          [
+            "Sample MP4 and MP3",
+            "Playable media files",
+            "Players, streaming, upload progress"
+          ],
+          [
+            "Sample CSV and JSON",
+            "Valid rows and objects",
+            "Bulk imports and data upload features"
+          ],
+          [
+            "Sample ZIP",
+            "An archive that extracts",
+            "Bulk uploads and extraction"
+          ]
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Need realistic rows inside your CSV or JSON? Use the Test Data Generator.",
+        "link": {
+          "label": "Test Data Generator",
+          "href": "/test-data-generator"
+        }
+      },
+      {
+        "type": "h2",
+        "text": "Why generate test files instead of downloading them?"
+      },
+      {
+        "type": "list",
+        "items": [
+          {
+            "title": "Exact size.",
+            "text": "Downloaded sample files are \"about 10 MB\". Generated files are exactly the bytes you ask for."
+          },
+          {
+            "title": "Safer.",
+            "text": "No unknown files from unknown sites on your machine."
+          },
+          {
+            "title": "Faster.",
+            "text": "A 1 GB file is made locally in seconds. Nothing travels over the network."
+          },
+          {
+            "title": "Any format.",
+            "text": "PDF, MP4, ZIP or a custom extension, at any size."
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Why upload tests need a file of an exact size"
+      },
+      {
+        "type": "p",
+        "text": "Most upload bugs sit at the edges. If your app allows files up to 10 MB, a 3 MB file proves almost nothing. You need a file just under 10 MB that should pass, one at exactly 10 MB, and one just over that should fail with a clear message."
+      },
+      {
+        "type": "p",
+        "text": "A test file generator gives you the exact byte count every time. Your tests repeat, and your bug reports get precise: \"upload fails at 10,485,761 bytes\" instead of \"big files don't work\"."
+      },
+      {
+        "type": "h2",
+        "text": "MB or MiB: why your file size looks wrong"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Unit",
+          "Size",
+          "Used by"
+        ],
+        "rows": [
+          [
+            "1 MB (megabyte)",
+            "1,000,000 bytes",
+            "macOS Finder, most cloud storage, disk makers"
+          ],
+          [
+            "1 MiB (mebibyte)",
+            "1,048,576 bytes",
+            "Windows Explorer (labelled \"MB\"), many server configs"
+          ]
+        ]
+      },
+      {
+        "type": "p",
+        "text": "A \"5 MB\" limit in your code might mean 5,000,000 or 5,242,880 bytes. Check which one your server uses and generate files in that unit."
+      },
+      {
+        "type": "h2",
+        "text": "Edge-case files that break upload code"
+      },
+      {
+        "type": "list",
+        "items": [
+          {
+            "title": "Empty file (0 bytes):",
+            "text": "accepted, rejected, or a crash?"
+          },
+          {
+            "title": "Wrong extension:",
+            "text": "a PNG renamed to .pdf. Does your app check the real file type or only the name?"
+          },
+          {
+            "title": "Double extension:",
+            "text": "report.pdf.exe, a classic security check."
+          },
+          {
+            "title": "Corrupt or truncated file:",
+            "text": "does the preview or parser fail safely?"
+          },
+          {
+            "title": "Long or unusual names:",
+            "text": "255 characters, spaces, emoji or non-English text."
+          },
+          {
+            "title": "Huge image dimensions:",
+            "text": "a small file that expands to a giant image in memory."
+          },
+          {
+            "title": "One byte over the limit:",
+            "text": "where off-by-one bugs live."
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Random bytes or zeros?"
+      },
+      {
+        "type": "p",
+        "text": "A file full of zeros compresses to almost nothing. If your server or CDN compresses uploads, a 100 MB file of zeros can travel as a few KB and hide real speed and timeout problems. Random bytes can't be compressed, so the full size goes over the network. Use random bytes, the default, for speed and limit tests."
+      },
+      {
+        "type": "h2",
+        "text": "Here's how it's used"
+      },
+      {
+        "type": "h3",
+        "text": "File upload testing"
+      },
+      {
+        "type": "p",
+        "text": "Check size limits, allowed types, error messages and progress bars on any upload form."
+      },
+      {
+        "type": "h3",
+        "text": "API and backend testing"
+      },
+      {
+        "type": "p",
+        "text": "Send exact-size files to upload endpoints, S3 buckets and multipart uploads."
+      },
+      {
+        "type": "h3",
+        "text": "Network speed testing"
+      },
+      {
+        "type": "p",
+        "text": "Measure upload and download speed, timeouts and retries with 100 MB or 1 GB files."
+      },
+      {
+        "type": "h3",
+        "text": "Security testing"
+      },
+      {
+        "type": "p",
+        "text": "Check that blocked types, double extensions and renamed files are rejected."
+      },
+      {
+        "type": "h3",
+        "text": "Storage and quota testing"
+      },
+      {
+        "type": "p",
+        "text": "Fill storage fast to test quota warnings and \"storage full\" messages."
+      },
+      {
+        "type": "h3",
+        "text": "Bug reporting"
+      },
+      {
+        "type": "p",
+        "text": "Attach the exact file that broke the upload, so your developer reproduces it on the first try."
+      }
+    ],
+    development_tools_faq: {
+      "title": "Frequently asked questions",
+      "items": [
+        {
+          "question": "Is this test file generator free?",
+          "answer": "Yes. No signup and no usage limits."
+        },
+        {
+          "question": "Where can I download a 1GB test file?",
+          "answer": "Click \"1 GB\" in the tool. The file is made on your device and saved straight to your downloads, so it doesn't use your internet data."
+        },
+        {
+          "question": "Are my files uploaded anywhere?",
+          "answer": "No. Every file is created in your browser and saved to your device."
+        },
+        {
+          "question": "Are the sample PDFs, images and videos real files?",
+          "answer": "Yes. They open and play normally, padded to the size you chose. Use the edge-case options when you want a corrupt file."
+        },
+        {
+          "question": "Why is my file a little bigger or smaller than I expected?",
+          "answer": "Check the unit. 10 MB is 10,000,000 bytes; 10 MiB is 10,485,760 bytes. The output shows the exact count."
+        },
+        {
+          "question": "Can I make several test files at once?",
+          "answer": "Yes. Choose up to 20 files, or use \"Test my limit\" to get files under, at and over your limit in one go."
+        },
+        {
+          "question": "What's the difference between a test file generator and a dummy file generator?",
+          "answer": "They're the same thing. Both create placeholder files of a set size for testing. \"Test file\" is the QA term; \"dummy file\" is the general one."
+        },
+        {
+          "question": "Is a generated file safer than a downloaded sample file?",
+          "answer": "Yes. It's built on your device from random bytes or a clean template, so there's nothing hidden inside it."
+        }
+      ]
+    },
+    meta_data: {
+      meta_title: 'Test File Generator – Dummy Files Up to 1 GB | BetterBugs',
+      meta_description:
+        'Free test file generator. Create 1MB, 10MB, 100MB or 1GB test files, or sample PDF, MP4 and CSV files of an exact size. Runs in your browser, no upload.',
+      og_title: 'Free Test File Generator for QA and Upload Testing | BetterBugs',
+      og_description:
+        'Dummy files of any exact size and type, made in your browser. Nothing is uploaded.',
       og_image: '/images/og-images/Cover.png',
     },
   },

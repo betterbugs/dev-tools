@@ -9,7 +9,7 @@ const MSTeamsIcon = (props: React.SVGProps<SVGSVGElement>) => (
     xmlns="http://www.w3.org/2000/svg"
     {...props}
   >
-    <g clip-path="url(#clip0_7293_21949)">
+    <g clipPath="url(#clip0_7293_21949)">
       <path
         d="M13.9502 7.67456H19.1163C19.6044 7.67456 20 8.07021 20 8.55828V13.2639C20 15.0576 18.5459 16.5118 16.7521 16.5118H16.7367C14.943 16.512 13.4886 15.0581 13.4884 13.2643C13.4884 13.2642 13.4884 13.264 13.4884 13.2639V8.13643C13.4884 7.88134 13.6952 7.67456 13.9502 7.67456Z"
         fill="#5059C9"
@@ -84,9 +84,9 @@ const MSTeamsIcon = (props: React.SVGProps<SVGSVGElement>) => (
         y2="15.7825"
         gradientUnits="userSpaceOnUse"
       >
-        <stop stop-color="#5A62C3" />
-        <stop offset="0.5" stop-color="#4D55BD" />
-        <stop offset="1" stop-color="#3940AB" />
+        <stop stopColor="#5A62C3" />
+        <stop offset="0.5" stopColor="#4D55BD" />
+        <stop offset="1" stopColor="#3940AB" />
       </linearGradient>
       <clipPath id="clip0_7293_21949">
         <rect
