@@ -5,7 +5,7 @@
 // has no such range, so those numbers are flagged as not reserved. Email addresses
 // only use the domains reserved for documentation (RFC 2606).
 
-export type CountryCode = "IN" | "US" | "GB" | "DE" | "FR" | "AU";
+export type CountryCode = "IN" | "US" | "GB" | "DE" | "FR" | "AU" | "CA";
 export type CountryOption = CountryCode | "MIXED";
 
 export const COUNTRY_OPTIONS: { value: CountryOption; label: string }[] = [
@@ -16,52 +16,131 @@ export const COUNTRY_OPTIONS: { value: CountryOption; label: string }[] = [
   { value: "DE", label: "Germany" },
   { value: "FR", label: "France" },
   { value: "AU", label: "Australia" },
+  { value: "CA", label: "Canada" },
 ];
 
-export const COLUMNS = [
-  { key: "id", label: "ID", header: "id" },
-  { key: "countryCode", label: "Country code", header: "country_code" },
-  { key: "firstName", label: "First name", header: "first_name" },
-  { key: "lastName", label: "Last name", header: "last_name" },
-  { key: "fullName", label: "Full name", header: "full_name" },
-  { key: "email", label: "Email", header: "email" },
-  { key: "phone", label: "Phone", header: "phone" },
-  { key: "phoneE164", label: "Phone (E.164)", header: "phone_e164" },
+export const COLUMN_GROUPS = [
   {
-    key: "phoneReserved",
-    label: "Phone is reserved",
-    header: "phone_is_reserved",
+    group: "Personal",
+    fields: [
+      ["id", "ID", "id"],
+      ["firstName", "First name", "first_name"],
+      ["lastName", "Last name", "last_name"],
+      ["fullName", "Full name", "full_name"],
+      ["username", "Username", "username"],
+      ["gender", "Gender", "gender"],
+      ["dateOfBirth", "Date of birth", "date_of_birth"],
+      ["age", "Age", "age"],
+    ],
   },
-  { key: "street", label: "Street", header: "street" },
-  { key: "city", label: "City", header: "city" },
-  { key: "region", label: "Region", header: "region" },
-  { key: "postcode", label: "Postcode", header: "postcode" },
-  { key: "country", label: "Country", header: "country" },
-  { key: "fullAddress", label: "Full address", header: "full_address" },
-  { key: "dateOfBirth", label: "Date of birth", header: "date_of_birth" },
+  {
+    group: "Contact",
+    fields: [
+      ["email", "Email", "email"],
+      ["phone", "Phone (local)", "phone"],
+      ["phoneE164", "Phone (E.164)", "phone_e164"],
+      ["phoneReserved", "Phone is reserved", "phone_is_reserved"],
+    ],
+  },
+  {
+    group: "Address",
+    fields: [
+      ["street", "Street", "street"],
+      ["city", "City", "city"],
+      ["region", "State/region", "region"],
+      ["postcode", "Postcode", "postcode"],
+      ["country", "Country", "country"],
+      ["countryCode", "Country code", "country_code"],
+      ["fullAddress", "Full address", "full_address"],
+    ],
+  },
+  {
+    group: "Business",
+    fields: [
+      ["company", "Company name", "company"],
+      ["jobTitle", "Job title", "job_title"],
+      ["department", "Department", "department"],
+    ],
+  },
+  {
+    group: "Technical",
+    fields: [
+      ["uuid", "UUID", "uuid"],
+      ["ipv4", "IPv4", "ipv4"],
+      ["ipv6", "IPv6", "ipv6"],
+      ["macAddress", "MAC address", "mac_address"],
+      ["url", "URL", "url"],
+      ["userAgent", "User agent", "user_agent"],
+      ["hexColor", "Hex color", "hex_color"],
+    ],
+  },
+  {
+    group: "Values",
+    fields: [
+      ["integer", "Integer", "integer"],
+      ["decimal", "Decimal", "decimal"],
+      ["boolean", "Boolean", "boolean"],
+      ["date", "Date", "date"],
+      ["time", "Time", "time"],
+      ["timestamp", "Timestamp", "timestamp"],
+      ["status", "Status", "status"],
+    ],
+  },
+  {
+    group: "E-commerce",
+    fields: [
+      ["orderId", "Order ID", "order_id"],
+      ["productName", "Product name", "product_name"],
+      ["price", "Price", "price"],
+      ["currency", "Currency", "currency"],
+      ["quantity", "Quantity", "quantity"],
+    ],
+  },
+  {
+    group: "Text",
+    fields: [
+      ["word", "Word", "word"],
+      ["sentence", "Sentence", "sentence"],
+      ["paragraph", "Paragraph", "paragraph"],
+    ],
+  },
 ] as const;
 
-export type ColumnKey = (typeof COLUMNS)[number]["key"];
+export type ColumnKey =
+  (typeof COLUMN_GROUPS)[number]["fields"][number][0];
 
-export type TestRecord = Record<ColumnKey, string | number | boolean>;
+export const COLUMNS: { key: ColumnKey; label: string; header: string }[] =
+  COLUMN_GROUPS.flatMap((g) =>
+    g.fields.map(([key, label, header]) => ({ key, label, header })),
+  );
+
+export type Value = string | number | boolean | null;
+export type TestRecord = Record<ColumnKey, Value>;
 
 export const PRESETS: { label: string; columns: ColumnKey[] }[] = [
   {
     label: "Sign-up form",
-    columns: ["firstName", "lastName", "email", "phone", "dateOfBirth"],
+    columns: ["firstName", "lastName", "email", "phone", "phoneReserved", "dateOfBirth"],
   },
   {
     label: "Customer record",
-    columns: ["id", "fullName", "email", "phoneE164", "city", "country"],
+    columns: ["id", "fullName", "email", "phoneE164", "phoneReserved", "city", "country"],
+  },
+  {
+    label: "E-commerce order",
+    columns: ["orderId", "fullName", "email", "productName", "quantity", "price", "currency", "status", "date"],
   },
   {
     label: "Address only",
     columns: ["street", "city", "region", "postcode", "country", "fullAddress"],
   },
-  { label: "Every column", columns: COLUMNS.map((c) => c.key) },
+  {
+    label: "API user object",
+    columns: ["uuid", "username", "email", "fullName", "boolean", "timestamp"],
+  },
 ];
 
-export const MAX_ROWS = 500;
+export const MAX_ROWS = 1000;
 
 // [city, region, postcode, phone area code]
 type City = [string, string, string, string];
@@ -76,11 +155,13 @@ type Locale = {
   address: (street: string, city: City) => string;
   phone: (digits: (n: number) => string, city: City) => [string, string];
   reserved: boolean;
+  currency: string;
 };
 
 const LOCALES: Record<CountryCode, Locale> = {
   IN: {
     name: "India",
+    currency: "INR",
     firstNames: [
       "Aarav",
       "Ananya",
@@ -130,6 +211,7 @@ const LOCALES: Record<CountryCode, Locale> = {
   },
   US: {
     name: "United States",
+    currency: "USD",
     firstNames: [
       "Olivia",
       "Liam",
@@ -179,6 +261,7 @@ const LOCALES: Record<CountryCode, Locale> = {
   },
   GB: {
     name: "United Kingdom",
+    currency: "GBP",
     firstNames: [
       "Amelia",
       "Oliver",
@@ -228,6 +311,7 @@ const LOCALES: Record<CountryCode, Locale> = {
   },
   DE: {
     name: "Germany",
+    currency: "EUR",
     firstNames: [
       "Lukas",
       "Mia",
@@ -278,6 +362,7 @@ const LOCALES: Record<CountryCode, Locale> = {
   },
   FR: {
     name: "France",
+    currency: "EUR",
     firstNames: [
       "Camille",
       "Louis",
@@ -330,6 +415,7 @@ const LOCALES: Record<CountryCode, Locale> = {
   },
   AU: {
     name: "Australia",
+    currency: "AUD",
     firstNames: [
       "Charlotte",
       "Jack",
@@ -377,10 +463,48 @@ const LOCALES: Record<CountryCode, Locale> = {
     },
     reserved: true,
   },
+  CA: {
+    name: "Canada",
+    currency: "CAD",
+    firstNames: ["Sophie", "Liam", "Maya", "Nathan", "Élodie", "Owen", "Priya", "Étienne", "Grace", "Logan"],
+    lastNames: ["Tremblay", "Gagnon", "Roy", "Wong", "MacDonald", "Leblanc", "O'Brien", "Côté", "Singh", "Martin"],
+    streets: ["King Street", "Queen Street", "Elm Avenue", "Lakeshore Road", "Rue Sainte-Catherine"],
+    cities: [
+      ["Toronto", "ON", "M5H 2N2", "416"],
+      ["Montreal", "QC", "H2X 1Y4", "514"],
+      ["Vancouver", "BC", "V6B 1A1", "604"],
+      ["Calgary", "AB", "T2P 1J9", "403"],
+      ["Halifax", "NS", "B3J 1P3", "902"],
+    ],
+    street: (name, no) => `${no} ${name}`,
+    address: (street, [city, region, postcode]) =>
+      `${street}, ${city}, ${region} ${postcode}, Canada`,
+    phone: (digits, [, , , area]) => {
+      const line = `01${digits(2)}`;
+      return [`(${area}) 555-${line}`, `+1${area}555${line}`];
+    },
+    reserved: true,
+  },
 };
 
 const COUNTRY_CODES = Object.keys(LOCALES) as CountryCode[];
 const EMAIL_DOMAINS = ["example.com", "example.org", "example.net"];
+
+const GENDERS = ["Female", "Male", "Non-binary", "Prefer not to say"];
+const COMPANIES = ["Northwind Labs", "Blue Harbor Systems", "Cedar & Finch", "Quartz Analytics", "Lumen Foods", "Orbit Logistics"];
+const JOB_TITLES = ["QA Engineer", "Software Developer", "Product Manager", "Designer", "Data Analyst", "Support Lead"];
+const DEPARTMENTS = ["Engineering", "Quality", "Product", "Design", "Sales", "Support", "Finance"];
+const STATUSES = ["active", "inactive", "pending", "cancelled", "completed"];
+const PRODUCTS = ["Wireless Mouse", "Mechanical Keyboard", "USB-C Hub", "Desk Lamp", "Notebook Set", "Water Bottle", "Laptop Stand"];
+const WORDS = ["river", "signal", "window", "harbor", "pixel", "garden", "rocket", "paper", "meadow", "lantern", "copper", "breeze"];
+const USER_AGENTS = [
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15",
+  "Mozilla/5.0 (X11; Linux x86_64; rv:125.0) Gecko/20100101 Firefox/125.0",
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
+];
+// address ranges reserved for documentation (RFC 5737), so they reach no real host
+const IPV4_BLOCKS = ["192.0.2", "198.51.100", "203.0.113"];
 
 const hashSeed = (text: string) => {
   let h = 2166136261;
@@ -408,10 +532,48 @@ const toEmailPart = (name: string) =>
     .normalize("NFD")
     .replace(/[^a-z]/g, "");
 
+const LONG_NAME = "Wolfeschlegelsteinhausenbergerdorff-Featherstonehaugh-Smythe";
+const LONG_TEXT = "long ".repeat(100).trim();
+const TEXT_CASES: Value[] = ["Great work 🎉🚀", "مرحبا بالعالم", "  padded with spaces  ", LONG_TEXT, "", null];
+const DATE_CASES: Value[] = ["2024-02-29", "2026-12-31", "1900-01-01", "2099-12-31", "", null];
+const INTEGER_CASES: Value[] = [0, -1, 2147483647, -2147483648, null];
+const DECIMAL_CASES: Value[] = [0, -0.01, 999999999.99, 3.14159265358979, null];
+
+const EDGE_CASES: Partial<Record<ColumnKey, Value[]>> = {
+  firstName: ["José", "李明", "A", LONG_NAME, "", null],
+  lastName: ["O'Brien", "李", "B", LONG_NAME, "", null],
+  email: ["user+test@example.com", "user@mail.staging.example.com", "USER@EXAMPLE.COM", "", null],
+  age: INTEGER_CASES,
+  integer: INTEGER_CASES,
+  quantity: INTEGER_CASES,
+  decimal: DECIMAL_CASES,
+  price: DECIMAL_CASES,
+  date: DATE_CASES,
+  dateOfBirth: DATE_CASES,
+  timestamp: ["2024-02-29T23:59:59+14:00", "2026-12-31T23:59:59-12:00", "1900-01-01T00:00:00Z", "2099-12-31T12:00:00+05:45", "", null],
+  word: TEXT_CASES,
+  sentence: TEXT_CASES,
+  paragraph: TEXT_CASES,
+};
+
+// every third row of a column gets the next edge value; offsetting by column
+// spreads them out so one row does not collect all of them
+const applyEdgeCases = (record: TestRecord, row: number) => {
+  Object.entries(EDGE_CASES).forEach(([key, values], column) => {
+    const position = row + column;
+    if (position % 3 === 0) {
+      record[key as ColumnKey] = values![(position / 3) % values!.length];
+    }
+  });
+  record.fullName =
+    [record.firstName, record.lastName].filter(Boolean).join(" ") || null;
+};
+
 export const generateRecords = (
   seed: string,
   country: CountryOption,
   count: number,
+  edgeCases = false,
 ): TestRecord[] => {
   const random = createRandom(hashSeed(`${seed}|${country}`));
   const int = (min: number, max: number) =>
@@ -419,12 +581,23 @@ export const generateRecords = (
   const pick = <T>(list: T[]) => list[int(0, list.length - 1)];
   const digits = (n: number) =>
     Array.from({ length: n }, () => int(0, 9)).join("");
-  // fixed date window, so output never depends on today's date
-  const from = Date.UTC(1950, 0, 1);
-  const days = (Date.UTC(2005, 11, 31) - from) / 86400000;
+  const hex = (n: number) =>
+    Array.from({ length: n }, () => int(0, 15).toString(16)).join("");
+  const sentence = () => {
+    const words = Array.from({ length: int(5, 10) }, () => pick(WORDS)).join(" ");
+    return `${words[0].toUpperCase()}${words.slice(1)}.`;
+  };
+  // fixed date windows, so output never depends on today's date
+  const isoDate = (fromYear: number, toYear: number) => {
+    const from = Date.UTC(fromYear, 0, 1);
+    const days = (Date.UTC(toYear, 11, 31) - from) / 86400000;
+    return new Date(from + int(0, days) * 86400000).toISOString().slice(0, 10);
+  };
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const time = () => `${pad(int(0, 23))}:${pad(int(0, 59))}:${pad(int(0, 59))}`;
 
   return Array.from({ length: count }, (_, i) => {
-    // rotating (not random) keeps all six countries present in small mixed sets
+    // rotating (not random) keeps every country present in small mixed sets
     const code =
       country === "MIXED" ? COUNTRY_CODES[i % COUNTRY_CODES.length] : country;
     const locale = LOCALES[code];
@@ -433,14 +606,20 @@ export const generateRecords = (
     const city = pick(locale.cities);
     const street = locale.street(pick(locale.streets), int(1, 199));
     const [phone, phoneE164] = locale.phone(digits, city);
+    const handle = `${toEmailPart(firstName)}.${toEmailPart(lastName)}${i + 1}`;
+    const dateOfBirth = isoDate(1950, 2005);
 
-    return {
+    const record: TestRecord = {
       id: i + 1,
-      countryCode: code,
       firstName,
       lastName,
       fullName: `${firstName} ${lastName}`,
-      email: `${toEmailPart(firstName)}.${toEmailPart(lastName)}${i + 1}@${pick(EMAIL_DOMAINS)}`,
+      username: handle.replace(".", "_"),
+      gender: pick(GENDERS),
+      dateOfBirth,
+      // age on 1 January 2026
+      age: 2025 - Number(dateOfBirth.slice(0, 4)) + (dateOfBirth.endsWith("01-01") ? 1 : 0),
+      email: `${handle}@${pick(EMAIL_DOMAINS)}`,
       phone,
       phoneE164,
       phoneReserved: locale.reserved,
@@ -449,15 +628,42 @@ export const generateRecords = (
       region: city[1],
       postcode: city[2],
       country: locale.name,
+      countryCode: code,
       fullAddress: locale.address(street, city),
-      dateOfBirth: new Date(from + int(0, days) * 86400000)
-        .toISOString()
-        .slice(0, 10),
+      company: pick(COMPANIES),
+      jobTitle: pick(JOB_TITLES),
+      department: pick(DEPARTMENTS),
+      uuid: `${hex(8)}-${hex(4)}-4${hex(3)}-${pick(["8", "9", "a", "b"])}${hex(3)}-${hex(12)}`,
+      ipv4: `${pick(IPV4_BLOCKS)}.${int(1, 254)}`,
+      ipv6: `2001:db8:${hex(4)}:${hex(4)}:${hex(4)}:${hex(4)}:${hex(4)}:${hex(4)}`,
+      // 00-00-5E-00-53-xx is the documentation range (RFC 7042)
+      macAddress: `00:00:5e:00:53:${hex(2)}`,
+      url: `https://${pick(EMAIL_DOMAINS)}/${pick(WORDS)}/${int(1, 9999)}`,
+      userAgent: pick(USER_AGENTS),
+      hexColor: `#${hex(6)}`,
+      integer: int(1, 10000),
+      decimal: int(100, 999999) / 100,
+      boolean: random() < 0.5,
+      date: isoDate(2020, 2026),
+      time: time(),
+      timestamp: `${isoDate(2020, 2026)}T${time()}Z`,
+      status: pick(STATUSES),
+      orderId: `ORD-${100000 + i}`,
+      productName: pick(PRODUCTS),
+      price: int(199, 49999) / 100,
+      currency: locale.currency,
+      quantity: int(1, 10),
+      word: pick(WORDS),
+      sentence: sentence(),
+      paragraph: Array.from({ length: int(3, 5) }, sentence).join(" "),
     };
+
+    if (edgeCases) applyEdgeCases(record, i);
+    return record;
   });
 };
 
-export type ExportFormat = "csv" | "json" | "sql" | "markdown";
+export type ExportFormat = "csv" | "json" | "sql" | "xml" | "markdown";
 
 export const EXPORT_FORMATS: {
   value: ExportFormat;
@@ -467,29 +673,33 @@ export const EXPORT_FORMATS: {
 }[] = [
   { value: "csv", label: "CSV", extension: "csv", mime: "text/csv" },
   { value: "json", label: "JSON", extension: "json", mime: "application/json" },
-  {
-    value: "sql",
-    label: "SQL (INSERT)",
-    extension: "sql",
-    mime: "application/sql",
-  },
-  {
-    value: "markdown",
-    label: "Markdown",
-    extension: "md",
-    mime: "text/markdown",
-  },
+  { value: "sql", label: "SQL INSERT", extension: "sql", mime: "application/sql" },
+  { value: "xml", label: "XML", extension: "xml", mime: "application/xml" },
+  { value: "markdown", label: "Markdown", extension: "md", mime: "text/markdown" },
 ];
 
-const csvCell = (value: unknown) => {
-  const s = String(value);
-  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+const csvCell = (value: Value) => {
+  const s = value === null ? "" : String(value);
+  return /[",\r\n]|^ | $/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
-const sqlValue = (value: unknown) => {
+const sqlValue = (value: Value) => {
+  if (value === null) return "NULL";
   if (typeof value === "number") return String(value);
   if (typeof value === "boolean") return value ? "TRUE" : "FALSE";
-  return `'${String(value).replace(/'/g, "''")}'`;
+  return `'${value.replace(/'/g, "''")}'`;
+};
+
+const xmlText = (value: Value) =>
+  String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+// SQL names and XML tags cannot hold spaces or punctuation, or start with a digit
+const toIdentifier = (name: string, fallback: string) => {
+  const clean = name.trim().replace(/[^\p{L}\p{N}_]/gu, "_") || fallback;
+  return /^\p{N}/u.test(clean) ? `_${clean}` : clean;
 };
 
 export const formatRecords = (
@@ -497,10 +707,22 @@ export const formatRecords = (
   columns: ColumnKey[],
   format: ExportFormat,
   tableName: string,
+  renamed: Partial<Record<ColumnKey, string>> = {},
 ): string => {
-  const selected = COLUMNS.filter((c) => columns.includes(c.key));
-  const headers = selected.map((c) => c.header);
-  const rows = records.map((r) => selected.map((c) => r[c.key]));
+  const used = new Set<string>();
+  const headers = columns.map((key) => {
+    const fallback = COLUMNS.find((c) => c.key === key)!.header;
+    let header = renamed[key]?.trim() || fallback;
+    if (format === "sql" || format === "xml") {
+      header = toIdentifier(header, fallback);
+    }
+    // two columns with one name would overwrite each other in JSON
+    let unique = header;
+    for (let n = 2; used.has(unique); n++) unique = `${header}_${n}`;
+    used.add(unique);
+    return unique;
+  });
+  const rows = records.map((r) => columns.map((key) => r[key]));
 
   switch (format) {
     case "csv":
@@ -516,7 +738,7 @@ export const formatRecords = (
         2,
       );
     case "sql": {
-      const table = tableName.replace(/[^a-zA-Z0-9_]/g, "_") || "test_users";
+      const table = toIdentifier(tableName, "test_users");
       return rows
         .map(
           (row) =>
@@ -524,11 +746,22 @@ export const formatRecords = (
         )
         .join("\n");
     }
+    case "xml": {
+      const items = rows.map((row) => {
+        const fields = headers.map((h, i) =>
+          row[i] === null
+            ? `    <${h} nil="true"/>`
+            : `    <${h}>${xmlText(row[i])}</${h}>`,
+        );
+        return `  <record>\n${fields.join("\n")}\n  </record>`;
+      });
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<records>\n${items.join("\n")}\n</records>`;
+    }
     case "markdown":
       return [headers, headers.map(() => "---"), ...rows]
         .map(
           (row) =>
-            `| ${row.map((v) => String(v).replace(/\|/g, "\\|")).join(" | ")} |`,
+            `| ${row.map((v) => (v === null ? "" : String(v).replace(/\|/g, "\\|"))).join(" | ")} |`,
         )
         .join("\n");
   }

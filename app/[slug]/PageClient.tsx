@@ -28,7 +28,7 @@ const ContentTable = ({
   rows,
 }: {
   headers: string[];
-  rows: string[][];
+  rows: (string | { text: string; href: string })[][];
 }) => (
   <div className="overflow-x-auto mt-4 rounded-lg border border-white/10">
     <table className="w-full text-left text-base">
@@ -43,10 +43,16 @@ const ContentTable = ({
       </thead>
       <tbody>
         {rows.map((row) => (
-          <tr key={row[0]} className="border-t border-white/10">
+          <tr key={JSON.stringify(row[0])} className="border-t border-white/10">
             {row.map((cell, index) => (
               <td key={index} className="px-4 py-2 text-white/70">
-                {cell}
+                {typeof cell === 'string' ? (
+                  cell
+                ) : (
+                  <Link href={cell.href} className="text-primary hover:underline">
+                    {cell.text}
+                  </Link>
+                )}
               </td>
             ))}
           </tr>
@@ -74,16 +80,18 @@ const linkBrand = (text: string) =>
   ));
 
 // page content written as headings, text, lists and tables in reading order
-const ContentBlock = ({ block }: { block: any }) => {
+const ContentBlock = ({ block, semantic }: { block: any; semantic?: boolean }) => {
   if (block.type === 'h2') {
+    const Heading = semantic ? 'h2' : 'h4';
     return (
-      <h4 className="text-2xl font-semibold text-white mt-10 first:mt-0">
+      <Heading className="text-2xl font-semibold text-white mt-10 first:mt-0">
         {block.text}
-      </h4>
+      </Heading>
     );
   }
   if (block.type === 'h3') {
-    return <h5 className="text-lg font-semibold text-white mt-6">{block.text}</h5>;
+    const Heading = semantic ? 'h3' : 'h5';
+    return <Heading className="text-lg font-semibold text-white mt-6">{block.text}</Heading>;
   }
   if (block.type === 'table') {
     return <ContentTable headers={block.headers} rows={block.rows} />;
@@ -109,7 +117,75 @@ const ContentBlock = ({ block }: { block: any }) => {
       </ul>
     );
   }
+  if (block.link) {
+    const [before, after] = block.text.split(block.link.label);
+    return (
+      <p className="text-base text-white/70 mt-3">
+        {before}
+        <Link href={block.link.href} className="text-primary hover:underline">
+          {block.link.label}
+        </Link>
+        {after}
+      </p>
+    );
+  }
   return <p className="text-base text-white/70 mt-3">{linkBrand(block.text)}</p>;
+};
+
+const SITE_URL = 'https://www.betterbugs.io';
+
+// SoftwareApplication, FAQPage, BreadcrumbList and optional HowTo for one tool page
+const toolSchema = (slug: string, tool: any) => {
+  const name = tool.hero_section.title;
+  const url = `${SITE_URL}/development-tools/${slug}`;
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'SoftwareApplication',
+        name,
+        url,
+        description: tool.meta_data.meta_description,
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'Web',
+        offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: tool.development_tools_faq.items.map((item: any) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: { '@type': 'Answer', text: item.answer },
+        })),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          ['Home', SITE_URL],
+          ['Development Tools', `${SITE_URL}/development-tools`],
+          [name, url],
+        ].map(([crumb, item], index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: crumb,
+          item,
+        })),
+      },
+      ...(tool.how_to
+        ? [
+            {
+              '@type': 'HowTo',
+              name: tool.how_to.name,
+              step: tool.how_to.steps.map((step: any, index: number) => ({
+                '@type': 'HowToStep',
+                position: index + 1,
+                ...step,
+              })),
+            },
+          ]
+        : []),
+    ],
+  }).replace(/</g, '\\u003c');
 };
 
 const PageClient = ({ slug }: { slug: string }) => {
@@ -139,7 +215,12 @@ const PageClient = ({ slug }: { slug: string }) => {
     development_tools_faq,
     development_tools_sections,
     meta_data,
+    semantic_headings,
+    structured_data,
   } = toolsData;
+  const CtaTitle = semantic_headings ? 'p' : 'h4';
+  const FaqTitle = semantic_headings ? 'h2' : 'h4';
+  const FaqQuestion = semantic_headings ? 'h3' : 'h5';
   const pathname = usePathname();
 
   const currentTool = developmentToolsRoutes.find(
@@ -156,6 +237,14 @@ const PageClient = ({ slug }: { slug: string }) => {
         ogDescription={meta_data?.og_description}
         ogImage={meta_data?.og_image}
       />
+      {structured_data && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: toolSchema(slug, toolsData),
+          }}
+        />
+      )}
       <div
         className={`md:max-w-[1170px] mx-auto ${DevelopmentToolsStyles.pageContainer}`}
       >
@@ -176,10 +265,10 @@ const PageClient = ({ slug }: { slug: string }) => {
                     height={200}
                   />
                   <div className="relative">
-                    <h4 className="text-2xl font-extrabold mb-4">
+                    <CtaTitle className="text-2xl font-extrabold mb-4">
                       The essential <span className="text-primary">AI</span>{' '}
                       companion every QA needs
-                    </h4>
+                    </CtaTitle>
                     <span className="absolute top-[-17px] left-[38%]">
                       <StarGardientIcon />
                     </span>
@@ -221,7 +310,7 @@ const PageClient = ({ slug }: { slug: string }) => {
                     </Link>
                   </div>
                   <p className="text-sm mt-2 text-white">
-                    Free Forever. No Credit Card Required.
+                    Free forever. No credit card required.
                   </p>
                 </div>
 
@@ -248,7 +337,7 @@ const PageClient = ({ slug }: { slug: string }) => {
                         </span>{' '}
                         with{' '}
                         <span className="font-bold text-white">
-                          Rewind (Upto 2-min)
+                          Rewind (up to 2 min)
                         </span>
                       </p>
                     </div>
@@ -261,7 +350,7 @@ const PageClient = ({ slug }: { slug: string }) => {
                         <span className="font-bold text-white">
                           {' '}
                           backend logs
-                        </span>
+                        </span>{' '}
                         with every bug report
                       </p>
                     </div>
@@ -271,7 +360,7 @@ const PageClient = ({ slug }: { slug: string }) => {
                       <ShareGradientIcon />
                       <p className="text-sm">
                         Assign bugs and{' '}
-                        <span className="font-bold text-white">share</span> at
+                        <span className="font-bold text-white">share</span> in a{' '}
                         single click
                       </p>
                     </div>
@@ -364,7 +453,11 @@ const PageClient = ({ slug }: { slug: string }) => {
                 <div className="md:w-4/5 md:ml-5 md:px-8 px-4 overflow-y-auto md:mt-0 mt-6">
                   {development_tools_sections?.map(
                     (block: any, index: number) => (
-                      <ContentBlock key={index} block={block} />
+                      <ContentBlock
+                        key={index}
+                        block={block}
+                        semantic={semantic_headings}
+                      />
                     )
                   )}
 
@@ -1225,9 +1318,9 @@ const PageClient = ({ slug }: { slug: string }) => {
                   {development_tools_faq && (
                     <div className="mt-10">
                       <div className="flex items-center gap-2 mb-5">
-                        <h4 className="text-2xl font-semibold text-white">
+                        <FaqTitle className="text-2xl font-semibold text-white">
                           {development_tools_faq.title}
-                        </h4>
+                        </FaqTitle>
                         <StarGardientIcon />
                       </div>
                       <div className="flex flex-col gap-3">
@@ -1244,7 +1337,7 @@ const PageClient = ({ slug }: { slug: string }) => {
                                 <div
                                   className={DevelopmentToolsStyles.faqCard}
                                 >
-                                  <h5>
+                                  <FaqQuestion>
                                     <button
                                       type="button"
                                       id={`faq-question-${index}`}
@@ -1263,7 +1356,7 @@ const PageClient = ({ slug }: { slug: string }) => {
                                         }
                                       />
                                     </button>
-                                  </h5>
+                                  </FaqQuestion>
                                   {/* kept in the page when closed so search engines can read it */}
                                   <div
                                     id={`faq-answer-${index}`}
@@ -1305,10 +1398,10 @@ const PageClient = ({ slug }: { slug: string }) => {
                       height={200}
                     />
                     <div className="relative">
-                      <h4 className="text-2xl font-extrabold mb-4">
+                      <CtaTitle className="text-2xl font-extrabold mb-4">
                         The essential <span className="text-primary">AI</span>{' '}
                         companion every QA needs
-                      </h4>
+                      </CtaTitle>
                       <span className="absolute top-[-17px] left-[50%]">
                         <StarGardientIcon />
                       </span>
@@ -1364,7 +1457,7 @@ const PageClient = ({ slug }: { slug: string }) => {
                       </Link>
                     </div>
                     <p className="text-sm mt-2 text-white">
-                      Free Forever. No Credit Card Required.
+                      Free forever. No credit card required.
                     </p>
                   </div>
 
@@ -1393,7 +1486,7 @@ const PageClient = ({ slug }: { slug: string }) => {
                           </span>{' '}
                           with{' '}
                           <span className="font-bold text-white">
-                            Rewind (Upto 2-min)
+                            Rewind (up to 2 min)
                           </span>
                         </p>
                       </div>
@@ -1406,7 +1499,7 @@ const PageClient = ({ slug }: { slug: string }) => {
                           <span className="font-bold text-white">
                             {' '}
                             backend logs
-                          </span>
+                          </span>{' '}
                           with every bug report
                         </p>
                       </div>
@@ -1416,7 +1509,7 @@ const PageClient = ({ slug }: { slug: string }) => {
                         <ShareGradientIcon />
                         <p className="text-sm">
                           Assign bugs and{' '}
-                          <span className="font-bold text-white">share</span> at
+                          <span className="font-bold text-white">share</span> in a{' '}
                           single click
                         </p>
                       </div>

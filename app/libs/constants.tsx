@@ -1686,13 +1686,13 @@ export const developmentToolsCategoryContent: any = {
       url: '/test-data-generator',
       title: 'Test Data Generator',
       description:
-        'Create seeded fake user records with safe phone numbers and emails, then export as CSV, JSON, SQL or Markdown.',
+        'Generate realistic fake test data with safe phone numbers and emails, then export as CSV, JSON, SQL, XML or Markdown.',
     },
     {
       url: '/test-file-generator',
       title: 'Test File Generator',
       description:
-        'Create PDF, image, CSV, JSON, audio, video and broken files at an exact size to test uploads.',
+        'Create dummy PDF, Office, image, audio, video, ZIP and edge-case files of an exact size, up to 1 GB.',
     },
   ],
 };
