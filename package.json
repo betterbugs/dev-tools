@@ -30,12 +30,12 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build && mkdir -p dist/development-tools && cp -r out/. dist/development-tools/ && cp public/_headers dist/_headers",
+    "build": "node scripts/build.js",
     "start": "next start",
     "lint": "next lint",
     "deploy": "wrangler pages deploy dist",
-    "build:deploy": "NEXT_ENV=PRODUCTION next build && mkdir -p dist/development-tools && cp -r out/. dist/development-tools/ && cp public/_headers dist/_headers && wrangler pages deploy dist",
-    "preview": "NEXT_ENV=PRODUCTION next build && mkdir -p dist/development-tools && cp -r out/. dist/development-tools/ && wrangler pages dev dist"
+    "build:deploy": "node scripts/build.js --production && wrangler pages deploy dist",
+    "preview": "node scripts/build.js --production && wrangler pages dev dist"
   },
   "dependencies": {
     "@ant-design/cssinjs": "^2.1.2",
