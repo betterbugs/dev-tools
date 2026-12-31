@@ -562,14 +562,10 @@ const Page = () => {
                             <React.Fragment key={i}>
                               {part}
                               {i !== arr.length - 1 && (
-                                <a
-                                  href="https://BetterBugs.io"
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-primary group-hover:underline group-hover:text-secondary group-hover:font-semibold"
-                                >
+                                // the whole card is a link, so this cannot be one too
+                                <span className="text-primary group-hover:text-secondary group-hover:font-semibold">
                                   BetterBugs.io
-                                </a>
+                                </span>
                               )}
                             </React.Fragment>
                           ));

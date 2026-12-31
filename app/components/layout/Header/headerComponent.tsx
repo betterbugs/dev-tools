@@ -597,7 +597,7 @@ const HeaderComponent = () => {
             placement="right"
             onClose={() => setCollapsed(false)}
             open={collapsed}
-            width={270}
+            size={270}
             maskClosable={true}
             mask={true}
             closable={false}
