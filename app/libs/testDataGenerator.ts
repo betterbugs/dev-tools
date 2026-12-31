@@ -408,7 +408,8 @@ const LOCALES: Record<CountryCode, Locale> = {
       const line = digits(4);
       return [
         `06 39 98 ${line.slice(0, 2)} ${line.slice(2)}`,
-        `+3363998${line}`,
+        // 0639 is numbered under Mayotte, so its country code is +262
+        `+26263998${line}`,
       ];
     },
     reserved: true,
@@ -506,7 +507,7 @@ const USER_AGENTS = [
 // address ranges reserved for documentation (RFC 5737), so they reach no real host
 const IPV4_BLOCKS = ["192.0.2", "198.51.100", "203.0.113"];
 
-const hashSeed = (text: string) => {
+export const hashSeed = (text: string) => {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) {
     h = Math.imul(h ^ text.charCodeAt(i), 16777619);
@@ -515,7 +516,7 @@ const hashSeed = (text: string) => {
 };
 
 // mulberry32: small seeded PRNG, so a seed always reproduces the same data
-const createRandom = (seed: number) => () => {
+export const createRandom = (seed: number) => () => {
   seed = (seed + 0x6d2b79f5) | 0;
   let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
