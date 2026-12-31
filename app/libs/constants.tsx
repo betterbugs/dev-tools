@@ -198,6 +198,10 @@ import TimeCalculator from '../components/developmentToolsComponent/timeCalculat
 import HarFileViewer from '../components/developmentToolsComponent/harFileViewer';
 import TestDataGenerator from '../components/developmentToolsComponent/testDataGenerator';
 import TestFileGenerator from '../components/developmentToolsComponent/testFileGenerator';
+import BugReportTemplateGenerator from '../components/developmentToolsComponent/bugReportTemplateGenerator';
+import FakeNameGenerator from '../components/developmentToolsComponent/fakeNameGenerator';
+import ScreenResolutionChecker from '../components/developmentToolsComponent/screenResolutionChecker';
+import RandomPhoneNumberGenerator from '../components/developmentToolsComponent/randomPhoneNumberGenerator';
 
 export const WEB_URL = 'https://www.betterbugs.io';
 
@@ -1683,6 +1687,30 @@ export const developmentToolsCategoryContent: any = {
   ],
   Category181: [
     {
+      url: '/what-is-my-screen-resolution',
+      title: 'What Is My Screen Resolution?',
+      description:
+        'See your screen resolution, browser size, pixel ratio and aspect ratio, and copy them into a bug report.',
+    },
+    {
+      url: '/bug-report-template-generator',
+      title: 'Bug Report Template Generator',
+      description:
+        'Write a complete bug report and export it for Jira, GitHub, Markdown, Word or Excel.',
+    },
+    {
+      url: '/fake-name-generator',
+      title: 'Fake Name Generator',
+      description:
+        'Random names by country and gender for test data, with edge cases and CSV, JSON or SQL export.',
+    },
+    {
+      url: '/random-phone-number-generator',
+      title: 'Random Phone Number Generator',
+      description:
+        'Create test phone numbers by country in E.164 or local format, using reserved ranges where they exist.',
+    },
+    {
       url: '/test-data-generator',
       title: 'Test Data Generator',
       description:
@@ -1886,7 +1914,11 @@ export const PATHS = {
   TIME_CALCULATOR: '/time-calculator',
   HAR_FILE_VIEWER: '/har-file-viewer',
   TEST_DATA_GENERATOR: '/test-data-generator',
+  FAKE_NAME_GENERATOR: '/fake-name-generator',
+  WHAT_IS_MY_SCREEN_RESOLUTION: '/what-is-my-screen-resolution',
+  BUG_REPORT_TEMPLATE_GENERATOR: '/bug-report-template-generator',
   TEST_FILE_GENERATOR: '/test-file-generator',
+  RANDOM_PHONE_NUMBER_GENERATOR: '/random-phone-number-generator',
 };
 
 export const developmentToolsRoutes = [
@@ -2629,7 +2661,20 @@ export const developmentToolsRoutes = [
   { path: PATHS.TIME_CALCULATOR, component: <TimeCalculator /> },
   { path: PATHS.HAR_FILE_VIEWER, component: <HarFileViewer /> },
   { path: PATHS.TEST_DATA_GENERATOR, component: <TestDataGenerator /> },
+  { path: PATHS.FAKE_NAME_GENERATOR, component: <FakeNameGenerator /> },
+  {
+    path: PATHS.WHAT_IS_MY_SCREEN_RESOLUTION,
+    component: <ScreenResolutionChecker />,
+  },
+  {
+    path: PATHS.BUG_REPORT_TEMPLATE_GENERATOR,
+    component: <BugReportTemplateGenerator />,
+  },
   { path: PATHS.TEST_FILE_GENERATOR, component: <TestFileGenerator /> },
+  {
+    path: PATHS.RANDOM_PHONE_NUMBER_GENERATOR,
+    component: <RandomPhoneNumberGenerator />,
+  },
 ];
 
 // lorem ipsum text

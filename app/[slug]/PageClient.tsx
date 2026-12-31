@@ -93,6 +93,16 @@ const ContentBlock = ({ block, semantic }: { block: any; semantic?: boolean }) =
     const Heading = semantic ? 'h3' : 'h5';
     return <Heading className="text-lg font-semibold text-white mt-6">{block.text}</Heading>;
   }
+  if (block.type === 'code') {
+    return (
+      <div className="mt-4 rounded-lg border border-white/10 bg-black/20 overflow-hidden">
+        <div className="px-4 py-2 border-b border-white/10 text-sm font-semibold text-white">{block.title}</div>
+        <pre className="p-4 overflow-x-auto text-sm font-mono text-white/80">
+          <code>{block.text}</code>
+        </pre>
+      </div>
+    );
+  }
   if (block.type === 'table') {
     return <ContentTable headers={block.headers} rows={block.rows} />;
   }

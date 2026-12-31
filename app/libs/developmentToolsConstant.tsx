@@ -17968,6 +17968,7 @@ SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c`,
         'View your live viewport and window size with device pixel ratio. Copy details instantly.',
     },
     development_tools_list: [
+      { tool: 'What Is My Screen Resolution', url: PATHS.WHAT_IS_MY_SCREEN_RESOLUTION },
       { tool: 'What is my User Agent', url: PATHS.WHAT_IS_MY_USER_AGENT },
       {
         tool: 'What Operating System do I have?',
@@ -20448,6 +20449,1170 @@ SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c`,
       og_title: 'Free Test File Generator for QA and Upload Testing | BetterBugs',
       og_description:
         'Dummy files of any exact size and type, made in your browser. Nothing is uploaded.',
+      og_image: '/images/og-images/Cover.png',
+    },
+  },
+  [`random-phone-number-generator`]: {
+    semantic_headings: true,
+    structured_data: true,
+    how_to: {
+      "name": "How to use the random phone number generator",
+      "steps": [
+        {
+          "name": "Pick a country and number type",
+          "text": "Choose a country, or Mixed for several at once, then Mobile, Landline or Any."
+        },
+        {
+          "name": "Set how many and the format",
+          "text": "Enter how many numbers you need, up to 1,000, and pick a format."
+        },
+        {
+          "name": "Generate and copy",
+          "text": "Click Generate, then copy the list or download it as CSV, JSON or SQL."
+        }
+      ]
+    },
+    hero_section: {
+      title: 'Random Phone Number Generator for Testing',
+      description:
+        'The random phone number generator on BetterBugs.io creates valid-format test phone numbers for the US, UK, India and more. Generate one number or a thousand, and copy them in the format your app expects.',
+    },
+    development_tools_list: [
+      { tool: 'Test Data Generator', url: PATHS.TEST_DATA_GENERATOR },
+      { tool: 'Test File Generator', url: PATHS.TEST_FILE_GENERATOR },
+      { tool: 'Credit Card Generator', url: PATHS.CREDIT_CARD_GENERATOR },
+      { tool: 'Character Count Tool', url: PATHS.CHARACTER_COUNT_TOOL },
+      { tool: 'SQL to JSON Converter', url: PATHS.SQL_TO_JSON },
+      { tool: 'URL Parser', url: PATHS.URL_PARSER },
+    ],
+    development_tools_sections: [
+      {
+        "type": "h2",
+        "text": "What is a random phone number generator?"
+      },
+      {
+        "type": "p",
+        "text": "A random phone number generator creates phone numbers that follow a country's real format, so you can fill forms, seed databases and test phone fields without using anyone's real number."
+      },
+      {
+        "type": "p",
+        "text": "QA engineers use it to check validation, formatting and country selectors. Developers use it to seed test accounts, mock CRM data and build demos. The numbers look real to your app, but they are made for testing and are not active lines."
+      },
+      {
+        "type": "h2",
+        "text": "How to use the random phone number generator"
+      },
+      {
+        "type": "h3",
+        "text": "Step 1: Pick a country and number type"
+      },
+      {
+        "type": "p",
+        "text": "Choose a country, or \"Mixed\" for several at once, then Mobile, Landline or Any."
+      },
+      {
+        "type": "h3",
+        "text": "Step 2: Set how many and the format"
+      },
+      {
+        "type": "p",
+        "text": "Enter how many numbers you need (up to 1,000) and pick national, international, E.164, digits only or tel: link."
+      },
+      {
+        "type": "h3",
+        "text": "Step 3: Generate and copy"
+      },
+      {
+        "type": "p",
+        "text": "Click \"Generate\". Copy the list or download it as CSV, JSON or SQL. Keep the seed to get the same numbers again."
+      },
+      {
+        "type": "h2",
+        "text": "Fake phone numbers that are safe to use"
+      },
+      {
+        "type": "p",
+        "text": "A number that only looks random can still belong to someone. Put it in a test that sends SMS, and a stranger gets your OTP or your marketing message. That's why this fake phone number generator uses ranges that telecom regulators set aside for films, TV and testing, wherever a country has one."
+      },
+      {
+        "type": "list",
+        "items": [
+          {
+            "title": "Reserved:",
+            "text": "the number comes from an official fictional range and is not assigned to any person."
+          },
+          {
+            "title": "Format only:",
+            "text": "the country has no public fictional range. The number has a valid format but could, by chance, be a real number. Don't send calls or SMS to it."
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Every number in the output carries one of these two labels, so you always know which ones are safe for SMS tests."
+      },
+      {
+        "type": "h2",
+        "text": "Test phone numbers by country"
+      },
+      {
+        "type": "h3",
+        "text": "Random US phone number (and Canada)"
+      },
+      {
+        "type": "p",
+        "text": "US and Canadian numbers use the format (NXX) NXX-XXXX. The range 555-0100 to 555-0199 is reserved for fictional use in every area code, so a fake US phone number like (201) 555-0143 is safe to use. That's where the famous \"555 phone number\" comes from. E.164 example: +12015550143."
+      },
+      {
+        "type": "h3",
+        "text": "Random UK phone number"
+      },
+      {
+        "type": "p",
+        "text": "Ofcom reserves numbers for drama and testing, including mobile numbers 07700 900000 to 07700 900999. Example: 07700 900123. E.164: +447700900123."
+      },
+      {
+        "type": "h3",
+        "text": "Random Indian phone number"
+      },
+      {
+        "type": "p",
+        "text": "Indian mobile numbers have 10 digits and start with 6, 7, 8 or 9. India has no public fictional range, so these numbers are \"Format only\". Use them for form and format tests, not for SMS. E.164 example: +91 followed by 10 digits."
+      },
+      {
+        "type": "h3",
+        "text": "Australia, Germany and France"
+      },
+      {
+        "type": "p",
+        "text": "Regulators in these countries (ACMA, Bundesnetzagentur and ARCEP) publish numbers for drama use. The generator picks from those published lists, so numbers are marked \"Reserved\"."
+      },
+      {
+        "type": "h2",
+        "text": "National, international and E.164 formats"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Format",
+          "US example",
+          "When to use it"
+        ],
+        "rows": [
+          [
+            "National",
+            "(201) 555-0143",
+            "What users type in a local form"
+          ],
+          [
+            "International",
+            "+1 201-555-0143",
+            "Display in apps used across countries"
+          ],
+          [
+            "E.164",
+            "+12015550143",
+            "Storage in databases and SMS APIs like Twilio"
+          ],
+          [
+            "Digits only",
+            "2015550143",
+            "Testing fields that strip formatting"
+          ],
+          [
+            "tel: link",
+            "tel:+12015550143",
+            "Click-to-call links on mobile"
+          ]
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Most bugs come from mixing these. A form accepts \"(201) 555-0143\", the database expects \"+12015550143\", and the SMS never sends. Test every format your users can type."
+      },
+      {
+        "type": "h2",
+        "text": "How to test a phone number field"
+      },
+      {
+        "type": "list",
+        "items": [
+          {
+            "title": "Formats and separators:",
+            "text": "spaces, dashes, brackets, dots and a leading +."
+          },
+          {
+            "title": "Length by country:",
+            "text": "a valid UK number is longer than a valid US one. Check your max length doesn't cut it off."
+          },
+          {
+            "title": "Country selector:",
+            "text": "change the country after typing. Does the number re-validate?"
+          },
+          {
+            "title": "Leading zero:",
+            "text": "UK and Indian numbers lose the 0 in international format. Does your app handle both?"
+          },
+          {
+            "title": "Paste and autofill:",
+            "text": "browsers paste numbers with hidden spaces or a +1 prefix."
+          },
+          {
+            "title": "Input type:",
+            "text": "on mobile, type=\"tel\" should open the number keypad."
+          },
+          {
+            "title": "Invalid input:",
+            "text": "letters, too few digits, and an empty field should show a clear error."
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Testing OTP and SMS flows without texting anyone"
+      },
+      {
+        "type": "p",
+        "text": "For sign-up and login flows, use \"Reserved\" numbers only, so no real person receives a code. Better still, use your SMS provider's test mode or magic numbers (Twilio and most others have them), which return a success response without sending anything. Use this tool for the numbers in your forms and test data, and the provider's test mode for the actual send."
+      },
+      {
+        "type": "h2",
+        "text": "Here's how it's used"
+      },
+      {
+        "type": "h3",
+        "text": "Form and validation testing"
+      },
+      {
+        "type": "p",
+        "text": "Check sign-up, checkout and profile forms against real formats from many countries."
+      },
+      {
+        "type": "h3",
+        "text": "Database seeding"
+      },
+      {
+        "type": "p",
+        "text": "Export up to 1,000 numbers as SQL INSERT or CSV to fill a staging database."
+      },
+      {
+        "type": "h3",
+        "text": "CRM and demo data"
+      },
+      {
+        "type": "p",
+        "text": "Fill demo accounts and sales demos with realistic numbers that won't ring anyone."
+      },
+      {
+        "type": "h3",
+        "text": "API testing"
+      },
+      {
+        "type": "p",
+        "text": "Send E.164 numbers to your SMS or calling API in test mode to check parsing and error handling."
+      },
+      {
+        "type": "h3",
+        "text": "Automated tests"
+      },
+      {
+        "type": "p",
+        "text": "Use a fixed seed in Cypress, Playwright or Selenium runs so every run uses the same numbers."
+      },
+      {
+        "type": "h3",
+        "text": "Bug reporting"
+      },
+      {
+        "type": "p",
+        "text": "Share the exact number that broke a field, so your developer reproduces the bug on the first try."
+      }
+    ],
+    development_tools_faq: {
+      "title": "Frequently asked questions",
+      "items": [
+        {
+          "question": "Is this random phone number generator free?",
+          "answer": "Yes. No signup and no limit on how often you use it. Generate up to 1,000 numbers at a time."
+        },
+        {
+          "question": "Are these real phone numbers?",
+          "answer": "No. Numbers marked \"Reserved\" come from official fictional ranges and are not assigned to anyone. Numbers marked \"Format only\" follow a real format but aren't checked against live lines, so don't call or text them."
+        },
+        {
+          "question": "Can I receive SMS or calls on these numbers?",
+          "answer": "No. They are not active lines. To test SMS delivery, use your SMS provider's test mode."
+        },
+        {
+          "question": "Is a 555 phone number a fake number?",
+          "answer": "Only 555-0100 to 555-0199 are reserved for fiction in the US and Canada. Other 555 numbers can be real services, so this tool only uses the reserved block."
+        },
+        {
+          "question": "What is the E.164 format?",
+          "answer": "It's the international standard for phone numbers: a +, the country code and the number, with no spaces, up to 15 digits. Example: +447700900123. Most databases and SMS APIs expect it."
+        },
+        {
+          "question": "Why are Indian numbers marked \"Format only\"?",
+          "answer": "India has no public range set aside for fictional numbers. The tool creates numbers with a valid format, but one could match a real line, so use them only for form and format tests."
+        },
+        {
+          "question": "What's the difference between a random and a fake phone number generator?",
+          "answer": "Both create numbers for testing. \"Random\" usually means any valid-format number; \"fake\" usually means a number that isn't anyone's. This tool does both and labels each number so you know which is which."
+        },
+        {
+          "question": "Can I use these numbers to sign up for apps or get past verification?",
+          "answer": "No. They're for testing your own software. Using them to get around another service's checks may break its terms of service."
+        }
+      ]
+    },
+    meta_data: {
+      meta_title: 'Random Phone Number Generator – Free Test Numbers | BetterBugs',
+      meta_description:
+        'Free random phone number generator for testing. Create fake US, UK, India and other numbers in bulk, in E.164 or local format. Safe test ranges, no signup.',
+      og_title: 'Random Phone Number Generator for QA and Developers | BetterBugs',
+      og_description:
+        'Generate safe, valid-format test phone numbers by country. Export as CSV, JSON or SQL.',
+      og_image: '/images/og-images/Cover.png',
+    },
+  },
+  [`fake-name-generator`]: {
+    semantic_headings: true,
+    structured_data: true,
+    how_to: {
+      "name": "How to generate random names",
+      "steps": [
+        {
+          "name": "Choose a country and gender",
+          "text": "Pick one country or Mixed, then Any, Usually female or Usually male."
+        },
+        {
+          "name": "Pick the name parts and how many",
+          "text": "Full names, first names, last names or initials, up to 1,000 at a time."
+        },
+        {
+          "name": "Generate and export",
+          "text": "Click Generate, then copy the list or download CSV, JSON or SQL."
+        }
+      ]
+    },
+    hero_section: {
+      title: 'Fake Name Generator: Random Names for Testing',
+      description:
+        'The fake name generator on BetterBugs.io is a free random name generator for test data, demos and mockups. Get up to 1,000 realistic names from 10 countries, by gender, in the format your app needs.',
+    },
+    development_tools_list: [
+      { tool: 'Test Data Generator', url: PATHS.TEST_DATA_GENERATOR },
+      { tool: 'Random Phone Number Generator', url: PATHS.RANDOM_PHONE_NUMBER_GENERATOR },
+      { tool: 'Test File Generator', url: PATHS.TEST_FILE_GENERATOR },
+      { tool: 'Credit Card Generator', url: PATHS.CREDIT_CARD_GENERATOR },
+      { tool: 'Character Count Tool', url: PATHS.CHARACTER_COUNT_TOOL },
+      { tool: 'Text Uppercase Converter', url: PATHS.TEXT_UPPERCASE_CONVERTER },
+    ],
+    development_tools_sections: [
+      {
+        "type": "h2",
+        "text": "What is a fake name generator?"
+      },
+      {
+        "type": "p",
+        "text": "A fake name generator creates realistic names that aren't tied to a real person. You use them wherever your product needs a name but shouldn't hold a real one: test accounts, staging databases, sales demos, screenshots and design mockups."
+      },
+      {
+        "type": "p",
+        "text": "It's the safer, faster option to the two usual shortcuts. Copying customer names from production puts personal data where it doesn't belong. Typing \"Test User 1\" hides the bugs that real names cause."
+      },
+      {
+        "type": "h2",
+        "text": "How to generate random names"
+      },
+      {
+        "type": "h3",
+        "text": "Step 1: Choose a country and gender"
+      },
+      {
+        "type": "p",
+        "text": "Pick one country or \"Mixed\". Then Any, Usually female or Usually male."
+      },
+      {
+        "type": "h3",
+        "text": "Step 2: Pick the name parts and how many"
+      },
+      {
+        "type": "p",
+        "text": "Full names, first names only, last names only or initials. Up to 1,000 at a time."
+      },
+      {
+        "type": "h3",
+        "text": "Step 3: Generate and export"
+      },
+      {
+        "type": "p",
+        "text": "Click \"Generate\". Copy the list or download CSV, JSON or SQL. Save the seed if you need the same names tomorrow."
+      },
+      {
+        "type": "h2",
+        "text": "Random name examples by country"
+      },
+      {
+        "type": "p",
+        "text": "A sample of what the generator returns. Click \"Generate\" for a fresh list."
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Country",
+          "Female example",
+          "Male example"
+        ],
+        "rows": [
+          [
+            "United States",
+            "Emily Carter",
+            "James Walker"
+          ],
+          [
+            "United Kingdom",
+            "Amelia Clarke",
+            "Oliver Hughes"
+          ],
+          [
+            "India",
+            "Priya Sharma",
+            "Arjun Nair"
+          ],
+          [
+            "Germany",
+            "Anna Schneider",
+            "Lukas Müller"
+          ],
+          [
+            "France",
+            "Léa Dubois",
+            "Hugo Lefèvre"
+          ],
+          [
+            "Spain",
+            "María García López",
+            "Javier Martín Ruiz"
+          ],
+          [
+            "Australia",
+            "Chloe Wilson",
+            "Jack Thompson"
+          ],
+          [
+            "Canada",
+            "Olivia Roy",
+            "Liam Tremblay"
+          ],
+          [
+            "Japan",
+            "Suzuki Yui (鈴木 結衣)",
+            "Sato Haruto (佐藤 陽翔)"
+          ],
+          [
+            "Brazil",
+            "Ana Souza Lima",
+            "Gabriel Oliveira"
+          ]
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Name formats by country"
+      },
+      {
+        "type": "p",
+        "text": "The order and number of parts change from country to country. If your app supports users in more than one, test each format."
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Country",
+          "Usual order",
+          "What to test"
+        ],
+        "rows": [
+          [
+            "US, UK, Australia, Canada",
+            "Given, (middle), family",
+            "Middle names, hyphenated surnames like Smith-Jones"
+          ],
+          [
+            "India",
+            "Given, family, but varies by region",
+            "Single names, initials (R. Karthik), no shared family surname"
+          ],
+          [
+            "Spain, Latin America",
+            "Given, father's surname, mother's surname",
+            "Two surnames; sorting by the first one"
+          ],
+          [
+            "Brazil, Portugal",
+            "Given, mother's surname, father's surname",
+            "Several surnames; long full names"
+          ],
+          [
+            "Germany, France",
+            "Given, family",
+            "Umlauts and accents (Müller, Lefèvre), particles like \"von\" and \"de\""
+          ],
+          [
+            "Japan, China, Korea",
+            "Family, given",
+            "\"Dear {first name}\" picking the wrong part; native script"
+          ]
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Name field test checklist"
+      },
+      {
+        "type": "p",
+        "text": "Paste each name into your form, save it, and check every place it shows up: profile, emails, search and exports."
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Test name",
+          "What it checks",
+          "Expected result"
+        ],
+        "rows": [
+          [
+            "Conan O'Brien",
+            "Apostrophe",
+            "Saves and shows as typed; no SQL error"
+          ],
+          [
+            "Mary Smith-Jones",
+            "Hyphen",
+            "Kept, not split into two names"
+          ],
+          [
+            "José Nguyễn",
+            "Accents and diacritics",
+            "Same characters in the database, email and PDF"
+          ],
+          [
+            "Madonna (one name only)",
+            "No last name",
+            "Form accepts it or explains why not"
+          ],
+          [
+            "Al Li",
+            "Very short name",
+            "Passes length rules"
+          ],
+          [
+            "A 60-character name",
+            "Long name",
+            "Fits the field, card and email without breaking layout"
+          ],
+          [
+            "Ludwig van der Berg",
+            "Lower-case particles",
+            "Not changed to \"Van Der Berg\""
+          ],
+          [
+            "Tanaka Yuki",
+            "Family name first",
+            "Greeting uses the right part"
+          ],
+          [
+            "Jennifer Null",
+            "Name that looks like a keyword",
+            "Saved as text, not as an empty value"
+          ],
+          [
+            "李明",
+            "Non-Latin script",
+            "Shows correctly, sorts and searches"
+          ]
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Turn on \"Include edge cases\" to get names like these mixed into every list."
+      },
+      {
+        "type": "h2",
+        "text": "Fake names and privacy: why not use real data?"
+      },
+      {
+        "type": "p",
+        "text": "Customer names are personal data under GDPR in Europe and the DPDP Act in India. Copying them into staging, test scripts, screenshots or bug reports spreads that data to places with weaker controls. Fake names give you the same realism with none of that risk. They're safe to share in tickets, demos and public docs."
+      },
+      {
+        "type": "h2",
+        "text": "Generate fake names in Python and JavaScript"
+      },
+      {
+        "type": "p",
+        "text": "Need names inside your test suite? The open-source Faker libraries do the same job in code."
+      },
+      {
+        "type": "code",
+        "title": "Python",
+        "text": "from faker import Faker\nfake = Faker(\"en_IN\")      # Indian names\nprint(fake.name())          # full name\nprint(fake.first_name(), fake.last_name())"
+      },
+      {
+        "type": "code",
+        "title": "JavaScript",
+        "text": "import { faker } from \"@faker-js/faker\";\nconsole.log(faker.person.fullName());\nconsole.log(faker.person.firstName(\"female\"));"
+      },
+      {
+        "type": "p",
+        "text": "Use this page when you need a quick list, a file to import or names to share with someone who doesn't write code."
+      },
+      {
+        "type": "h2",
+        "text": "Here's how it's used"
+      },
+      {
+        "type": "h3",
+        "text": "Form and validation testing"
+      },
+      {
+        "type": "p",
+        "text": "Check sign-up, checkout and profile forms with real naming patterns."
+      },
+      {
+        "type": "h3",
+        "text": "Database seeding"
+      },
+      {
+        "type": "p",
+        "text": "Export up to 1,000 names as SQL INSERT or CSV for staging."
+      },
+      {
+        "type": "h3",
+        "text": "Design mockups"
+      },
+      {
+        "type": "p",
+        "text": "Fill tables and cards with names of real lengths, not \"John Doe\" in every row."
+      },
+      {
+        "type": "h3",
+        "text": "Localisation testing"
+      },
+      {
+        "type": "p",
+        "text": "Mix countries to check sorting, encoding and greetings."
+      },
+      {
+        "type": "h3",
+        "text": "Sales demos and screenshots"
+      },
+      {
+        "type": "p",
+        "text": "Show a full product without exposing a single real customer."
+      },
+      {
+        "type": "h3",
+        "text": "Bug reporting"
+      },
+      {
+        "type": "p",
+        "text": "Share the exact name that broke a field, so your developer reproduces it on the first try."
+      }
+    ],
+    development_tools_faq: {
+      "title": "Frequently asked questions",
+      "items": [
+        {
+          "question": "Is this fake name generator free?",
+          "answer": "Yes. No signup and no daily limit."
+        },
+        {
+          "question": "How do I generate a random full name?",
+          "answer": "Leave \"Name parts\" on \"Full name\", pick a country and click \"Generate\". For one name, set \"How many\" to 1."
+        },
+        {
+          "question": "What are some fake names I can use?",
+          "answer": "For US-style placeholders: Emily Carter, James Walker, Olivia Roy or Jack Thompson. For a bigger, varied list, generate 20 names with \"Mixed\" country."
+        },
+        {
+          "question": "How many fake names can I generate at once?",
+          "answer": "Up to 1,000 per click. Download them as CSV or JSON for larger imports."
+        },
+        {
+          "question": "Can I get random Indian, American or Japanese names?",
+          "answer": "Yes. Choose the country. Japanese names can also be shown in Japanese script."
+        },
+        {
+          "question": "Is it safe to use fake names in test data under GDPR?",
+          "answer": "Yes. Generated names aren't linked to real people, so they aren't customer data. That's the main reason teams use them in place of production copies."
+        },
+        {
+          "question": "What's the difference between a random name generator and a fake name generator?",
+          "answer": "\"Random name generator\" often means picking a name for fun, a story or a game. \"Fake name generator\" usually means names for test data. This one is built for testing: countries, gender, edge cases and export."
+        },
+        {
+          "question": "Can I use fake names to sign up for other services?",
+          "answer": "This tool is for testing your own software, demos and mockups. Using a fake name to get around another service's rules may break its terms."
+        }
+      ]
+    },
+    meta_data: {
+      meta_title: 'Fake Name Generator – Random Names for Testing | BetterBugs',
+      meta_description:
+        'Free fake name generator. Get up to 1,000 random full names from 10 countries, by gender, with examples and name formats. Export CSV, JSON or SQL.',
+      og_title: 'Fake Name Generator for QA and Developers | BetterBugs',
+      og_description:
+        'Random names by country and gender, the names that break forms, and how to generate them in code.',
+      og_image: '/images/og-images/Cover.png',
+    },
+  },
+  [`bug-report-template-generator`]: {
+    semantic_headings: true,
+    structured_data: true,
+    how_to: {
+      "name": "How to use the bug report template generator",
+      "steps": [
+        {
+          "name": "Pick a template",
+          "text": "Web app, mobile app, API or minimal."
+        },
+        {
+          "name": "Fill in the report",
+          "text": "Add a title, the steps, and the expected and actual results."
+        },
+        {
+          "name": "Fix what's missing, then export",
+          "text": "Check the report, then copy it for Jira or GitHub, or download it."
+        }
+      ]
+    },
+    hero_section: {
+      title: 'Bug Report Template Generator',
+      description:
+        'Fill in a free bug report template and get a report your developer can act on. Copy it for Jira or GitHub, or download it as Markdown, Word or Excel.',
+    },
+    development_tools_list: [
+      { tool: 'What Is My Browser', url: PATHS.WHAT_IS_MY_BROWSER },
+      { tool: 'Test Data Generator', url: PATHS.TEST_DATA_GENERATOR },
+      { tool: 'JSON Prettifier', url: PATHS.JSON_PRETTIFIER },
+      { tool: 'Text Compare', url: PATHS.TEXT_COMPARE },
+    ],
+    development_tools_sections: [
+      {
+        "type": "h2",
+        "text": "What is a bug report template?"
+      },
+      {
+        "type": "p",
+        "text": "A bug report template is a fixed set of fields every bug report should fill in: what happened, how to make it happen again, what should have happened, and where. Using the same template every time means your developer never has to ask \"which browser?\" or \"what did you click?\" before starting the fix."
+      },
+      {
+        "type": "p",
+        "text": "This generator goes one step further than a blank template. It checks your report as you type, tells you what's missing, and formats it for the tool your team uses."
+      },
+      {
+        "type": "h2",
+        "text": "How to use the bug report template generator"
+      },
+      {
+        "type": "h3",
+        "text": "Step 1: Pick a template"
+      },
+      {
+        "type": "p",
+        "text": "Web app, mobile app, API or minimal. Each one shows the fields that matter for that kind of bug."
+      },
+      {
+        "type": "h3",
+        "text": "Step 2: Fill in the report"
+      },
+      {
+        "type": "p",
+        "text": "Add a title, the steps, and the expected and actual results. Click \"Detect my environment\" to fill in your browser, OS and screen size."
+      },
+      {
+        "type": "h3",
+        "text": "Step 3: Fix what's missing, then export"
+      },
+      {
+        "type": "p",
+        "text": "The report check lists anything a developer would ask about. When it's clear, copy the report for Jira or GitHub, or download it."
+      },
+      {
+        "type": "h2",
+        "text": "Bug report format: the fields that matter"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Field",
+          "What to write",
+          "Example"
+        ],
+        "rows": [
+          [
+            "Title",
+            "What broke, where, and on what. Short enough to read in a list.",
+            "Checkout button does nothing on Safari 17"
+          ],
+          [
+            "Environment",
+            "Browser and version, OS, device, screen size, URL, app version or build.",
+            "Safari 17.2, macOS 14.3, 1440×900, /cart, build 4.12.0"
+          ],
+          [
+            "Steps to reproduce",
+            "Numbered steps from a clean start. One action per step.",
+            "1. Add any item to cart 2. Go to /cart 3. Click Checkout"
+          ],
+          [
+            "Expected result",
+            "What should have happened.",
+            "Payment page opens"
+          ],
+          [
+            "Actual result",
+            "What happened, with the exact error text.",
+            "Nothing happens. Console: TypeError: Cannot read properties of undefined (reading 'total')"
+          ],
+          [
+            "Severity",
+            "How badly it breaks the product.",
+            "Critical: no one can pay on Safari"
+          ],
+          [
+            "Priority",
+            "How soon it needs fixing.",
+            "P1"
+          ],
+          [
+            "How often",
+            "Every time, sometimes or once.",
+            "Every time"
+          ],
+          [
+            "Attachments",
+            "Screenshot, recording, console and network logs.",
+            "Recording link, HAR file"
+          ]
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Bug report example"
+      },
+      {
+        "type": "p",
+        "text": "Click \"Load example\" in the tool to see this in every format."
+      },
+      {
+        "type": "code",
+        "title": "Markdown",
+        "text": "## Checkout button does nothing on Safari 17\n\n**Environment:** Safari 17.2, macOS 14.3, 1440x900, https://shop.example.com/cart, build 4.12.0\n**Severity:** Critical  **Priority:** P1  **How often:** Every time\n\n### Steps to reproduce\n1. Add any item to the cart\n2. Go to /cart\n3. Click \"Checkout\"\n\n### Expected result\nThe payment page opens.\n\n### Actual result\nNothing happens. Console shows:\nTypeError: Cannot read properties of undefined (reading 'total')\n\n### Attachments\nScreen recording: [link]"
+      },
+      {
+        "type": "h2",
+        "text": "How to write a bug report that gets fixed"
+      },
+      {
+        "type": "list",
+        "items": [
+          {
+            "text": "One bug per report. Two problems in one ticket means one gets forgotten."
+          },
+          {
+            "text": "Write the title last. Once you've written the steps, you know what the bug actually is."
+          },
+          {
+            "text": "Start the steps from a clean state. \"Log in as a new user\" beats \"go to my account\"."
+          },
+          {
+            "text": "Copy error messages exactly. A paraphrased error can't be searched in the code."
+          },
+          {
+            "text": "Say what you expected. Without it, a developer may decide the behaviour is correct."
+          },
+          {
+            "text": "Check it happens again. If it happened once, say so in \"How often\"."
+          },
+          {
+            "text": "Attach evidence. A recording with console and network logs answers most follow-up questions before they're asked."
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Bug report templates for Jira, GitHub, Excel and Word"
+      },
+      {
+        "type": "h3",
+        "text": "Bug report template for Jira"
+      },
+      {
+        "type": "p",
+        "text": "The Jira tab uses Jira's wiki markup (h3. headings, # numbered lists, {code} blocks), so the report keeps its formatting when you paste it into a Jira description."
+      },
+      {
+        "type": "h3",
+        "text": "GitHub bug report template"
+      },
+      {
+        "type": "p",
+        "text": "The GitHub tab gives you GitHub-flavoured Markdown for an issue. To make it your repo's default, save it as .github/ISSUE_TEMPLATE/bug_report.md, and GitHub will offer it every time someone opens a new issue."
+      },
+      {
+        "type": "h3",
+        "text": "Bug report template in Excel and Word"
+      },
+      {
+        "type": "p",
+        "text": "Download .xlsx to log many bugs in one sheet, one row per bug, or .docx for a single report to attach or print."
+      },
+      {
+        "type": "h2",
+        "text": "Website and mobile app bug reports: what to add"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Type",
+          "Add these"
+        ],
+        "rows": [
+          [
+            "Website",
+            "URL, browser and version, screen size, whether it happens in incognito, console errors, failing network request"
+          ],
+          [
+            "Mobile app",
+            "Device model, OS version, app version and build, network type (Wi-Fi or mobile data), whether a reinstall fixes it"
+          ],
+          [
+            "API",
+            "Endpoint, method, request body, response status and body, request ID, timestamp with time zone"
+          ]
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Severity vs priority"
+      },
+      {
+        "type": "p",
+        "text": "Severity is how badly the bug breaks the product. Priority is how soon it needs fixing. They usually match, but not always."
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Case",
+          "Example"
+        ],
+        "rows": [
+          [
+            "High severity, low priority",
+            "A crash in an admin report that one person runs once a year"
+          ],
+          [
+            "Low severity, high priority",
+            "A typo in the company name on the homepage"
+          ]
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Bug report checklist"
+      },
+      {
+        "type": "list",
+        "items": [
+          {
+            "text": "Title says what broke and where"
+          },
+          {
+            "text": "Environment filled in"
+          },
+          {
+            "text": "Steps start from a clean state and are numbered"
+          },
+          {
+            "text": "Expected and actual results both written"
+          },
+          {
+            "text": "Exact error message copied"
+          },
+          {
+            "text": "Severity and priority set"
+          },
+          {
+            "text": "Screenshot or recording attached"
+          },
+          {
+            "text": "Console and network logs attached for web bugs"
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "What a template can't capture"
+      },
+      {
+        "type": "p",
+        "text": "A template only holds what you type. The details developers ask for most, like the console error, the failing request and the exact steps, are the hardest to type by hand. BetterBugs captures them from the browser at the moment the bug happens: screen recording, console logs, network requests and device info, in one click. Rewind keeps the last two minutes, so you can still report a bug you've already seen."
+      }
+    ],
+    development_tools_faq: {
+      "title": "Frequently asked questions",
+      "items": [
+        {
+          "question": "What should a bug report include?",
+          "answer": "A clear title, the environment, numbered steps to reproduce, the expected result, the actual result with any error message, severity and priority, and attachments such as a screenshot or recording."
+        },
+        {
+          "question": "What is the standard bug report format?",
+          "answer": "Title, environment, steps to reproduce, expected result, actual result, severity, priority, how often it happens, and attachments. That's the format this generator uses."
+        },
+        {
+          "question": "How do I write a bug report in Jira?",
+          "answer": "Fill in the template here, open the Jira tab, copy it and paste it into the issue description. Headings and numbered steps keep their formatting."
+        },
+        {
+          "question": "Is there a GitHub bug report template?",
+          "answer": "Yes. Copy the GitHub tab, or save it as .github/ISSUE_TEMPLATE/bug_report.md in your repository so every new issue starts with it."
+        },
+        {
+          "question": "Can I download the bug report template in Excel or Word?",
+          "answer": "Yes. Download .xlsx for a bug log or .docx for a single report."
+        },
+        {
+          "question": "What's the difference between a bug report and a defect report?",
+          "answer": "None in practice. \"Defect report\" is the term used in formal QA and ISTQB material; \"bug report\" is the everyday one."
+        },
+        {
+          "question": "What's the difference between severity and priority?",
+          "answer": "Severity is how much the bug breaks the product. Priority is how soon it should be fixed. A minor typo on the homepage can be high priority but low severity."
+        },
+        {
+          "question": "Is my bug report saved or sent anywhere?",
+          "answer": "No. The report is built in your browser and stays there until you copy or download it."
+        }
+      ]
+    },
+    meta_data: {
+      meta_title: 'Bug Report Template Generator for Jira & GitHub | BetterBugs',
+      meta_description:
+        'Free bug report template generator. Fill in steps, expected and actual results, then copy it for Jira or GitHub, or download it as Markdown, Word or Excel.',
+      og_title: 'Free Bug Report Template Generator | BetterBugs',
+      og_description:
+        'Write a complete bug report in two minutes. Checks for missing steps, exports to Jira, GitHub, Word and Excel.',
+      og_image: '/images/og-images/Cover.png',
+    },
+  },
+  [`what-is-my-screen-resolution`]: {
+    semantic_headings: true,
+    structured_data: true,
+    how_to: {
+      name: 'How to use the screen resolution checker',
+      steps: [
+        { name: 'Open the page', text: 'Your resolution appears straight away. Nothing to click or install.' },
+        { name: 'Read the values', text: 'The big number is your real screen resolution, with the size websites see, pixel ratio and browser window size below.' },
+        { name: 'Copy and share', text: 'Click Copy for bug report to paste your screen details, browser and OS into a ticket or chat.' },
+      ],
+    },
+    hero_section: {
+      title: 'What Is My Screen Resolution?',
+      description:
+        'Your screen resolution appears below, along with your browser size, pixel ratio and aspect ratio. Everything updates live when you resize the window or rotate your device.',
+    },
+    development_tools_list: [
+      { tool: "What's My Browser Size", url: PATHS.WHATS_MY_BROWSER_SIZE },
+      { tool: 'What Is My Browser', url: PATHS.WHAT_IS_MY_BROWSER },
+      { tool: 'What Operating System Do I Have', url: PATHS.WHAT_OPERATING_SYSTEM_DO_I_HAVE },
+      { tool: 'What Is My User Agent', url: PATHS.WHAT_IS_MY_USER_AGENT },
+      { tool: 'PX to REM Converter', url: PATHS.PX_TO_REM_CONVERTER },
+      { tool: 'Image Resizer', url: PATHS.IMAGE_RESIZER },
+    ],
+    development_tools_sections: [
+      { type: 'h2', text: 'What is screen resolution?' },
+      { type: 'p', text: 'Screen resolution is the number of pixels your display shows, written as width × height. A 1920 × 1080 screen has 1,920 pixels across and 1,080 down. More pixels on the same size screen means sharper text and images.' },
+      { type: 'p', text: "There's a catch: your computer may not show websites at that full size. If Windows is set to 125% scaling or you're on a Retina Mac, websites see a smaller size in CSS pixels. That's why this tool shows both numbers." },
+      { type: 'h2', text: 'How to use the screen resolution checker' },
+      { type: 'h3', text: 'Step 1: Open the page' },
+      { type: 'p', text: 'Your resolution appears straight away. Nothing to click or install.' },
+      { type: 'h3', text: 'Step 2: Read the values' },
+      { type: 'p', text: 'The big number is your real screen resolution. Below it are the size websites see, your pixel ratio and your browser window size.' },
+      { type: 'h3', text: 'Step 3: Copy and share' },
+      { type: 'p', text: 'Click "Copy for bug report" to paste your screen details, browser and OS into a ticket or chat.' },
+      { type: 'h2', text: 'Screen resolution vs browser size vs viewport' },
+      {
+        type: 'table',
+        headers: ['Term', 'What it means', 'Example'],
+        rows: [
+          ['Screen resolution', 'Pixels on the whole display', '1920 × 1080'],
+          ['Screen size in CSS pixels', 'Screen size after OS scaling; what websites read', '1536 × 864 at 125% scaling'],
+          ['Viewport (browser size)', 'The part of the browser window that shows the page', '1519 × 730'],
+          ['Device pixel ratio', 'Real pixels per CSS pixel', '1.25 on Windows at 125%, 2 or 3 on most phones'],
+        ],
+      },
+      {
+        type: 'p',
+        text: "Responsive layouts react to the viewport, not the screen. To check your browser window size alone, use What's My Browser Size.",
+        link: { label: "What's My Browser Size", href: PATHS.WHATS_MY_BROWSER_SIZE },
+      },
+      { type: 'h2', text: 'Why your resolution looks different from your display settings' },
+      { type: 'p', text: 'Windows and macOS scale the screen so text isn\'t tiny. On a 1920 × 1080 laptop at 125% scaling, websites see 1536 × 864. A MacBook with a 2560 × 1600 Retina screen usually shows websites a size like 1440 × 900 with a pixel ratio of 2. This tool multiplies the CSS size by the pixel ratio to show your real resolution. Browser zoom also changes the numbers, so reset zoom to 100% (Ctrl+0 or Cmd+0) for an accurate reading.' },
+      { type: 'h2', text: 'How to check screen resolution on any device' },
+      { type: 'h3', text: 'Windows 11 and 10' },
+      { type: 'p', text: 'Right-click the desktop, choose Display settings, and look under Display resolution. The scale setting is just above it.' },
+      { type: 'h3', text: 'Mac' },
+      { type: 'p', text: 'Open the Apple menu, then System Settings, then Displays. The size shown is the "looks like" size; Retina screens have more real pixels than that.' },
+      { type: 'h3', text: 'iPhone and iPad' },
+      { type: 'p', text: "iOS doesn't show resolution in Settings. Open this page in Safari: it shows the size and pixel ratio, and the real resolution is the two multiplied." },
+      { type: 'h3', text: 'Android' },
+      { type: 'p', text: 'Some phones show it under Settings, then Display, then Screen resolution. The menu differs by brand, so this page is the quicker check.' },
+      { type: 'h2', text: 'Common screen resolutions' },
+      {
+        type: 'table',
+        headers: ['Resolution', 'Name', 'Aspect ratio', 'Typical device'],
+        rows: [
+          ['1280 × 720', 'HD', '16:9', 'Older laptops, TVs'],
+          ['1366 × 768', 'HD', 'About 16:9', 'Budget laptops'],
+          ['1440 × 900', 'WXGA+', '16:10', 'MacBooks (as websites see them)'],
+          ['1536 × 864', '–', '16:9', '1920 × 1080 laptops at 125% scaling'],
+          ['1920 × 1080', 'Full HD (FHD)', '16:9', 'Most desktop monitors and laptops'],
+          ['2560 × 1440', 'QHD (1440p)', '16:9', '27-inch monitors'],
+          ['2560 × 1600', 'WQXGA', '16:10', 'MacBook Air and Pro panels'],
+          ['3840 × 2160', '4K UHD', '16:9', '4K monitors and TVs'],
+          ['390 × 844, 393 × 852', '–', 'About 19.5:9', 'Recent iPhones (as websites see them)'],
+          ['360 × 800', '–', '20:9', 'Many Android phones (as websites see them)'],
+          ['768 × 1024, 820 × 1180', '–', 'About 4:3', 'iPads (as websites see them)'],
+        ],
+      },
+      { type: 'h2', text: 'Screen sizes to test your website on' },
+      { type: 'p', text: 'If you build or test websites, these widths catch most layout bugs: 360 (small Android), 390 (iPhone), 768 (tablet portrait), 1024 (tablet landscape or small laptop), 1366 and 1536 (common laptops), 1920 (desktop). Test each one in both orientations where it applies.' },
+      { type: 'h2', text: 'Why screen resolution matters in a bug report' },
+      { type: 'p', text: '"The button overlaps the menu" can be true on one screen and false on another. Without the screen size and pixel ratio, a developer may never see the bug. Add your screen details to every layout or display bug, or let BetterBugs attach them automatically along with your browser, OS and a recording of what you saw.' },
+    ],
+    development_tools_faq: {
+      title: 'Frequently asked questions',
+      items: [
+        { question: 'What is my screen resolution?', answer: "It's shown at the top of this page as width × height in real pixels, along with the size websites see and your pixel ratio." },
+        { question: 'What resolution is my monitor?', answer: 'If this browser window is on that monitor, the top result is its resolution. With several monitors, move the window to the one you want to check.' },
+        { question: 'Is 1920 × 1080 the same as 1080p and Full HD?', answer: 'Yes. All three names mean 1920 pixels wide by 1080 pixels high.' },
+        { question: 'Is 2560 × 1440 the same as 2K?', answer: 'It\'s usually called QHD or 1440p. "2K" is often used for it in shops, though the cinema 2K standard is 2048 × 1080.' },
+        { question: "What's the difference between screen size and screen resolution?", answer: 'Screen size is the physical diagonal in inches. Resolution is the number of pixels. A 13-inch and a 27-inch screen can both be 2560 × 1440.' },
+        { question: 'Why does my iPhone show a small resolution like 393 × 852?', answer: "That's the size in CSS pixels. iPhones have a pixel ratio of 3, so the real resolution is three times larger in each direction." },
+        { question: 'Does browser zoom change the result?', answer: 'Yes. Zoom changes the CSS size and pixel ratio. Reset zoom to 100% for a true reading.' },
+        { question: 'Is any of my information saved?', answer: 'No. Everything is read by your browser and shown on this page. Nothing is sent or stored.' },
+      ],
+    },
+    meta_data: {
+      meta_title: 'What Is My Screen Resolution? Check Your Display | BetterBugs',
+      meta_description:
+        'See your screen resolution, browser size, pixel ratio and aspect ratio instantly. Free screen resolution checker, plus how to check it on Windows, Mac and phone.',
+      og_title: 'What Is My Screen Resolution? Free Checker | BetterBugs',
+      og_description:
+        'Your real screen resolution, browser size and pixel ratio, updated live. Copy it straight into a bug report.',
       og_image: '/images/og-images/Cover.png',
     },
   },
