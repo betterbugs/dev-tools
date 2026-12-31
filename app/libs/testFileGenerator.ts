@@ -786,7 +786,7 @@ const baseClip = async () => {
 };
 
 // a trailing "free" box, which players skip
-const padMp4 = async (video: Blob, target: number, fill: Fill) => {
+export const padMp4 = async (video: Blob, target: number, fill: Fill) => {
   const extra = target - video.size;
   if (extra <= 0) return video;
   if (extra < 8) return new Blob([video, new Uint8Array(extra)]);

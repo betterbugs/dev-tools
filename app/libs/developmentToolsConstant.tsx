@@ -20058,6 +20058,7 @@ SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c`,
     development_tools_list: [
       { tool: 'Test Data Generator', url: PATHS.TEST_DATA_GENERATOR },
       { tool: 'Credit Card Generator', url: PATHS.CREDIT_CARD_GENERATOR },
+      { tool: 'Sample Video Download', url: PATHS.SAMPLE_VIDEO_DOWNLOAD },
       { tool: 'Image Resizer', url: PATHS.IMAGE_RESIZER },
       { tool: 'SVG Converter', url: PATHS.SVG_CONVERTER },
       { tool: 'SQL to JSON Converter', url: PATHS.SQL_TO_JSON },
@@ -21615,5 +21616,374 @@ SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c`,
         'Your real screen resolution, browser size and pixel ratio, updated live. Copy it straight into a bug report.',
       og_image: '/images/og-images/Cover.png',
     },
+  },
+  [`sample-video-download`]: {
+    "semantic_headings": true,
+    "structured_data": true,
+    "how_to": {
+      "name": "How to use the sample video download page",
+      "steps": [
+        {
+          "name": "Pick a ready-made file",
+          "text": "Choose by resolution, file size or format, then click Download."
+        },
+        {
+          "name": "Or make your own",
+          "text": "Set the size, frame rate, duration, picture and sound, then click \"Create video\". It's made in your browser."
+        },
+        {
+          "name": "Test and compare",
+          "text": "Upload or play the file in your app and compare what you see with the file details shown here."
+        }
+      ]
+    },
+    "hero_section": {
+      "title": "Sample Video Download: Free MP4 Files for Testing",
+      "description": "Download free sample video files in MP4, WebM and MOV, from 360p to 4K and 1 MB to 100 MB. Need something specific? Make your own test video below, right in your browser."
+    },
+    "development_tools_list": [
+      {
+        "tool": "Test File Generator",
+        "url": PATHS.TEST_FILE_GENERATOR
+      },
+      {
+        "tool": "Internet Speed Test",
+        "url": PATHS.INTERNET_SPEED_TEST
+      },
+      {
+        "tool": "What Is My Screen Resolution",
+        "url": PATHS.WHAT_IS_MY_SCREEN_RESOLUTION
+      },
+      {
+        "tool": "Image Resizer",
+        "url": PATHS.IMAGE_RESIZER
+      },
+      {
+        "tool": "Placeholder Image Generator",
+        "url": PATHS.PLACEHOLDER_IMAGE_GENERATOR
+      }
+    ],
+    "development_tools_sections": [
+      {
+        "type": "h2",
+        "text": "What is a sample video file?"
+      },
+      {
+        "type": "p",
+        "text": "A sample video file is a short clip made for testing, not for watching. It has known values: resolution, frame rate, duration, codec and file size. When a video upload, player or converter fails, you know the file isn't the problem, so the bug must be in the code."
+      },
+      {
+        "type": "p",
+        "text": "QA engineers use sample video files to test upload limits, playback and error messages. Developers use them to build and test video players, transcoding pipelines, thumbnails and streaming."
+      },
+      {
+        "type": "h2",
+        "text": "How to use the sample video download page"
+      },
+      {
+        "type": "h3",
+        "text": "Step 1: Pick a ready-made file"
+      },
+      {
+        "type": "p",
+        "text": "Choose by resolution, file size or format, then click Download."
+      },
+      {
+        "type": "h3",
+        "text": "Step 2: Or make your own"
+      },
+      {
+        "type": "p",
+        "text": "Set the size, frame rate, duration, picture and sound, then click \"Create video\". It's made in your browser."
+      },
+      {
+        "type": "h3",
+        "text": "Step 3: Test and compare"
+      },
+      {
+        "type": "p",
+        "text": "Upload or play the file in your app and compare what you see with the file details shown here."
+      },
+      {
+        "type": "h2",
+        "text": "Sample MP4 video download by resolution"
+      },
+      {
+        "type": "p",
+        "text": "Every file is 10 seconds at 30 fps, with a sync beep. Sizes are shown so you can see how resolution changes file size."
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Resolution",
+          "Pixels",
+          "Use it to test"
+        ],
+        "rows": [
+          [
+            "360p",
+            "640 × 360",
+            "Slow connections, small previews"
+          ],
+          [
+            "480p",
+            "854 × 480",
+            "Mobile data mode, low-quality fallback"
+          ],
+          [
+            "720p",
+            "1280 × 720",
+            "Default player quality, quick uploads"
+          ],
+          [
+            "1080p",
+            "1920 × 1080",
+            "Full HD playback, standard uploads"
+          ],
+          [
+            "1440p",
+            "2560 × 1440",
+            "High-resolution players and scaling"
+          ],
+          [
+            "4K",
+            "3840 × 2160",
+            "Heavy decoding, large uploads, transcoding time"
+          ]
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Sample video files by size"
+      },
+      {
+        "type": "p",
+        "text": "Testing an upload limit? Use a file just under it and one just over. A 10 MB limit needs a 9 MB file that passes and an 11 MB file that fails with a clear message."
+      },
+      {
+        "type": "table",
+        "headers": [
+          "File",
+          "Common use"
+        ],
+        "rows": [
+          [
+            "1 MB MP4",
+            "Chat and comment attachments"
+          ],
+          [
+            "5 MB MP4",
+            "Common form upload limit"
+          ],
+          [
+            "10 MB MP4",
+            "Profile videos, support ticket attachments"
+          ],
+          [
+            "25 MB MP4",
+            "Email attachment limits"
+          ],
+          [
+            "50 MB MP4",
+            "Messaging and social uploads"
+          ],
+          [
+            "100 MB MP4",
+            "Server body-size limits, resumable uploads, timeouts"
+          ]
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Need a video at an exact byte count, or another file type at a set size? Use the Test File Generator.",
+        "link": {
+          "label": "Test File Generator",
+          "href": PATHS.TEST_FILE_GENERATOR
+        }
+      },
+      {
+        "type": "h2",
+        "text": "Sample video files by format"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Format",
+          "Usual codecs",
+          "Plays in browsers",
+          "Test it for"
+        ],
+        "rows": [
+          [
+            "MP4",
+            "H.264 video, AAC audio",
+            "Yes, all major browsers",
+            "The default for web, mobile and uploads"
+          ],
+          [
+            "WebM",
+            "VP9 or VP8 video, Opus audio",
+            "Yes, most modern browsers",
+            "Smaller files, browser recordings"
+          ],
+          [
+            "MOV",
+            "H.264 (from iPhones and Macs)",
+            "Often not",
+            "iPhone uploads, conversion to MP4"
+          ],
+          [
+            "MKV",
+            "H.264 or others",
+            "Usually not",
+            "\"Unsupported format\" messages"
+          ],
+          [
+            "AVI",
+            "Older codecs",
+            "No",
+            "Rejection and conversion of legacy files"
+          ]
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Formats that don't play in browsers are useful too: they show whether your app explains the problem or just fails silently."
+      },
+      {
+        "type": "h2",
+        "text": "Make a test video with patterns and sync beeps"
+      },
+      {
+        "type": "h3",
+        "text": "Test patterns"
+      },
+      {
+        "type": "p",
+        "text": "Colour bars show colour and scaling problems. A countdown shows dropped or repeated frames. A moving box shows stutter and tearing. Noise is hard to compress, so it tests bitrate and upload size."
+      },
+      {
+        "type": "h3",
+        "text": "Audio sync"
+      },
+      {
+        "type": "p",
+        "text": "The sync beep plays as a flash appears on screen. If your player shows the flash before or after the beep, audio and video are out of sync. The left/right test checks that stereo channels aren't swapped."
+      },
+      {
+        "type": "h3",
+        "text": "Vertical, square and 60 fps"
+      },
+      {
+        "type": "p",
+        "text": "Make 9:16 videos for Reels- and Shorts-style players, square videos for feeds, and 60 fps clips to check smooth playback."
+      },
+      {
+        "type": "h2",
+        "text": "What to test with sample videos"
+      },
+      {
+        "type": "list",
+        "items": [
+          {
+            "title": "Uploads:",
+            "text": "size limits, allowed formats, progress bar, cancel and retry."
+          },
+          {
+            "title": "Playback:",
+            "text": "start time, seeking, pause, full screen, quality switching."
+          },
+          {
+            "title": "Mobile:",
+            "text": "portrait and landscape, autoplay rules (most browsers only autoplay muted video), data saver."
+          },
+          {
+            "title": "Processing:",
+            "text": "transcoding time, thumbnails, duration shown, file size after compression."
+          },
+          {
+            "title": "Errors:",
+            "text": "unsupported formats, corrupt files, slow networks."
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Why use a test video instead of any clip"
+      },
+      {
+        "type": "list",
+        "items": [
+          {
+            "title": "Known values.",
+            "text": "You know the resolution, frame rate and size, so you can check what your app reports."
+          },
+          {
+            "title": "Free to use.",
+            "text": "Made for testing, so there's no licence question in demos or public bug reports."
+          },
+          {
+            "title": "Built-in checks.",
+            "text": "Timecode, frame numbers and sync beeps make problems visible."
+          },
+          {
+            "title": "Small and repeatable.",
+            "text": "Everyone on the team tests with the same file."
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Reporting a video bug"
+      },
+      {
+        "type": "p",
+        "text": "\"The video doesn't play\" isn't enough to fix. Include the sample file you used (resolution, format, size), your browser and device, the console error and the failed network request. BetterBugs captures the screen, console and network in one click, so the report is complete the first time."
+      }
+    ],
+    "development_tools_faq": {
+      "title": "Frequently asked questions",
+      "items": [
+        {
+          "question": "Where can I download a sample MP4 video?",
+          "answer": "Use the \"By resolution\" or \"By size\" tab above. Every sample MP4 file is a free direct download, no signup."
+        },
+        {
+          "question": "Are these sample videos free to use?",
+          "answer": "Yes. They're made for testing, so you can use them in your own apps, test suites, demos and bug reports."
+        },
+        {
+          "question": "Which video format should I test with?",
+          "answer": "Start with MP4 (H.264), the format almost every browser and device plays. Then test WebM and MOV, and one unsupported format to check your error message."
+        },
+        {
+          "question": "Can I get a sample video of an exact file size?",
+          "answer": "The \"By size\" tab has MP4 files from 1 MB to 100 MB. For an exact byte count, use the Test File Generator."
+        },
+        {
+          "question": "Do the sample videos have sound?",
+          "answer": "Yes. The ready-made files have a sync beep. In the video maker you can choose a beep, a left/right test, a tone or no sound."
+        },
+        {
+          "question": "Can I make a 4K, vertical or 60 fps sample video?",
+          "answer": "Yes. Choose the size, frame rate and duration in the video maker. Very large videos depend on what your browser and device can record."
+        },
+        {
+          "question": "Why won't the MOV, MKV or AVI file play in my browser?",
+          "answer": "Most browsers don't play those formats. That's expected; use them to test how your app handles unsupported files."
+        },
+        {
+          "question": "Is anything uploaded when I make a video?",
+          "answer": "No. The video is created in your browser and saved straight to your device."
+        }
+      ]
+    },
+    "meta_data": {
+      "meta_title": "Sample Video Download – Free MP4 Test Files | BetterBugs",
+      "meta_description": "Free sample video download for testing. Sample MP4 and WebM files from 360p to 4K and 1MB to 100MB, or create your own with test patterns.",
+      "og_title": "Free Sample Video Download for Testing | BetterBugs",
+      "og_description": "Sample MP4, WebM and MOV files by resolution, size and format, plus a test video maker that runs in your browser.",
+      "og_image": "/images/og-images/Cover.png"
+    }
   },
 };

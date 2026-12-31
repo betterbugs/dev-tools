@@ -201,6 +201,7 @@ import TestFileGenerator from '../components/developmentToolsComponent/testFileG
 import BugReportTemplateGenerator from '../components/developmentToolsComponent/bugReportTemplateGenerator';
 import FakeNameGenerator from '../components/developmentToolsComponent/fakeNameGenerator';
 import ScreenResolutionChecker from '../components/developmentToolsComponent/screenResolutionChecker';
+import SampleVideoDownload from '../components/developmentToolsComponent/sampleVideoDownload';
 import RandomPhoneNumberGenerator from '../components/developmentToolsComponent/randomPhoneNumberGenerator';
 
 export const WEB_URL = 'https://www.betterbugs.io';
@@ -1687,6 +1688,12 @@ export const developmentToolsCategoryContent: any = {
   ],
   Category181: [
     {
+      url: '/sample-video-download',
+      title: 'Sample Video Download',
+      description:
+        'Download sample MP4 and WebM files by resolution, size or format, or make your own test video.',
+    },
+    {
       url: '/what-is-my-screen-resolution',
       title: 'What Is My Screen Resolution?',
       description:
@@ -1918,6 +1925,7 @@ export const PATHS = {
   WHAT_IS_MY_SCREEN_RESOLUTION: '/what-is-my-screen-resolution',
   BUG_REPORT_TEMPLATE_GENERATOR: '/bug-report-template-generator',
   TEST_FILE_GENERATOR: '/test-file-generator',
+  SAMPLE_VIDEO_DOWNLOAD: '/sample-video-download',
   RANDOM_PHONE_NUMBER_GENERATOR: '/random-phone-number-generator',
 };
 
@@ -2671,6 +2679,7 @@ export const developmentToolsRoutes = [
     component: <BugReportTemplateGenerator />,
   },
   { path: PATHS.TEST_FILE_GENERATOR, component: <TestFileGenerator /> },
+  { path: PATHS.SAMPLE_VIDEO_DOWNLOAD, component: <SampleVideoDownload /> },
   {
     path: PATHS.RANDOM_PHONE_NUMBER_GENERATOR,
     component: <RandomPhoneNumberGenerator />,
