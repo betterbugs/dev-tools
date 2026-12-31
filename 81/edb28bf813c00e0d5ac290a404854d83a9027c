@@ -1,0 +1,21 @@
+app/components/layout/Header/headerComponent.tsx
+  s_7bb7c46337e2ee::t_4b6c27185f079d 600
+app/page.tsx
+  s_7bb7c46337e2ee::t_7a404fb2e29328 565-566,568
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "81edb28bf813c00e0d5ac290a404854d83a9027c",
+  "prompts": {},
+  "sessions": {
+    "s_7bb7c46337e2ee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ff690f4f-36f5-49ff-b646-01e250d917dc",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "Zeel Mistry <zeel@linearloop.io>"
+    }
+  }
+}
