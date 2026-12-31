@@ -1,0 +1,14 @@
+next-env.d.ts
+  h_9e725b2fbcac7e 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e2c1b2ddf7bcfafb9f10cc924bf7623cbcf736fc",
+  "prompts": {},
+  "humans": {
+    "h_9e725b2fbcac7e": {
+      "author": "Zeel Mistry <zeel@linearloop.io>"
+    }
+  }
+}

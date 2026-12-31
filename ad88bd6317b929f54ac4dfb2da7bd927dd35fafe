@@ -1,0 +1,21 @@
+scripts/build.js
+  s_7bb7c46337e2ee::t_2c37fc3d630bd3 1-19
+package.json
+  s_7bb7c46337e2ee::t_2c37fc3d630bd3 33,37-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ad88bd6317b929f54ac4dfb2da7bd927dd35fafe",
+  "prompts": {},
+  "sessions": {
+    "s_7bb7c46337e2ee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ff690f4f-36f5-49ff-b646-01e250d917dc",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "Zeel Mistry <zeel@linearloop.io>"
+    }
+  }
+}

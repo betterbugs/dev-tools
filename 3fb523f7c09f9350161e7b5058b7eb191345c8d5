@@ -1,0 +1,23 @@
+app/[slug]/PageClient.tsx
+  s_6e7a024fe7c8b5::t_c641bec4f7eefe 24,148,192-203,341-351,1321-1332
+app/components/layout/Header/headerComponent.tsx
+  s_6e7a024fe7c8b5::t_28a5c3d2fa21eb 23-28,239-241,261-266,276-281,291-296,306-308,323-325,331-333,339-344,350-352,401-410,454-463,499-505,518-523,548-556,583-588,624-635,641-648,657-669
+app/libs/developmentToolsConstant.tsx
+  s_6e7a024fe7c8b5::t_17521b6cd012f5 15565,17269-17270,17274-17275,17279-17280,17282-17283,17318-17319
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3fb523f7c09f9350161e7b5058b7eb191345c8d5",
+  "prompts": {},
+  "sessions": {
+    "s_6e7a024fe7c8b5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7265326e-5d98-42ee-be5f-bb1a64efbd0e",
+        "model": "unknown"
+      },
+      "human_author": "Zeel Mistry <zeel@linearloop.io>"
+    }
+  }
+}

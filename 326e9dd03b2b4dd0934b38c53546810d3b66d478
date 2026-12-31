@@ -1,0 +1,68 @@
+app/styles/global.scss
+  s_7a11bba9820ee0::t_1f91c714d647c5 1168-1199,1201
+  s_7a11bba9820ee0::t_154b1b2908ab02 1200
+app/layout.tsx
+  s_7a11bba9820ee0::t_e0fc8f8374c8da 3
+  s_7a11bba9820ee0::t_f1ed6361c5e4ed 13-24,27,30-32
+  s_7a11bba9820ee0::t_ed4d7a786254fa 28-29
+app/components/developmentToolsComponent/lowerCaseConverterComponent.tsx
+  s_6e7a024fe7c8b5::t_e0491d99ac20bc 2-13
+app/sw.js/route.ts
+  s_7a11bba9820ee0::t_6ddf80ea3c2944 1-19
+app/components/developmentToolsComponent/upperCaseConverterComponent.tsx
+  s_6e7a024fe7c8b5::t_e0491d99ac20bc 2-13
+app/libs/toolClassify.ts
+  s_7a11bba9820ee0::t_40a6c6e5b0b7a6 1-115
+public/images/bb-mark.svg
+  s_7a11bba9820ee0::t_1f91c714d647c5 1-10
+app/page.tsx
+  s_6e7a024fe7c8b5::t_e0491d99ac20bc 2,4,7-17,19,21-82,94-104,110-119,124-176,184-188,192-203,210-211,213-214,217-218,221-226,231-232,234,237-239,243-255,263-275,279,281,286-288,294-309,311-314,317-334,336-343,346,355-392,394-454,456-466,468-520,524-525,528,530,532-539,541-543,546-561,563-577,579,581-584,586,588-590,592,594-608,610,612-681,683-685
+app/components/layout/Header/headerComponent.tsx
+  s_6e7a024fe7c8b5::t_e0491d99ac20bc 2,4-13,15-51,56-80,85-95,98-109,113-116,118,121,131,135,149-162,164-192,196-198,200-258,262-267,271-272,276,278-285,288-290,292-343,345-346,348-349,351,353,355-357,359,361-381,383-385,387-419
+app/components/developmentToolsComponent/textTransformWorkspace.tsx
+  s_7a11bba9820ee0::t_e0da36777c92a0 38
+  s_7a11bba9820ee0::t_801db8af403958 1-37,39-93,95,97-112,114-175,177-218
+  s_7a11bba9820ee0::t_318f370b744c2a 94,96,113,176
+app/ClientLayout.tsx
+  s_6e7a024fe7c8b5::t_e0491d99ac20bc 15,24,27,56-57
+app/components/layout/footer/footerClocks.tsx
+  s_7a11bba9820ee0::t_c7045b9b3b7aa8 1-55
+app/libs/siteNavConstants.ts
+  s_7a11bba9820ee0::t_0024694db908de 1-85,87,89-136
+  s_7a11bba9820ee0::t_2d64db38f6f336 86,88
+tsconfig.tsbuildinfo
+  s_6e7a024fe7c8b5::t_e0491d99ac20bc 1
+app/[slug]/PageClient.tsx
+  s_6e7a024fe7c8b5::t_e0491d99ac20bc 2,16-17,19-20,22-55,58-143,146-149,152-155,179-207,218-233,235-267,269-293,296,301-320,322,326-374,376-377,1179-1181,1183-1186,1188-1199,1201-1202,1204-1214,1216,1218-1220,1222-1225,1227-1257,1259-1262,1264-1292
+app/components/layout/footer/footerComponent.tsx
+  s_6e7a024fe7c8b5::t_e0491d99ac20bc 2,4-22,25-34,42,44,46,51-54,57,65,72,74-88,91-103,105-110,113-122,128-130,132-134,138-143
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "326e9dd03b2b4dd0934b38c53546810d3b66d478",
+  "prompts": {},
+  "humans": {
+    "h_9e725b2fbcac7e": {
+      "author": "Zeel Mistry <zeel@linearloop.io>"
+    }
+  },
+  "sessions": {
+    "s_6e7a024fe7c8b5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7265326e-5d98-42ee-be5f-bb1a64efbd0e",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "Zeel Mistry <zeel@linearloop.io>"
+    },
+    "s_7a11bba9820ee0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "eca7341c-8bcb-4d5e-85bf-e5cc0eff3ba5",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": null
+    }
+  }
+}
