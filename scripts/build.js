@@ -14,6 +14,8 @@ try {
   process.exit(error.status || 1);
 }
 
+// start clean so pages removed from the app are not deployed again
+fs.rmSync('dist', { recursive: true, force: true });
 fs.cpSync('out', 'dist/development-tools', { recursive: true });
 fs.copyFileSync('public/_headers', 'dist/_headers');
 console.log('Copied the build to dist/');

@@ -82,7 +82,7 @@ const tooSmall = (bytes: number) =>
 // divisible by 256 (GIF blocks) so chunk edges never split a block
 const CHUNK = 4 * 1024 * 1024;
 
-export const fillBytes = (length: number, fill: Fill): Uint8Array<ArrayBuffer> => {
+export const fillBytes = (length: number, fill: Fill): Uint8Array => {
   const bytes = new Uint8Array(length);
   if (fill === "random") {
     // getRandomValues accepts at most 65536 bytes per call
@@ -139,7 +139,7 @@ const collector = async (total: number) => {
   const file = total >= STREAM_FROM ? await openScratch() : null;
   const parts: Blob[] = [];
   return {
-    add: async (chunk: Uint8Array<ArrayBuffer> | string) => {
+    add: async (chunk: Uint8Array | string) => {
       if (file) await file.writable.write(chunk);
       else parts.push(new Blob([chunk]));
       await tick();
@@ -618,7 +618,7 @@ const padJpeg = async (jpeg: Blob, target: number, fill: Fill) => {
   if (extra < 4) return new Blob([jpeg, new Uint8Array(extra)]);
 
   const parts: Blob[] = [];
-  let batch: Uint8Array<ArrayBuffer>[] = [];
+  let batch: Uint8Array[] = [];
   while (extra > 0) {
     let take = Math.min(extra, 65537);
     if (extra - take > 0 && extra - take < 4) take -= 4;
