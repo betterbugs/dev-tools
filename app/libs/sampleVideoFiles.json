@@ -1,0 +1,134 @@
+{
+  "seconds": 10,
+  "byResolution": [
+    {
+      "label": "360p",
+      "width": 640,
+      "height": 360,
+      "mp4": {
+        "name": "sample-360p.mp4",
+        "bytes": 469670
+      },
+      "webm": {
+        "name": "sample-360p.webm",
+        "bytes": 369026
+      }
+    },
+    {
+      "label": "480p",
+      "width": 854,
+      "height": 480,
+      "mp4": {
+        "name": "sample-480p.mp4",
+        "bytes": 709827
+      },
+      "webm": {
+        "name": "sample-480p.webm",
+        "bytes": 513902
+      }
+    },
+    {
+      "label": "720p",
+      "width": 1280,
+      "height": 720,
+      "mp4": {
+        "name": "sample-720p.mp4",
+        "bytes": 1316485
+      },
+      "webm": {
+        "name": "sample-720p.webm",
+        "bytes": 880836
+      }
+    },
+    {
+      "label": "1080p",
+      "width": 1920,
+      "height": 1080,
+      "mp4": {
+        "name": "sample-1080p.mp4",
+        "bytes": 2642207
+      },
+      "webm": {
+        "name": "sample-1080p.webm",
+        "bytes": 1653488
+      }
+    },
+    {
+      "label": "1440p",
+      "width": 2560,
+      "height": 1440,
+      "mp4": {
+        "name": "sample-1440p.mp4",
+        "bytes": 4306256
+      },
+      "webm": {
+        "name": "sample-1440p.webm",
+        "bytes": 2634914
+      }
+    },
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "mp4": {
+        "name": "sample-4k.mp4",
+        "bytes": 8012042
+      },
+      "webm": {
+        "name": "sample-4k.webm",
+        "bytes": 5378550
+      }
+    }
+  ],
+  "byFormat": [
+    {
+      "format": "MP4",
+      "codec": "H.264, AAC",
+      "plays": "Yes",
+      "file": {
+        "name": "sample-720p-format.mp4",
+        "bytes": 1363343
+      }
+    },
+    {
+      "format": "WebM",
+      "codec": "VP9, Opus",
+      "plays": "Yes",
+      "file": {
+        "name": "sample-720p-format.webm",
+        "bytes": 1154439
+      }
+    },
+    {
+      "format": "MOV",
+      "codec": "H.264, AAC",
+      "plays": "Often not",
+      "file": {
+        "name": "sample-720p-format.mov",
+        "bytes": 1352975
+      }
+    },
+    {
+      "format": "MKV",
+      "codec": "H.264, AAC",
+      "plays": "Usually not",
+      "file": {
+        "name": "sample-720p-format.mkv",
+        "bytes": 1355686
+      }
+    },
+    {
+      "format": "AVI",
+      "codec": "MPEG-4 Part 2, MP3",
+      "plays": "No",
+      "file": {
+        "name": "sample-720p-format.avi",
+        "bytes": 1819966
+      }
+    }
+  ],
+  "sizeBase": {
+    "name": "sample-size-base.mp4",
+    "bytes": 781933
+  }
+}
