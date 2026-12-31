@@ -1,0 +1,45 @@
+app/libs/developmentToolsConstant.tsx
+  s_7bb7c46337e2ee::t_816e2fecba5d9e 21620-21988
+  s_7bb7c46337e2ee::t_a41f0b17dde92a 20061
+app/libs/testFileGenerator.ts
+  s_7bb7c46337e2ee::t_816e2fecba5d9e 789
+scripts/make-sample-videos.js
+  s_7bb7c46337e2ee::t_074a4dd64fe0ca 2-3,6,8,10,17-23,25-56,58-142,144,155,161,191-240
+  s_7bb7c46337e2ee::t_7754edaa7acafd 165-167
+  s_7bb7c46337e2ee::t_a08349100aad98 1,4-5,7,9,11-16,24,57,143,145-154,156-160,162-164,168-190
+app/libs/videoMaker.ts
+  s_7bb7c46337e2ee::t_c2c97f642720e9 232-249,293,296-306
+  s_7bb7c46337e2ee::t_dc29c53aaeee6f 77
+  s_7bb7c46337e2ee::t_074a4dd64fe0ca 2,4,95-97
+  s_7bb7c46337e2ee::t_d6d466a00a4841 1,3,5-76,78-94,98-231,250-269,275-292,294-295,307-322,324-337,339-352
+  s_7bb7c46337e2ee::t_17c00cfd8d4bc2 270-274,323,338
+app/libs/sampleScene.ts
+  s_7bb7c46337e2ee::t_ff1f6aa2c3d7e5 1-48,50-149
+  s_7bb7c46337e2ee::t_f5d6485c62f368 49
+app/components/developmentToolsComponent/sampleVideoDownload.tsx
+  s_7bb7c46337e2ee::t_e9e0424464f4b5 1-16,18,20-24,26,34-50,52-76,79-83,85-88,181-202,204-229,240-268,270-297,304-312,314-318,350,362-363,368,390,394,411-412,422,424,429-430,435,471,473,484,540,554,557,576-578,580-583
+  s_7bb7c46337e2ee::t_aa105a34b74972 107
+  s_7bb7c46337e2ee::t_293a7a512748d6 474
+  s_7bb7c46337e2ee::t_074a4dd64fe0ca 51,203
+  s_7bb7c46337e2ee::t_bceb2bb534f7f6 17,19,25,27-33,77-78,84,89-106,108-180,230-239,269,298-303,313,319-349,351-361,364-367,369-389,391-393,395-410,413-421,423,425-428,431-434,436-470,472,475-483,485-539,541-553,555-556,558-575,579
+app/libs/constants.tsx
+  s_7bb7c46337e2ee::t_816e2fecba5d9e 204,1690-1695,1928,2682
+app/libs/sampleVideoFiles.json
+  s_7bb7c46337e2ee::t_5bfcb958e98942 1-134
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8a5b3cecedca66111080d006952952305cce5eaf",
+  "prompts": {},
+  "sessions": {
+    "s_7bb7c46337e2ee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ff690f4f-36f5-49ff-b646-01e250d917dc",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "Zeel Mistry <zeel@linearloop.io>"
+    }
+  }
+}
