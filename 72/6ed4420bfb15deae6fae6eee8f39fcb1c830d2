@@ -1,0 +1,42 @@
+app/libs/samplePdfFiles.json
+  s_7bb7c46337e2ee::t_de27f6575aaa92 1-37
+app/libs/pdfMaker.ts
+  s_7bb7c46337e2ee::t_3ec1ca2bf48e08 1-148
+app/libs/constants.tsx
+  s_7bb7c46337e2ee::t_de27f6575aaa92 205,1691-1696,1936,2691
+app/libs/developmentToolsConstant.tsx
+  s_7bb7c46337e2ee::t_de27f6575aaa92 20061,21990-22323
+scripts/make-sample-pdfs.js
+  s_7bb7c46337e2ee::t_dd8066bfc0eca8 1-290
+app/components/developmentToolsComponent/dummyPdfFile.tsx
+  s_7bb7c46337e2ee::t_d913ab93ce93bf 1-488
+app/libs/testFileGenerator.ts
+  s_7bb7c46337e2ee::t_b365d98bc22417 85-88,145,162,624
+  s_7bb7c46337e2ee::t_de27f6575aaa92 159
+"public/sample-pdfs/Dummy PDF résumé façade niño (final copy) - long file name with spaces and accents for upload testing.pdf"
+  s_7bb7c46337e2ee::t_a19d4eab3b7d74 1-34
+public/sample-pdfs/sample-blank.pdf
+  s_7bb7c46337e2ee::t_9903df003951c2 1-33
+public/sample-pdfs/sample-corrupt-truncated.pdf
+  s_7bb7c46337e2ee::t_38417965d37d37 1-51
+public/sample-pdfs/sample-fillable-form.pdf
+  s_7bb7c46337e2ee::t_b6b0ef156cc624 1-68
+public/sample-pdfs/sample-mixed-page-sizes.pdf
+  s_7bb7c46337e2ee::t_bca1550bc8f18a 1-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "726ed4420bfb15deae6fae6eee8f39fcb1c830d2",
+  "prompts": {},
+  "sessions": {
+    "s_7bb7c46337e2ee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ff690f4f-36f5-49ff-b646-01e250d917dc",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "Zeel Mistry <zeel@linearloop.io>"
+    }
+  }
+}
