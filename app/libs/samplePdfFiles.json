@@ -1,0 +1,37 @@
+{
+  "password": "betterbugs",
+  "files": {
+    "blank": {
+      "name": "sample-blank.pdf",
+      "bytes": 625
+    },
+    "password": {
+      "name": "sample-password-protected.pdf",
+      "bytes": 1441
+    },
+    "form": {
+      "name": "sample-fillable-form.pdf",
+      "bytes": 2103
+    },
+    "scanned": {
+      "name": "sample-scanned-image-only.pdf",
+      "bytes": 8966
+    },
+    "mixed": {
+      "name": "sample-mixed-page-sizes.pdf",
+      "bytes": 1753
+    },
+    "corrupt": {
+      "name": "sample-corrupt-truncated.pdf",
+      "bytes": 1221
+    },
+    "extension": {
+      "name": "sample-png-renamed.pdf",
+      "bytes": 105355
+    },
+    "longName": {
+      "name": "Dummy PDF résumé façade niño (final copy) - long file name with spaces and accents for upload testing.pdf",
+      "bytes": 679
+    }
+  }
+}

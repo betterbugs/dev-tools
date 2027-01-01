@@ -82,7 +82,10 @@ const tooSmall = (bytes: number) =>
 // divisible by 256 (GIF blocks) so chunk edges never split a block
 const CHUNK = 4 * 1024 * 1024;
 
-export const fillBytes = (length: number, fill: Fill): Uint8Array => {
+// bytes that a Blob or a file accepts, under both older and newer TypeScript
+type Bytes = ReturnType<Uint8Array["slice"]>;
+
+export const fillBytes = (length: number, fill: Fill): Bytes => {
   const bytes = new Uint8Array(length);
   if (fill === "random") {
     // getRandomValues accepts at most 65536 bytes per call
@@ -139,7 +142,7 @@ const collector = async (total: number) => {
   const file = total >= STREAM_FROM ? await openScratch() : null;
   const parts: Blob[] = [];
   return {
-    add: async (chunk: Uint8Array | string) => {
+    add: async (chunk: Bytes | string) => {
       if (file) await file.writable.write(chunk);
       else parts.push(new Blob([chunk]));
       await tick();
@@ -153,10 +156,10 @@ const collector = async (total: number) => {
 };
 
 // filler as a list of Blobs; `shape` can stamp a file structure onto each chunk
-const filler = async (
+export const filler = async (
   length: number,
   fill: Fill,
-  shape?: (chunk: Uint8Array) => void,
+  shape?: (chunk: Bytes) => void,
   chunkSize = CHUNK,
 ): Promise<Blob[]> => {
   const out = await collector(length);
@@ -618,7 +621,7 @@ const padJpeg = async (jpeg: Blob, target: number, fill: Fill) => {
   if (extra < 4) return new Blob([jpeg, new Uint8Array(extra)]);
 
   const parts: Blob[] = [];
-  let batch: Uint8Array[] = [];
+  let batch: Bytes[] = [];
   while (extra > 0) {
     let take = Math.min(extra, 65537);
     if (extra - take > 0 && extra - take < 4) take -= 4;
