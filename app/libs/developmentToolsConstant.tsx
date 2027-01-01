@@ -20058,6 +20058,7 @@ SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c`,
     development_tools_list: [
       { tool: 'Test Data Generator', url: PATHS.TEST_DATA_GENERATOR },
       { tool: 'Credit Card Generator', url: PATHS.CREDIT_CARD_GENERATOR },
+      { tool: 'Dummy PDF File', url: PATHS.DUMMY_PDF_FILE },
       { tool: 'Sample Video Download', url: PATHS.SAMPLE_VIDEO_DOWNLOAD },
       { tool: 'Image Resizer', url: PATHS.IMAGE_RESIZER },
       { tool: 'SVG Converter', url: PATHS.SVG_CONVERTER },
@@ -21983,6 +21984,340 @@ SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c`,
       "meta_description": "Free sample video download for testing. Sample MP4 and WebM files from 360p to 4K and 1MB to 100MB, or create your own with test patterns.",
       "og_title": "Free Sample Video Download for Testing | BetterBugs",
       "og_description": "Sample MP4, WebM and MOV files by resolution, size and format, plus a test video maker that runs in your browser.",
+      "og_image": "/images/og-images/Cover.png"
+    }
+  },
+  [`dummy-pdf-file`]: {
+    "semantic_headings": true,
+    "structured_data": true,
+    "how_to": {
+      "name": "How to use the dummy PDF file generator",
+      "steps": [
+        {
+          "name": "Pick a ready-made file",
+          "text": "Choose by size, page count or edge case, then click Download."
+        },
+        {
+          "name": "Or make your own",
+          "text": "Set the pages, page size and an exact file size, then click \"Create PDF\". It's made in your browser."
+        },
+        {
+          "name": "Test it",
+          "text": "Upload, preview or process the file in your app, and compare what your app reports with the details shown here."
+        }
+      ]
+    },
+    "hero_section": {
+      "title": "Dummy PDF File: Sample PDFs of Any Size and Page Count",
+      "description": "Download a free dummy PDF file by size, page count or edge case, or make one of an exact size right in your browser. Every file opens in any PDF reader."
+    },
+    "development_tools_list": [
+      {
+        "tool": "Test File Generator",
+        "url": PATHS.TEST_FILE_GENERATOR
+      },
+      {
+        "tool": "Sample Video Download",
+        "url": PATHS.SAMPLE_VIDEO_DOWNLOAD
+      },
+      {
+        "tool": "Test Data Generator",
+        "url": PATHS.TEST_DATA_GENERATOR
+      },
+      {
+        "tool": "Bug Report Template Generator",
+        "url": PATHS.BUG_REPORT_TEMPLATE_GENERATOR
+      },
+      {
+        "tool": "Image Resizer",
+        "url": PATHS.IMAGE_RESIZER
+      },
+      {
+        "tool": "Base64 Encoder",
+        "url": PATHS.BASE64_ENCODER
+      }
+    ],
+    "development_tools_sections": [
+      {
+        "type": "h2",
+        "text": "What is a dummy PDF file?"
+      },
+      {
+        "type": "p",
+        "text": "A dummy PDF file is a PDF made for testing, not for reading. It has known values: size, page count and page size. When an upload, preview or converter fails, you know the file isn't the cause, so the bug is in the code."
+      },
+      {
+        "type": "p",
+        "text": "QA engineers use dummy PDFs to test upload limits, previews and error messages. Developers use them to build and test PDF viewers, text extraction, thumbnails, e-signature and document storage. Because the content is placeholder text, a sample PDF is safe to attach to tickets and share in demos."
+      },
+      {
+        "type": "h2",
+        "text": "How to use the dummy PDF file generator"
+      },
+      {
+        "type": "h3",
+        "text": "Step 1: Pick a ready-made file"
+      },
+      {
+        "type": "p",
+        "text": "Choose by size, page count or edge case, then click Download."
+      },
+      {
+        "type": "h3",
+        "text": "Step 2: Or make your own"
+      },
+      {
+        "type": "p",
+        "text": "Set the pages, page size and an exact file size, then click \"Create PDF\". It's made in your browser."
+      },
+      {
+        "type": "h3",
+        "text": "Step 3: Test it"
+      },
+      {
+        "type": "p",
+        "text": "Upload, preview or process the file in your app, and compare what your app reports with the details shown here."
+      },
+      {
+        "type": "h2",
+        "text": "Sample PDF download by size"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "File",
+          "Use it to test"
+        ],
+        "rows": [
+          [
+            "100 KB PDF",
+            "Fast uploads, small attachments, previews"
+          ],
+          [
+            "1 MB PDF",
+            "Resume and form uploads, email attachments"
+          ],
+          [
+            "5 MB PDF",
+            "Common upload limit on job and support forms"
+          ],
+          [
+            "10 MB PDF",
+            "Document portals, invoices, API payload limits"
+          ],
+          [
+            "25 MB PDF",
+            "Email attachment limits"
+          ],
+          [
+            "50 MB PDF",
+            "Large scans, slow networks, progress bars"
+          ],
+          [
+            "100 MB PDF",
+            "Server body-size limits, timeouts, resumable uploads"
+          ]
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Need an exact byte count or a different file type at the same size? Use the Test File Generator.",
+        "link": {
+          "label": "Test File Generator",
+          "href": PATHS.TEST_FILE_GENERATOR
+        }
+      },
+      {
+        "type": "h2",
+        "text": "Testing a PDF upload limit"
+      },
+      {
+        "type": "p",
+        "text": "Most upload bugs sit at the limit. If your app accepts PDFs up to 10 MB, test three files: one just under 10 MB that should pass, one at exactly 10 MB, and one just over that should fail with a clear message. Check which unit your server uses: 10 MB can mean 10,000,000 bytes or 10,485,760 bytes (10 MiB). The PDF maker lets you pick either."
+      },
+      {
+        "type": "h2",
+        "text": "Multi-page sample PDFs"
+      },
+      {
+        "type": "p",
+        "text": "Page count tests different things than file size. A 1,000-page PDF can be small on disk but slow to open, index or print. Use multi-page sample PDFs to test:"
+      },
+      {
+        "type": "list",
+        "items": [
+          {
+            "title": "",
+            "text": "Page counters and \"page X of Y\""
+          },
+          {
+            "title": "",
+            "text": "Lazy loading and scrolling in PDF viewers"
+          },
+          {
+            "title": "",
+            "text": "Thumbnail generation and page previews"
+          },
+          {
+            "title": "",
+            "text": "Text extraction and search across pages"
+          },
+          {
+            "title": "",
+            "text": "Page limits on e-signature and fax services"
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Edge-case PDFs that break upload and viewer code"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Sample PDF",
+          "What it checks"
+        ],
+        "rows": [
+          [
+            "Blank PDF",
+            "Empty-content handling, previews with nothing to show"
+          ],
+          [
+            "Password-protected PDF",
+            "Whether your app asks for a password, rejects the file, or crashes"
+          ],
+          [
+            "Fillable form PDF",
+            "Form fields survive upload, preview and flattening"
+          ],
+          [
+            "Scanned (image-only) PDF",
+            "Text search and extraction return nothing; OCR, if you have it"
+          ],
+          [
+            "Mixed page sizes",
+            "Viewer layout, printing and thumbnails"
+          ],
+          [
+            "Corrupt (truncated) PDF",
+            "A clear error instead of a blank screen or crash"
+          ],
+          [
+            "Wrong extension",
+            "Your app checks the real file type, not only \".pdf\""
+          ],
+          [
+            "Long file name with spaces and accents",
+            "Storage paths, download names and links"
+          ]
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "What to test with a dummy PDF"
+      },
+      {
+        "type": "list",
+        "items": [
+          {
+            "title": "Uploads:",
+            "text": "size limit, type check, progress bar, cancel and retry."
+          },
+          {
+            "title": "Preview:",
+            "text": "first page renders, zoom, rotation, mobile view."
+          },
+          {
+            "title": "Processing:",
+            "text": "thumbnails, text extraction, page count, compression."
+          },
+          {
+            "title": "Forms and signatures:",
+            "text": "fields keep their values, signatures land on the right page."
+          },
+          {
+            "title": "Downloads:",
+            "text": "file name, size and content match the upload."
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Why use a dummy PDF instead of a real document"
+      },
+      {
+        "type": "list",
+        "items": [
+          {
+            "title": "No personal data.",
+            "text": "Real invoices, resumes and contracts hold private information. Placeholder text doesn't."
+          },
+          {
+            "title": "Known values.",
+            "text": "Exact size and page count make results easy to check."
+          },
+          {
+            "title": "Repeatable.",
+            "text": "Everyone on the team tests with the same file."
+          },
+          {
+            "title": "Any size on demand.",
+            "text": "No hunting for a PDF that happens to be 10 MB."
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Reporting a PDF bug"
+      },
+      {
+        "type": "p",
+        "text": "\"The PDF won't upload\" isn't enough to fix. Include the sample file you used (size, pages, edge case), your browser and device, the error message, the console error and the failed network request. BetterBugs captures the screen, console and network in one click, so the report is complete the first time."
+      }
+    ],
+    "development_tools_faq": {
+      "title": "Frequently asked questions",
+      "items": [
+        {
+          "question": "Where can I download a dummy PDF file?",
+          "answer": "Use the \"By size\", \"By pages\" or \"Edge cases\" tab above. Every sample PDF is a free direct download, no signup."
+        },
+        {
+          "question": "Is the dummy PDF a real, valid PDF?",
+          "answer": "Yes. It opens in any PDF reader and browser. Only the \"Corrupt\" and \"Wrong extension\" samples are broken on purpose."
+        },
+        {
+          "question": "Can I make a PDF of an exact file size?",
+          "answer": "Yes. Enter the size in the PDF maker. The file is padded to that exact number of bytes."
+        },
+        {
+          "question": "What's the largest PDF I can make?",
+          "answer": "Up to 500 MB in the PDF maker, depending on your browser and device memory. Ready-made files go up to 100 MB."
+        },
+        {
+          "question": "How do I get a PDF with many pages?",
+          "answer": "Pick a file from the \"By pages\" tab, or set up to 2,000 pages in the PDF maker."
+        },
+        {
+          "question": "What's the password for the password-protected sample PDF?",
+          "answer": "It's shown next to the download, so you can test both the right and the wrong password."
+        },
+        {
+          "question": "Can I download a blank PDF?",
+          "answer": "Yes. Use \"Blank PDF\" in the Edge cases tab, or choose \"Blank pages\" in the PDF maker."
+        },
+        {
+          "question": "Is anything uploaded when I make a PDF?",
+          "answer": "No. The PDF is created in your browser and saved straight to your device."
+        }
+      ]
+    },
+    "meta_data": {
+      "meta_title": "Dummy PDF File – Sample PDF for Testing | BetterBugs",
+      "meta_description": "Free dummy PDF file generator. Download sample PDFs from 100 KB to 100 MB and 1 to 2,000 pages, plus password-protected, fillable and corrupt PDFs.",
+      "og_title": "Free Dummy PDF Files for Testing | BetterBugs",
+      "og_description": "Download a sample PDF by size, page count or edge case, or make one of an exact size in your browser.",
       "og_image": "/images/og-images/Cover.png"
     }
   },
