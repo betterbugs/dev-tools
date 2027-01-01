@@ -202,6 +202,7 @@ import BugReportTemplateGenerator from '../components/developmentToolsComponent/
 import FakeNameGenerator from '../components/developmentToolsComponent/fakeNameGenerator';
 import ScreenResolutionChecker from '../components/developmentToolsComponent/screenResolutionChecker';
 import SampleVideoDownload from '../components/developmentToolsComponent/sampleVideoDownload';
+import DummyPdfFile from '../components/developmentToolsComponent/dummyPdfFile';
 import RandomPhoneNumberGenerator from '../components/developmentToolsComponent/randomPhoneNumberGenerator';
 
 export const WEB_URL = 'https://www.betterbugs.io';
@@ -1688,6 +1689,12 @@ export const developmentToolsCategoryContent: any = {
   ],
   Category181: [
     {
+      url: '/dummy-pdf-file',
+      title: 'Dummy PDF File',
+      description:
+        'Sample PDFs by size, page count or edge case, or make one of an exact size.',
+    },
+    {
       url: '/sample-video-download',
       title: 'Sample Video Download',
       description:
@@ -1926,6 +1933,7 @@ export const PATHS = {
   BUG_REPORT_TEMPLATE_GENERATOR: '/bug-report-template-generator',
   TEST_FILE_GENERATOR: '/test-file-generator',
   SAMPLE_VIDEO_DOWNLOAD: '/sample-video-download',
+  DUMMY_PDF_FILE: '/dummy-pdf-file',
   RANDOM_PHONE_NUMBER_GENERATOR: '/random-phone-number-generator',
 };
 
@@ -2680,6 +2688,7 @@ export const developmentToolsRoutes = [
   },
   { path: PATHS.TEST_FILE_GENERATOR, component: <TestFileGenerator /> },
   { path: PATHS.SAMPLE_VIDEO_DOWNLOAD, component: <SampleVideoDownload /> },
+  { path: PATHS.DUMMY_PDF_FILE, component: <DummyPdfFile /> },
   {
     path: PATHS.RANDOM_PHONE_NUMBER_GENERATOR,
     component: <RandomPhoneNumberGenerator />,
